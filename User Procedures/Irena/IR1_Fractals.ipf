@@ -65,7 +65,7 @@ Function IR1V_MainCheckVersion()
 	DoWindow IR1V_ControlPanel
 	if(V_Flag)
 		if(!IR1_CheckPanelVersionNumber("IR1V_ControlPanel", IRVversionNumber))
-			DoAlert/T="The Fractals panel was created by incorrect version of Irena " 1, "Fractals tool may need to be restarted to work properly. Restart now?"
+			V_flag = IN2G_Alert(1, "Fractals tool may need to be restarted to work properly. Restart now?", title="The Fractals panel was created by incorrect version of Irena ")
 			if(V_flag == 1)
 				IR1V_FractalsModel()
 			else //at least reinitialize the variables so we avoid major crashes...
@@ -748,7 +748,7 @@ Function IR1V_InputPanelButtonProc(ctrlName) : ButtonControl
 			//				IR1A_GraphModelData()		//graph the data here, all parameters should be defined
 			//			endif
 		else
-			Abort "Data not selected properly"
+			IN2G_Abort("Data not selected properly")
 		endif
 	endif
 
@@ -1565,15 +1565,15 @@ Function IR1V_GraphMeasuredData()
 
 	WAVE/Z test = $(DataFolderName + IntensityWaveName)
 	if(!WaveExists(test))
-		abort "Error in IntensityWaveName wave selection"
+		IN2G_Abort("Error in IntensityWaveName wave selection")
 	endif
 	WAVE/Z test = $(DataFolderName + QWavename)
 	if(!WaveExists(test))
-		abort "Error in QWavename wave selection"
+		IN2G_Abort("Error in QWavename wave selection")
 	endif
 	WAVE/Z test = $(DataFolderName + ErrorWaveName)
 	if(!WaveExists(test))
-		abort "Error in ErrorWaveName wave selection"
+		IN2G_Abort("Error in ErrorWaveName wave selection")
 	endif
 	Duplicate/O $(DataFolderName + IntensityWaveName), OriginalIntensity
 	Duplicate/O $(DataFolderName + QWavename), OriginalQvector
@@ -2501,7 +2501,7 @@ Function IR1V_ConstructTheFittingCommand()
 	//Mass fractal 1 part
 	if(MassFr1_FitPhi && UseMassFract1)
 		if(MassFr1_PhiMin > MassFr1_Phi || MassFr1_PhiMax < MassFr1_Phi)
-			abort "Maas fractal 1 Phi limits set incorrectly, fix the limits before fitting"
+			IN2G_Abort("Maas fractal 1 Phi limits set incorrectly, fix the limits before fitting")
 		endif
 		Redimension/N=(numpnts(W_coef) + 1) W_coef, CoefNames
 		Redimension/N=(numpnts(T_Constraints) + 2) T_Constraints
@@ -2512,7 +2512,7 @@ Function IR1V_ConstructTheFittingCommand()
 	endif
 	if(MassFr1_FitRadius && UseMassFract1)
 		if(MassFr1_RadiusMin > MassFr1_Radius || MassFr1_RadiusMax < MassFr1_Radius)
-			abort "Mass fractal 1 Radius limits set incorrectly, fix the limits before fitting"
+			IN2G_Abort("Mass fractal 1 Radius limits set incorrectly, fix the limits before fitting")
 		endif
 		Redimension/N=(numpnts(W_coef) + 1) W_coef, CoefNames
 		Redimension/N=(numpnts(T_Constraints) + 2) T_Constraints
@@ -2523,7 +2523,7 @@ Function IR1V_ConstructTheFittingCommand()
 	endif
 	if(MassFr1_FitDv && UseMassFract1)
 		if(MassFr1_DvMin > MassFr1_Dv || MassFr1_DvMax < MassFr1_Dv)
-			abort "Level 1 P limits set incorrectly, fix the limits before fitting"
+			IN2G_Abort("Level 1 P limits set incorrectly, fix the limits before fitting")
 		endif
 		Redimension/N=(numpnts(W_coef) + 1) W_coef, CoefNames
 		Redimension/N=(numpnts(T_Constraints) + 2) T_Constraints
@@ -2534,7 +2534,7 @@ Function IR1V_ConstructTheFittingCommand()
 	endif
 	if(MassFr1_FitKsi && UseMassFract1)
 		if(MassFr1_KsiMin > MassFr1_Ksi || MassFr1_KsiMax < MassFr1_Ksi)
-			abort "Mass fractal 1 Ksi limits set incorrectly, fix the limits before fitting"
+			IN2G_Abort("Mass fractal 1 Ksi limits set incorrectly, fix the limits before fitting")
 		endif
 		Redimension/N=(numpnts(W_coef) + 1) W_coef, CoefNames
 		Redimension/N=(numpnts(T_Constraints) + 2) T_Constraints
@@ -2548,7 +2548,7 @@ Function IR1V_ConstructTheFittingCommand()
 
 	if(MassFr2_FitPhi && UseMassFract2)
 		if(MassFr2_PhiMin > MassFr2_Phi || MassFr2_PhiMax < MassFr2_Phi)
-			abort "Mass fractal 1 Phi limits set incorrectly, fix the limits before fitting"
+			IN2G_Abort("Mass fractal 1 Phi limits set incorrectly, fix the limits before fitting")
 		endif
 		Redimension/N=(numpnts(W_coef) + 1) W_coef, CoefNames
 		Redimension/N=(numpnts(T_Constraints) + 2) T_Constraints
@@ -2559,7 +2559,7 @@ Function IR1V_ConstructTheFittingCommand()
 	endif
 	if(MassFr2_FitRadius && UseMassFract2)
 		if(MassFr2_RadiusMin > MassFr2_Radius || MassFr2_RadiusMax < MassFr2_Radius)
-			abort "Mass fractal 1 Radius limits set incorrectly, fix the limits before fitting"
+			IN2G_Abort("Mass fractal 1 Radius limits set incorrectly, fix the limits before fitting")
 		endif
 		Redimension/N=(numpnts(W_coef) + 1) W_coef, CoefNames
 		Redimension/N=(numpnts(T_Constraints) + 2) T_Constraints
@@ -2570,7 +2570,7 @@ Function IR1V_ConstructTheFittingCommand()
 	endif
 	if(MassFr2_FitDv && UseMassFract2)
 		if(MassFr2_DvMin > MassFr2_Dv || MassFr2_DvMax < MassFr2_Dv)
-			abort "Level 1 P limits set incorrectly, fix the limits before fitting"
+			IN2G_Abort("Level 1 P limits set incorrectly, fix the limits before fitting")
 		endif
 		Redimension/N=(numpnts(W_coef) + 1) W_coef, CoefNames
 		Redimension/N=(numpnts(T_Constraints) + 2) T_Constraints
@@ -2581,7 +2581,7 @@ Function IR1V_ConstructTheFittingCommand()
 	endif
 	if(MassFr2_FitKsi && UseMassFract2)
 		if(MassFr2_KsiMin > MassFr2_Ksi || MassFr2_KsiMax < MassFr2_Ksi)
-			abort "Mass fractal 1 Ksi limits set incorrectly, fix the limits before fitting"
+			IN2G_Abort("Mass fractal 1 Ksi limits set incorrectly, fix the limits before fitting")
 		endif
 		Redimension/N=(numpnts(W_coef) + 1) W_coef, CoefNames
 		Redimension/N=(numpnts(T_Constraints) + 2) T_Constraints
@@ -2594,7 +2594,7 @@ Function IR1V_ConstructTheFittingCommand()
 	//Surface fractal 1 part
 	if(SurfFr1_FitSurface && UseSurfFract1) //are we fitting distribution 1 volume?
 		if(SurfFr1_SurfaceMin > SurfFr1_Surface || SurfFr1_SurfaceMax < SurfFr1_Surface)
-			abort "Surface Fractal 1 Surface limits set incorrectly, fix the limits before fitting"
+			IN2G_Abort("Surface Fractal 1 Surface limits set incorrectly, fix the limits before fitting")
 		endif
 		Redimension/N=(numpnts(W_coef) + 1) W_coef, CoefNames
 		Redimension/N=(numpnts(T_Constraints) + 2) T_Constraints
@@ -2605,7 +2605,7 @@ Function IR1V_ConstructTheFittingCommand()
 	endif
 	if(SurfFr1_FitKsi && UseSurfFract1) //are we fitting distribution 1 location?
 		if(SurfFr1_KsiMin > SurfFr1_Ksi || SurfFr1_KsiMax < SurfFr1_Ksi)
-			abort "Surface fractal 1 Ksi limits set incorrectly, fix the limits before fitting"
+			IN2G_Abort("Surface fractal 1 Ksi limits set incorrectly, fix the limits before fitting")
 		endif
 		Redimension/N=(numpnts(W_coef) + 1) W_coef, CoefNames
 		Redimension/N=(numpnts(T_Constraints) + 2) T_Constraints
@@ -2616,7 +2616,7 @@ Function IR1V_ConstructTheFittingCommand()
 	endif
 	if(SurfFr1_FitDS && UseSurfFract1) //are we fitting distribution 1 location?
 		if(SurfFr1_DSMin > SurfFr1_DS || SurfFr1_DSMax < SurfFr1_DS)
-			abort "Surface fractal 1 DS limits set incorrectly, fix the limits before fitting"
+			IN2G_Abort("Surface fractal 1 DS limits set incorrectly, fix the limits before fitting")
 		endif
 		Redimension/N=(numpnts(W_coef) + 1) W_coef, CoefNames
 		Redimension/N=(numpnts(T_Constraints) + 2) T_Constraints
@@ -2628,7 +2628,7 @@ Function IR1V_ConstructTheFittingCommand()
 	//Surface fractal 2 part
 	if(SurfFr2_FitSurface && UseSurfFract2) //are we fitting distribution 1 volume?
 		if(SurfFr2_SurfaceMin > SurfFr2_Surface || SurfFr2_SurfaceMax < SurfFr2_Surface)
-			abort "Surface Fractal 1 Surface limits set incorrectly, fix the limits before fitting"
+			IN2G_Abort("Surface Fractal 1 Surface limits set incorrectly, fix the limits before fitting")
 		endif
 		Redimension/N=(numpnts(W_coef) + 1) W_coef, CoefNames
 		Redimension/N=(numpnts(T_Constraints) + 2) T_Constraints
@@ -2639,7 +2639,7 @@ Function IR1V_ConstructTheFittingCommand()
 	endif
 	if(SurfFr2_FitKsi && UseSurfFract2) //are we fitting distribution 1 location?
 		if(SurfFr2_KsiMin > SurfFr2_Ksi || SurfFr2_KsiMax < SurfFr2_Ksi)
-			abort "Surface fractal 1 Ksi limits set incorrectly, fix the limits before fitting"
+			IN2G_Abort("Surface fractal 1 Ksi limits set incorrectly, fix the limits before fitting")
 		endif
 		Redimension/N=(numpnts(W_coef) + 1) W_coef, CoefNames
 		Redimension/N=(numpnts(T_Constraints) + 2) T_Constraints
@@ -2650,7 +2650,7 @@ Function IR1V_ConstructTheFittingCommand()
 	endif
 	if(SurfFr2_FitDS && UseSurfFract2) //are we fitting distribution 1 location?
 		if(SurfFr2_DSMin > SurfFr2_DS || SurfFr2_DSMax < SurfFr2_DS)
-			abort "Surface fractal 1 DS limits set incorrectly, fix the limits before fitting"
+			IN2G_Abort("Surface fractal 1 DS limits set incorrectly, fix the limits before fitting")
 		endif
 		Redimension/N=(numpnts(W_coef) + 1) W_coef, CoefNames
 		Redimension/N=(numpnts(T_Constraints) + 2) T_Constraints
@@ -2663,7 +2663,7 @@ Function IR1V_ConstructTheFittingCommand()
 	//Now let's check if we have what to fit at all...
 	if(numpnts(CoefNames) == 0)
 		beep
-		Abort "Select parameters to fit and set their fitting limits"
+		IN2G_Abort("Select parameters to fit and set their fitting limits")
 	endif
 	IR1V_SetErrorsToZero()
 
@@ -2693,7 +2693,7 @@ Function IR1V_ConstructTheFittingCommand()
 		endif
 		if(V_avg <= 0)
 			Print "Note: these are uncertainties after scaling/processing. Did you accidentally scale uncertainties by 0 ? "
-			Abort "Uncertainties (ERRORS) make NO sense. Points with uncertainty (error) <= 0 are not fitted and this causes troubles. Fix uncertainties and try again. See history area for more details."
+			IN2G_Abort("Uncertainties (ERRORS) make NO sense. Points with uncertainty (error) <= 0 are not fitted and this causes troubles. Fix uncertainties and try again. See history area for more details.")
 		endif
 		//***End of Catch error issues
 		FuncFit/N=0/W=0/Q IR1V_FitFunction, W_coef, FitIntensityWave/X=FitQvectorWave/W=FitErrorWave/I=1/E=E_wave/C=T_Constraints
@@ -2709,7 +2709,7 @@ Function IR1V_ConstructTheFittingCommand()
 		endif
 		if(V_avg <= 0)
 			Print "Note: these are uncertainties after scaling/processing. Did you accidentally scale uncertainties by 0 ? "
-			Abort "Uncertainties (ERRORS) make NO sense. Points with uncertainty (error) <= 0 are not fitted and this causes troubles. Fix uncertainties and try again. See history area for more details."
+			IN2G_Abort("Uncertainties (ERRORS) make NO sense. Points with uncertainty (error) <= 0 are not fitted and this causes troubles. Fix uncertainties and try again. See history area for more details.")
 		endif
 		//***End of Catch error issues
 		FuncFit/N=0/W=0/Q IR1V_FitFunction, W_coef, FitIntensityWave/X=FitQvectorWave/W=FitErrorWave/I=1/E=E_wave/C=T_Constraints
@@ -2717,7 +2717,7 @@ Function IR1V_ConstructTheFittingCommand()
 	if(V_FitError != 0) //there was error in fitting
 		IR1V_ResetParamsAfterBadFit()
 		beep
-		Abort "Fitting error, check starting parameters and fitting limits"
+		IN2G_Abort("Fitting error, check starting parameters and fitting limits")
 	endif
 
 	variable/G AchievedChisq = V_chisq			//raw Chi-squared, sum of ((data-model)/uncertainty)^2
@@ -2760,7 +2760,7 @@ Function IR1V_ResetParamsAfterBadFit()
 
 	if((!WaveExists(w)) || (!WaveExists(CoefNames)))
 		Beep
-		abort "Record of old parameters does not exist, this is BUG, please report it..."
+		IN2G_Abort("Record of old parameters does not exist, this is BUG, please report it...")
 	endif
 
 	variable i

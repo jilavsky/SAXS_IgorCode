@@ -162,13 +162,13 @@ Function NI1M_CalculateFloodField(AndSave)
 
 	if(WaveExists(FloodFieldImg) == 0)
 		SetDataFolder saveDF
-		Abort "Something is wrong here"
+		IN2G_Abort("Something is wrong here")
 	endif
 	if(Flood_UseMask)
 		WAVE/Z Mask = root:Packages:Convert2Dto1D:M_ROIMask
 		if(!WaveExists(Mask))
 			SetDataFolder saveDF
-			Abort "Mask not found"
+			IN2G_Abort("Mask not found")
 		endif
 	endif
 
@@ -196,18 +196,18 @@ Function NI1M_CalculateFloodField(AndSave)
 	if(AndSave)
 		SVAR ExportFloodFileName = root:Packages:Convert2Dto1D:ExportFloodFileName
 		if(strlen(ExportFloodFileName) == 0)
-			abort "No name specified"
+			IN2G_Abort("No name specified")
 		endif
 		string tempExportFloodFileName
 		tempExportFloodFileName = ExportFloodFileName + "_flood.tif"
 		PathInfo Convert2Dto1DFloodPath
 		if(V_Flag == 0)
-			abort "Flood path does not exist, select path first"
+			IN2G_Abort("Flood path does not exist, select path first")
 		endif
 		string ListOfFilesThere
 		ListOfFilesThere = IndexedFile(Convert2Dto1DFloodPath, -1, ".tif")
 		if(stringMatch(ListOfFilesThere, "*" + tempExportFloodFileName + "*"))
-			DoAlert 1, "Flood file with this name exists, overwrite?"
+			V_flag = IN2G_Alert(1, "Flood file with this name exists, overwrite?")
 			if(V_Flag != 1)
 				abort
 			endif
@@ -419,7 +419,7 @@ Function NI1_FloodCreateAppendImage(AppendImg)
 	if(AppendImg)
 		WAVE/Z FloodFieldImgOriginal
 		if(!WaveExists(FloodFieldImgOriginal))
-			DoAlert 0, "Old Flood Image does not exists, cannot append, will create new one"
+			IN2G_Alert(0, "Old Flood Image does not exists, cannot append, will create new one")
 			ImgExisted = 0
 		else
 			ImgExisted = 1
@@ -458,7 +458,7 @@ Function NI1_FloodCreateAppendImage(AppendImg)
 	if(Flood_UseMask)
 		WAVE/Z Mask = root:Packages:Convert2Dto1D:M_ROIMask
 		if(!WaveExists(Mask))
-			DoAlert 0, "Mask file not found, application of the mask was skipped. Load Mask through main panel and try again"
+			IN2G_Alert(0, "Mask file not found, application of the mask was skipped. Load Mask through main panel and try again")
 			Flood_UseMask = 0
 		else
 			MatrixOp/O FloodFieldImg = FloodFieldImgOriginal * Mask / Mask
@@ -513,7 +513,7 @@ Function NI1M_UpdateCalculations()
 	if(Flood_UseMask)
 		WAVE/Z Mask = root:Packages:Convert2Dto1D:M_ROIMask
 		if(!WaveExists(Mask))
-			DoAlert 0, "Mask file not found, application of the mask was skipped. Load Mask through main panel and try again"
+			IN2G_Alert(0, "Mask file not found, application of the mask was skipped. Load Mask through main panel and try again")
 			Flood_UseMask = 0
 		else
 			MatrixOp/O FloodFieldImg = FloodFieldImgBackup * Mask / Mask

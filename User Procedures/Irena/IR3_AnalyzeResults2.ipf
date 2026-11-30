@@ -51,7 +51,7 @@ Function IR3E_MainCheckVersion()
 	DoWindow IR3E_AnalyzeResultsPanel
 	if(V_Flag)
 		if(!IR1_CheckPanelVersionNumber("IR3E_AnalyzeResultsPanel", IR3EversionNumber))
-			DoAlert/T="The AnalyzeResults panel was created by incorrect version of Irena " 1, "AnalyzeResults needs to be restarted to work properly. Restart now?"
+			V_flag = IN2G_Alert(1, "AnalyzeResults needs to be restarted to work properly. Restart now?", title="The AnalyzeResults panel was created by incorrect version of Irena ")
 			if(V_flag == 1)
 				KillWIndow/Z IR3E_AnalyzeResultsPanel
 				KillWindow/Z IR3E_MainDataDisplay
@@ -233,7 +233,7 @@ Function IR3E_ButtonProc(ba) : ButtonControl
 				NVAR SaveToWaves    = root:Packages:Irena:AnalyzeResults:SaveToWaves
 				NVAR SaveToFolder   = root:Packages:Irena:AnalyzeResults:SaveToFolder
 				if(SaveToNotebook + SaveToWaves + SaveToFolder < 1)
-					Abort "Nothing is selected to Record, check at least on checkbox above"
+					IN2G_Abort("Nothing is selected to Record, check at least on checkbox above")
 				endif
 				IR3E_RecalculateAnalysis()
 				IR3E_SaveResultsToNotebook()
@@ -364,7 +364,7 @@ static Function IR3E_AnalyzeSequenceOfData()
 	NVAR SaveToFolder           = root:Packages:Irena:AnalyzeResults:SaveToFolder
 	NVAR DelayBetweenProcessing = root:Packages:Irena:AnalyzeResults:DelayBetweenProcessing
 	if(SaveToNotebook + SaveToWaves + SaveToFolder < 1)
-		DoAlert/T="Results not being saved anywhere" 1, "Results of the analysis are not being saved anywhere. Do you want to continue (Yes) or abort (No)?"
+		Variable V_flag = IN2G_Alert(1, "Results of the analysis are not being saved anywhere. Do you want to continue (Yes) or abort (No)?", title="Results not being saved anywhere")
 		if(V_Flag == 2)
 			abort
 		endif
@@ -431,7 +431,7 @@ Function IR3E_CopyAndAppendData(FolderNameStr)
 	endif
 	if(!WaveExists(SourceIntWv) || !WaveExists(SourceQWv)) //||!WaveExists(SourceErrorWv))
 		SetDataFolder oldDf
-		Abort "Data selection failed for Data in Simple/basic fits routine IR3E_CopyAndAppendData"
+		IN2G_Abort("Data selection failed for Data in Simple/basic fits routine IR3E_CopyAndAppendData")
 	endif
 	Duplicate/O SourceIntWv, OriginalYDataWave
 	Duplicate/O SourceQWv, OriginalXDataWave
@@ -712,7 +712,7 @@ Function IR3E_RecalculateAnalysis()
 		endif
 	else
 		IR3E_NaNAnalysisValues()
-		DoAlert 0, "Data not selected correctly, model cannot be calculated & values resent to NaN."
+		IN2G_Alert(0, "Data not selected correctly, model cannot be calculated & values resent to NaN.")
 	endif
 End
 ////**********************************************************************************************************
@@ -862,7 +862,7 @@ Function IR3E_SaveResultsToFolder()
 			NewIntrCrvName = UniqueName("CumulativeSizeDist_" + num2str(IndxOfData), 1, 0)
 			NewSfcCrvName  = "CumulativeSfcArea_" + NewIntrCrvName[14, Inf]
 			NewDiaWvName   = "CumulativeDistDiameters" + NewIntrCrvName[14, Inf]
-			DoALert 0, "Note that existing index of the result was already used, the data stored with increased index. See message in history area"
+			IN2G_Alert(0, "Note that existing index of the result was already used, the data stored with increased index. See message in history area")
 		endif
 
 		Duplicate/O CumulativeSizeDist, $(NewIntrCrvName)
@@ -882,7 +882,7 @@ Function IR3E_SaveResultsToFolder()
 		if(checkName("MIPVolume_" + num2str(IndxOfData), 1) != 0)
 			NewIntrCrvName = UniqueName("MIPVolume_" + num2str(IndxOfData), 1, 0)
 			NewDiaWvName   = "MIPPressure_" + NewIntrCrvName[10, Inf]
-			DoALert 0, "Note that existing index of the result was already used, the data stored with increased index. See message in history area"
+			IN2G_Alert(0, "Note that existing index of the result was already used, the data stored with increased index. See message in history area")
 		endif
 
 		Duplicate/O MIPVolume, $(NewIntrCrvName)
@@ -991,14 +991,14 @@ Function IR3E_ResAnalSizeDistResultsTableFnct() : Table
 		PauseUpdate // building window...
 		DFREF oldDf = GetDataFolderDFR()
 		if(!DataFolderExists("root:ResultsAnalysisSizeDist:"))
-			Abort "No Analysis of results - Size Distribution data exist."
+			IN2G_Abort("No Analysis of results - Size Distribution data exist.")
 		endif
 		SetDataFolder root:ResultsAnalysisSizeDist:
 		WAVE/Z/T SampleName
 		WAVE/Z VolumeFraction, NumberDensity, SpecificSurfaceArea, ModeWv, MeanWv, MeadianWV, MinSize, MaxSize, FWHM, Rg, OrderWave, PercentWave, TemperatureWave, TimeWave
 		if(!WaveExists(SampleName) || !WaveExists(VolumeFraction))
 			SetDataFolder oldDf
-			Abort "Results waves not found in root:ResultsAnalysisSizeDist — save results first"
+			IN2G_Abort("Results waves not found in root:ResultsAnalysisSizeDist — save results first")
 		endif
 		Edit/K=1/W=(329, 500, 1721, 957)/N=IR3E_ResAnalSizeDistResultsTable SampleName, VolumeFraction, NumberDensity, SpecificSurfaceArea as "Analysis of Size Distribution results"
 		AppendToTable ModeWv, MeanWv, MeadianWV, MinSize, MaxSize, FWHM, Rg, OrderWave, PercentWave

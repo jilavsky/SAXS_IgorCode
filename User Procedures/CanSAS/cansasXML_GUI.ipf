@@ -518,7 +518,7 @@ Function/T CS_XMLGUICreateNewFldr(DataFldrStr)
 	NVAR OverwriteOnImport= root:packages:CS_XMLreader_GUI:OverwriteOnImport
 	if(!OverwriteOnImport)		//check for existence of this folder...
 		if(DataFolderExists(DataFldrStr))
-			DoAlert 2, "The folder for data called :" + DataFldrStr +"  exists, Overwrite (=YES), Rename (=NO), or Cancel?"
+			Variable V_flag = IN2G_Alert(2, "The folder for data called :" + DataFldrStr +"  exists, Overwrite (=YES), Rename (=NO), or Cancel?")
 			if(V_Flag==3)
 				setDataFolder OldDf
 				abort
@@ -660,7 +660,7 @@ Function CS_XMLGUICopyOneDataToFldr(TargetFolder, NewWvName)		//here we copy the
 		variable i
 		string OldDf2, tempNameFldr2, tempNameFldr, TempName2
 		if(i<2)
-			Abort "problem loading data in CS_XMLGUICopyOneDataToFldr, send XML data file to ilavsky@aps.anl.gov"
+			IN2G_Abort("problem loading data in CS_XMLGUICopyOneDataToFldr, send XML data file to ilavsky@aps.anl.gov")
 		else	
 			olddf2 = GetDataFolder(1)
 			//TargetFolder, NewWvName

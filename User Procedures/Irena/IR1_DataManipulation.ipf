@@ -113,7 +113,7 @@ Function IR1D_MainCheckVersion()
 	DoWindow IR1D_DataManipulationPanel
 	if(V_Flag)
 		if(!IR1_CheckPanelVersionNumber("IR1D_DataManipulationPanel", IR1DversionNumber))
-			DoAlert/T="The Data manipulation panel was created by incorrect version of Irena " 1, "Data manipulation may need to be restarted to work properly. Restart now?"
+			V_flag = IN2G_Alert(1, "Data manipulation may need to be restarted to work properly. Restart now?", title="The Data manipulation panel was created by incorrect version of Irena ")
 			if(V_flag == 1)
 				IR1D_DataManipulation()
 			else //at least reinitialize the variables so we avoid major crashes...
@@ -478,10 +478,10 @@ Function IR1D_InputPanelButtonProc(ctrlName) : ButtonControl
 		OldAcsrWvName = CsrWave(A, "IR1D_DataManipulationGraph", 1)
 		OldBcsrWvName = CsrWave(B, "IR1D_DataManipulationGraph", 1)
 		if(strlen(OldAcsrWvName) < 1 || strlen(OldBcsrWvName) < 1 || stringmatch(OldBcsrWvName, "ResultsInt") || stringmatch(OldAcsrWvName, "ResultsInt"))
-			abort "Cursors not set correctly. Place A cursor on start of overlapping Q range (Intensity2) and B on end of Q range (Intensity1) and run again"
+			IN2G_Abort("Cursors not set correctly. Place A cursor on start of overlapping Q range (Intensity2) and B on end of Q range (Intensity1) and run again")
 		endif
 		if((!stringmatch(OldBcsrWvName, "Intensity1")) || (!stringmatch(OldAcsrWvName, "Intensity2")))
-			abort "Cursors not set correctly. Place A cursor on start of overlapping Q range (Intensity2) and B on end of Q range (Intensity1) and run again"
+			IN2G_Abort("Cursors not set correctly. Place A cursor on start of overlapping Q range (Intensity2) and B on end of Q range (Intensity1) and run again")
 		endif
 		OldAcsrPnt = pcsr(A, "IR1D_DataManipulationGraph")
 		OldBcsrPnt = pcsr(B, "IR1D_DataManipulationGraph")
@@ -510,10 +510,10 @@ Function IR1D_InputPanelButtonProc(ctrlName) : ButtonControl
 		OldAcsrWvName = CsrWave(A, "IR1D_DataManipulationGraph", 1)
 		OldBcsrWvName = CsrWave(B, "IR1D_DataManipulationGraph", 1)
 		if(strlen(OldAcsrWvName) < 1 || strlen(OldBcsrWvName) < 1 || stringmatch(OldBcsrWvName, "ResultsInt") || stringmatch(OldAcsrWvName, "ResultsInt"))
-			abort "Cursors not set correctly. Place A cursor on start of overlapping Q range (Intensity2) and B on end of Q range (Intensity1) and run again"
+			IN2G_Abort("Cursors not set correctly. Place A cursor on start of overlapping Q range (Intensity2) and B on end of Q range (Intensity1) and run again")
 		endif
 		if((!stringmatch(OldBcsrWvName, "Intensity1")) || (!stringmatch(OldAcsrWvName, "Intensity2")))
-			abort "Cursors not set correctly. Place A cursor on start of overlapping Q range (Intensity2) and B on end of Q range (Intensity1) and run again"
+			IN2G_Abort("Cursors not set correctly. Place A cursor on start of overlapping Q range (Intensity2) and B on end of Q range (Intensity1) and run again")
 		endif
 		OldAcsrPnt = pcsr(A, "IR1D_DataManipulationGraph")
 		OldBcsrPnt = pcsr(B, "IR1D_DataManipulationGraph")
@@ -561,7 +561,7 @@ Function IR1D_MergeData(VaryQshift)
 	setDataFolder root:Packages:SASDataModification
 
 	if((strlen(CsrWave(A, "IR1D_DataManipulationGraph")) == 0) || (strlen(CsrWave(B, "IR1D_DataManipulationGraph")) == 0))
-		Abort "Please position both cursors in the graph so they select the overlap region to use"
+		IN2G_Abort("Please position both cursors in the graph so they select the overlap region to use")
 	endif
 
 	NVAR Data1_IntMultiplier = root:Packages:SASDataModification:Data1_IntMultiplier
@@ -589,7 +589,7 @@ Function IR1D_MergeData(VaryQshift)
 	endQ   = CsrXWaveRef(B, "IR1D_DataManipulationGraph")[pcsr(B, "IR1D_DataManipulationGraph")]
 
 	if(!WaveExists(Intensity1) || !WaveExists(Intensity2) || !WaveExists(Qvector1) || !WaveExists(Qvector2))
-		Abort "Bad call to IR1D_MergeData routine"
+		IN2G_Abort("Bad call to IR1D_MergeData routine")
 	endif
 	if(WaveExists(Error1))
 		Duplicate/FREE Error1, TempErr1
@@ -638,7 +638,7 @@ Function IR1D_MergeData(VaryQshift)
 	WAVE/Z W_Extremum
 	KillWaves TempIntCombined
 	if(!WaveExists(W_Extremum))
-		Abort "Optimize failed — could not determine merge parameters"
+		IN2G_Abort("Optimize failed — could not determine merge parameters")
 	endif
 	Data1_IntMultiplier = 1
 	Data2_IntMultiplier = W_Extremum[0]
@@ -888,7 +888,7 @@ static Function IR1D_SaveData()
 	WAVE/Z ResultsE   = root:packages:SASDataModification:ResultsE
 
 	if((strlen(NewDataFolderName) <= 1) || (strlen(NewIntensityWaveName) <= 0) || (strlen(NewQWaveName) <= 0))
-		Abort "Input output waves names"
+		IN2G_Abort("Input output waves names")
 	endif
 	variable i
 	string   DataFldrNameStr
@@ -896,7 +896,7 @@ static Function IR1D_SaveData()
 	if(WaveExists(ResultsE) && (strlen(NewErrorWaveName) > 0))
 		if(WaveExists(ResultsInt) && WaveExists(ResultsQ))
 			if((numpnts(ResultsInt) != numpnts(ResultsQ)) || (numpnts(ResultsInt) != numpnts(ResultsE)))
-				DoAlert 1, "Intensity, Q and Error waves DO NOT have same number of points. Do you want really to continue?"
+				Variable V_flag = IN2G_Alert(1, "Intensity, Q and Error waves DO NOT have same number of points. Do you want really to continue?")
 				if(V_Flag == 2)
 					abort
 				endif
@@ -905,7 +905,7 @@ static Function IR1D_SaveData()
 	else
 		if(WaveExists(ResultsInt) && WaveExists(ResultsQ))
 			if(numpnts(ResultsInt) != numpnts(ResultsQ))
-				DoAlert 1, "Intensity and Q waves DO NOT have same number of points. Do you want really to continue?"
+				V_flag = IN2G_Alert(1, "Intensity and Q waves DO NOT have same number of points. Do you want really to continue?")
 				if(V_Flag == 2)
 					abort
 				endif
@@ -949,7 +949,7 @@ static Function IR1D_SaveData()
 		WAVE/Z testOutputInt = $NewIntensityWaveName
 		WAVE/Z testOutputQ   = $NewQWaveName
 		if(WaveExists(testOutputInt) || WaveExists(testOutputQ))
-			DoAlert 1, "Intensity and/or Q data with this name already exist, overwrite?"
+			V_flag = IN2G_Alert(1, "Intensity and/or Q data with this name already exist, overwrite?")
 			if(V_Flag != 1)
 				abort
 			endif
@@ -969,7 +969,7 @@ static Function IR1D_SaveData()
 		if(WaveExists(ResultsE) && (strlen(NewErrorWaveName) > 0))
 			WAVE/Z testOutputE = $NewErrorWaveName
 			if(WaveExists(testOutputE))
-				DoAlert 1, "Error data with this name already exist, overwrite?"
+				V_flag = IN2G_Alert(1, "Error data with this name already exist, overwrite?")
 				if(V_Flag != 1)
 					abort
 				endif
@@ -1111,7 +1111,7 @@ static Function IR1D_ConvertData()
 			ResultsInt = TempInt1[floor(p * ReducePointNumberBy)]
 			ResultsQ   = TempQ1[floor(p * ReducePointNumberBy)]
 		else
-			DoAlert 0, "Incorrect data, you need data 1 set with at least Intensity and Q (errors are optional) and Reduce number by such that at least 5 points are left"
+			IN2G_Alert(0, "Incorrect data, you need data 1 set with at least Intensity and Q (errors are optional) and Reduce number by such that at least 5 points are left")
 		endif
 	elseif(LogReducePointNumber)
 		NVAR     ReducePointNumberTo = root:packages:SASDataModification:ReducePointNumberTo
@@ -1165,7 +1165,7 @@ static Function IR1D_ConvertData()
 			Duplicate/O TempInt1, ResultsInt
 			Duplicate/O TempQ1, ResultsQ
 		else
-			DoAlert 0, "Incorrect data, you need two sets of at least Intensity and Q (errors are optional)"
+			IN2G_Alert(0, "Incorrect data, you need two sets of at least Intensity and Q (errors are optional)")
 		endif
 	elseif(SubtractData)
 		if(WaveExists(TempInt1) && WaveExists(TempQ1) && WaveExists(TempE1) && WaveExists(TempInt2) && WaveExists(TempQ2) && WaveExists(TempE2))
@@ -1212,7 +1212,7 @@ static Function IR1D_ConvertData()
 			IN2G_ReplaceNegValsByNaNWaves(ResultsInt, ResultsQ, ResultsEtemp)
 			IN2G_RemoveNaNsFrom3Waves(ResultsInt, ResultsQ, ResultsEtemp)
 		else
-			DoAlert 0, "Incorrect data, you need two sets of at least Intensity and Q (errors are optional)"
+			IN2G_Alert(0, "Incorrect data, you need two sets of at least Intensity and Q (errors are optional)")
 		endif
 	elseif(SubtractData2)
 		if(WaveExists(TempInt1) && WaveExists(TempQ1) && WaveExists(TempE1) && WaveExists(TempInt2) && WaveExists(TempQ2) && WaveExists(TempE2))
@@ -1259,7 +1259,7 @@ static Function IR1D_ConvertData()
 			IN2G_ReplaceNegValsByNaNWaves(ResultsInt, ResultsQ, ResultsEtemp)
 			IN2G_RemoveNaNsFrom3Waves(ResultsInt, ResultsQ, ResultsEtemp)
 		else
-			DoAlert 0, "Incorrect data, you need two sets of at least Intensity and Q (errors are optional)"
+			IN2G_Alert(0, "Incorrect data, you need two sets of at least Intensity and Q (errors are optional)")
 		endif
 	elseif(PassData1Through)
 		if(WaveExists(TempInt1) && WaveExists(TempQ1) && WaveExists(TempE1))
@@ -1273,7 +1273,7 @@ static Function IR1D_ConvertData()
 			Duplicate/O TempInt1, ResultsInt
 			Duplicate/O TempQ1, ResultsQ
 		else
-			DoAlert 0, "Incorrect data, you need two sets of at least Intensity and Q (errors are optional)"
+			IN2G_Alert(0, "Incorrect data, you need two sets of at least Intensity and Q (errors are optional)")
 		endif
 	elseif(PassData2Through)
 		if(WaveExists(TempInt2) && WaveExists(TempQ2) && WaveExists(TempE2))
@@ -1287,7 +1287,7 @@ static Function IR1D_ConvertData()
 			Duplicate/O TempInt2, ResultsInt
 			Duplicate/O TempQ2, ResultsQ
 		else
-			DoAlert 0, "Incorrect data, you need two sets of at least Intensity and Q (errors are optional)"
+			IN2G_Alert(0, "Incorrect data, you need two sets of at least Intensity and Q (errors are optional)")
 		endif
 	elseif(SumData)
 		if(WaveExists(TempInt1) && WaveExists(TempQ1) && WaveExists(TempE1) && WaveExists(TempInt2) && WaveExists(TempQ2) && WaveExists(TempE2))
@@ -1334,7 +1334,7 @@ static Function IR1D_ConvertData()
 			IN2G_ReplaceNegValsByNaNWaves(ResultsInt, ResultsQ, ResultsEtemp)
 			IN2G_RemoveNaNsFrom3Waves(ResultsInt, ResultsQ, ResultsEtemp)
 		else
-			DoAlert 0, "Incorrect data, you need two sets of at least Intensity and Q (errors are optional)"
+			IN2G_Alert(0, "Incorrect data, you need two sets of at least Intensity and Q (errors are optional)")
 		endif
 	elseif(DivideData1byData2)
 		if(WaveExists(TempInt1) && WaveExists(TempQ1) && WaveExists(TempE1) && WaveExists(TempInt2) && WaveExists(TempQ2) && WaveExists(TempE2))
@@ -1381,7 +1381,7 @@ static Function IR1D_ConvertData()
 			IN2G_ReplaceNegValsByNaNWaves(ResultsInt, ResultsQ, ResultsEtemp)
 			IN2G_RemoveNaNsFrom3Waves(ResultsInt, ResultsQ, ResultsEtemp)
 		else
-			DoAlert 0, "Incorrect data, you need two sets of at least Intensity and Q (errors are optional)"
+			IN2G_Alert(0, "Incorrect data, you need two sets of at least Intensity and Q (errors are optional)")
 		endif
 	elseif(SubtractData2AndDivideByThem)
 		if(WaveExists(TempInt1) && WaveExists(TempQ1) && WaveExists(TempE1) && WaveExists(TempInt2) && WaveExists(TempQ2) && WaveExists(TempE2))
@@ -1430,7 +1430,7 @@ static Function IR1D_ConvertData()
 			IN2G_ReplaceNegValsByNaNWaves(ResultsInt, ResultsQ, ResultsEtemp)
 			IN2G_RemoveNaNsFrom3Waves(ResultsInt, ResultsQ, ResultsEtemp)
 		else
-			DoAlert 0, "Incorrect data, you need two sets of at least Intensity and Q (errors are optional)"
+			IN2G_Alert(0, "Incorrect data, you need two sets of at least Intensity and Q (errors are optional)")
 		endif
 	elseif(RescaleToNewQscale)
 		if(WaveExists(TempInt1) && WaveExists(TempQ1) && WaveExists(TempE1) && WaveExists(TempQ2))
@@ -1473,7 +1473,7 @@ static Function IR1D_ConvertData()
 			IN2G_ReplaceNegValsByNaNWaves(ResultsInt, ResultsQ, TempIntInterp1)
 			IN2G_RemoveNaNsFrom3Waves(ResultsInt, ResultsQ, TempIntInterp1)
 		else
-			DoAlert 0, "Incorrect data, you need two sets of at least Intensity and Q (errors are optional)"
+			IN2G_Alert(0, "Incorrect data, you need two sets of at least Intensity and Q (errors are optional)")
 		endif
 	elseif(Data1ConvertToD)
 		if(WaveExists(TempInt1) && WaveExists(TempQ1) && WaveExists(TempE1))
@@ -1483,7 +1483,7 @@ static Function IR1D_ConvertData()
 			Duplicate/O TempE1, ResultsE
 			ResultsQ = 2 * pi / TempQ1
 		else
-			DoAlert 0, "Incorrect data, you need two sets of at least Intensity and Q (errors are optional)"
+			IN2G_Alert(0, "Incorrect data, you need two sets of at least Intensity and Q (errors are optional)")
 		endif
 	elseif(Data1ConvertToTheta)
 		if(WaveExists(TempInt1) && WaveExists(TempQ1) && WaveExists(TempE1))
@@ -1495,10 +1495,10 @@ static Function IR1D_ConvertData()
 			print ConvertToThetaWavelength
 			ResultsQ = 360 / pi * asin(TempQ1 * ConvertToThetaWavelength / (4 * pi))
 		else
-			DoAlert 0, "Incorrect data, you need two sets of at least Intensity and Q (errors are optional)"
+			IN2G_Alert(0, "Incorrect data, you need two sets of at least Intensity and Q (errors are optional)")
 		endif
 	else
-		Abort "Nothing to do... Select action by selecting checbox above"
+		IN2G_Abort("Nothing to do... Select action by selecting checbox above")
 	endif
 	if(UseResults)
 		ResultsE = 0
@@ -1684,7 +1684,7 @@ static Function IR1D_SmoothData()
 			TextBox/C/A=LC/W=IR1D_DataManipulationGraph/N=text1 "Chi-squared reached =" + num2str(NormalizedChiSquare)
 		elseif(WaveExists(ResultsInt))
 			//			smooth/B/E=3 SmoothWindow, ResultsInt
-			DoAlert 0, "Spline smooth available only when error bars are provided"
+			IN2G_Alert(0, "Spline smooth available only when error bars are provided")
 		endif
 	endif
 	if(SmoothInLogScale)
@@ -1743,7 +1743,7 @@ static Function IR1D_AutoScale()
 	setDataFolder root:Packages:SASDataModification
 
 	if((strlen(CsrWave(A, "IR1D_DataManipulationGraph")) == 0) || (strlen(CsrWave(B, "IR1D_DataManipulationGraph")) == 0))
-		Abort "Please position both cursors in the graph so they select the overlap region to use"
+		IN2G_Abort("Please position both cursors in the graph so they select the overlap region to use")
 	endif
 
 	NVAR Data1_IntMultiplier = root:Packages:SASDataModification:Data1_IntMultiplier
@@ -2822,7 +2822,7 @@ Function IR3M_MainCheckVersion()
 	DoWindow DataManipulationII
 	if(V_Flag)
 		if(!IR1_CheckPanelVersionNumber("DataManipulationII", IR3MversionNumber))
-			DoAlert/T="The Data Manipulation II panel was created by incorrect version of Irena " 1, "Data Manipulation II may need to be restarted to work properly. Restart now?"
+			V_flag = IN2G_Alert(1, "Data Manipulation II may need to be restarted to work properly. Restart now?", title="The Data Manipulation II panel was created by incorrect version of Irena ")
 			if(V_flag == 1)
 				IR3M_DataManipulationII()
 			else //at least reinitialize the variables so we avoid major crashes...
@@ -4080,7 +4080,7 @@ Function IR3M_ProcessTheDataFunction()
 	variable NumberOfProcessedDataSets = 0
 	NVAR     SubtractDataFromAll       = root:Packages:DataManipulationII:SubtractDataFromAll
 	if(sum(SelFldrs) < 1)
-		Abort "Nothing to do, select at least one data set to work with"
+		IN2G_Abort("Nothing to do, select at least one data set to work with")
 	endif
 	if(AverageWaves)
 		//call average waves routine. Let's create the routine as folder/parameters agnostic to be able to be reused...
@@ -4235,7 +4235,7 @@ Function IR3M_ProcessTheDataFunction()
 		WAVE/Z SubtrWvX  = $(SubFldrNm + possiblyquoteName(SubXWvNm))
 		WAVE/Z SubtrWvY  = $(SubFldrNm + possiblyquoteName(SubYWvNm))
 		if(!WaveExists(SubtrWvX) || !WaveExists(SubtrWvY))
-			abort "Waves which are suppose to be subtracted do not exists. Please, select data to subtract or restart the tool if it keeps failing. "
+			IN2G_Abort("Waves which are suppose to be subtracted do not exists. Please, select data to subtract or restart the tool if it keeps failing. ")
 		endif
 		WAVE/Z SubtrWvE = $(SubFldrNm + possiblyquoteName(SubEWvNm))
 		if(!WaveExists(SubtrWvE))
@@ -4255,7 +4255,7 @@ Function IR3M_ProcessTheDataFunction()
 		WAVE/Z SubtrWvX  = $(SubFldrNm + possiblyquoteName(SubXWvNm))
 		//Wave/Z SubtrWvY = $(SubFldrNm+possiblyquoteName(SubYWvNm))
 		if(!WaveExists(SubtrWvX))
-			abort "Waves which is suppose to be used for Q points does not exist. Please, select data to to use of Q points."
+			IN2G_Abort("Waves which is suppose to be used for Q points does not exist. Please, select data to to use of Q points.")
 		endif
 		print "Rebinning data usaing Q values from  :   " + SubFldrNm + "      for data in following folders : "
 		NumberOfProcessedDataSets = IR3M_RebinToQWave(FldrNamesTWv, SelFldrs, SubtrWvX, Xtmplt, Ytmplt, Etmplt)
@@ -4269,7 +4269,7 @@ Function IR3M_ProcessTheDataFunction()
 		WAVE/Z SubtrWvX  = $(SubFldrNm + possiblyquoteName(SubXWvNm))
 		WAVE/Z SubtrWvY  = $(SubFldrNm + possiblyquoteName(SubYWvNm))
 		if(!WaveExists(SubtrWvX) || !WaveExists(SubtrWvY))
-			abort "Waves which are suppose to be divided do not exists. Please, select data to divide or restart the tool if it keeps failing. "
+			IN2G_Abort("Waves which are suppose to be divided do not exists. Please, select data to divide or restart the tool if it keeps failing. ")
 		endif
 		WAVE/Z SubtrWvE = $(SubFldrNm + possiblyquoteName(SubEWvNm))
 		if(!WaveExists(SubtrWvE))
@@ -4293,7 +4293,7 @@ Function IR3M_ProcessTheDataFunction()
 		IR3M_DisplayDataManipII(1)
 		print "Processed data from " + num2str(NumberOfProcessedDataSets) + " folders"
 	else
-		Abort "Unknown processing requested in Data Manipulation II. This is bug, report it"
+		IN2G_Abort("Unknown processing requested in Data Manipulation II. This is bug, report it")
 	endif
 
 	KillWaves/Z AveragedDataXwave, AveragedDataYwave, AveragedDataEwave, AveragedDataYwaveMin, AveragedDataYwaveMax
@@ -4335,7 +4335,7 @@ Function IR3M_NormalizeData(FldrNamesTWv, SelFldrs, Xtmplt, Ytmplt, Etmplt)
 	NewDataFolder/O/S root:Packages:DataManipulationII
 	//OK before we even do anything, let's do some checking on the parameters called...
 	if(numpnts(FldrNamesTWv) != numpnts(SelFldrs))
-		abort "Bad call to IR3M_NormalizeData"
+		IN2G_Abort("Bad call to IR3M_NormalizeData")
 	endif
 	//Ok, now let's create the data to do statistics on
 	variable NumOfFoldersToTest = numpnts(SelFldrs)
@@ -4470,7 +4470,7 @@ Function IR3M_NormalizeData(FldrNamesTWv, SelFldrs, Xtmplt, Ytmplt, Etmplt)
 	endfor
 
 	if(HadError)
-		DoAlert 0, "Note there were errors while processing the data, see details in history area"
+		IN2G_Alert(0, "Note there were errors while processing the data, see details in history area")
 	endif
 	KillWaves/Z AverageWvsTempMatrix, tempWvForStatistics, TempSubtractedXWv0123, TempSubtractedYWv0123, TempSubtractedEWv0123, tempLogDataToSubtractAtrighQ, WaveToSubtractLog
 	setDataFolder oldDf
@@ -4492,7 +4492,7 @@ Function IR3M_ProcessListOfFoldersONLY(FldrNamesTWv, SelFldrs, Xtmplt, Ytmplt, E
 	NewDataFolder/O/S root:Packages:DataManipulationII
 	//OK before we even do anything, let's do some checking on the parameters called...
 	if(numpnts(FldrNamesTWv) != numpnts(SelFldrs))
-		abort "Bad call to IR3M_AverageMultipleWaves"
+		IN2G_Abort("Bad call to IR3M_AverageMultipleWaves")
 	endif
 	//Ok, now let's create the data to do statistics on
 	variable NumOfFoldersToTest = numpnts(SelFldrs)
@@ -4666,7 +4666,7 @@ Function IR3M_ProcessListOfFoldersONLY(FldrNamesTWv, SelFldrs, Xtmplt, Ytmplt, E
 	endfor
 
 	if(HadError)
-		DoAlert 0, "Note there were errors while processing the data, see details in history area"
+		IN2G_Alert(0, "Note there were errors while processing the data, see details in history area")
 	endif
 	KillWaves/Z AverageWvsTempMatrix, tempWvForStatistics, TempSubtractedXWv0123, TempSubtractedYWv0123, TempSubtractedEWv0123, tempLogDataToSubtractAtrighQ, WaveToSubtractLog
 	setDataFolder oldDf
@@ -4694,7 +4694,7 @@ Function IR3M_SubtractWave(FldrNamesTWv, SelFldrs, SubtrWvX, SubtrWvY, SubtrWvE,
 	// enable user defined Q scale.
 
 	if(numpnts(SubtrWvX) != numpnts(SubtrWvY) || numpnts(SubtrWvY) != numpnts(SubtrWvE))
-		Abort "Bad call to IR3M_SubtractWave, number of points on input subtract waves do not agree"
+		IN2G_Abort("Bad call to IR3M_SubtractWave, number of points on input subtract waves do not agree")
 	endif
 	variable NumberOfProcessedDataSets = 0
 	DFREF    oldDf                     = GetDataFolderDFR()
@@ -4704,7 +4704,7 @@ Function IR3M_SubtractWave(FldrNamesTWv, SelFldrs, SubtrWvX, SubtrWvY, SubtrWvE,
 	NewDataFolder/O/S root:Packages:DataManipulationII
 	//OK before we even do anything, let's do some checking on the parameters called...
 	if(numpnts(FldrNamesTWv) != numpnts(SelFldrs))
-		abort "Bad call to IR3M_SubtractWave"
+		IN2G_Abort("Bad call to IR3M_SubtractWave")
 	endif
 
 	Duplicate/O SubtrWvY, WaveToSubtractLog
@@ -4851,7 +4851,7 @@ Function IR3M_SubtractWave(FldrNamesTWv, SelFldrs, SubtrWvX, SubtrWvY, SubtrWvE,
 	endfor
 
 	if(HadError)
-		DoAlert 0, "Note there were errors while processing the data, see details in history area"
+		IN2G_Alert(0, "Note there were errors while processing the data, see details in history area")
 	endif
 	KillWaves/Z AverageWvsTempMatrix, tempWvForStatistics, TempSubtractedXWv0123, TempSubtractedYWv0123, TempSubtractedEWv0123, tempLogDataToSubtractAtrighQ, WaveToSubtractLog
 	setDataFolder oldDf
@@ -4888,7 +4888,7 @@ Function IR3M_RebinToQWave(FldrNamesTWv, SelFldrs, RebinWvX, Xtmplt, Ytmplt, Etm
 	NewDataFolder/O/S root:Packages:DataManipulationII
 	//OK before we even do anything, let's do some checking on the parameters called...
 	if(numpnts(FldrNamesTWv) != numpnts(SelFldrs))
-		abort "Bad call to IR3M_RebinToQWave"
+		IN2G_Abort("Bad call to IR3M_RebinToQWave")
 	endif
 
 	//Ok, now let's create the data to do statistics on
@@ -5034,7 +5034,7 @@ Function IR3M_RebinToQWave(FldrNamesTWv, SelFldrs, RebinWvX, Xtmplt, Ytmplt, Etm
 	endfor
 
 	if(HadError)
-		DoAlert 0, "Note there were errors while processing the data, see details in history area"
+		IN2G_Alert(0, "Note there were errors while processing the data, see details in history area")
 	endif
 	KillWaves/Z AverageWvsTempMatrix, tempWvForStatistics, TempSubtractedXWv0123, TempSubtractedYWv0123, TempSubtractedEWv0123, tempLogDataToSubtractAtrighQ, WaveToSubtractLog
 	setDataFolder oldDf
@@ -5065,7 +5065,7 @@ Function IR3M_DivideWave(FldrNamesTWv, SelFldrs, SubtrWvX, SubtrWvY, SubtrWvE, X
 	// enable user defined Q scale.
 
 	if(numpnts(SubtrWvX) != numpnts(SubtrWvY) || numpnts(SubtrWvY) != numpnts(SubtrWvE))
-		Abort "Bad call to IR3M_DivideWave, number of points on input subtract waves do not agree"
+		IN2G_Abort("Bad call to IR3M_DivideWave, number of points on input subtract waves do not agree")
 	endif
 	variable NumberOfProcessedDataSets = 0
 	DFREF    oldDf                     = GetDataFolderDFR()
@@ -5075,7 +5075,7 @@ Function IR3M_DivideWave(FldrNamesTWv, SelFldrs, SubtrWvX, SubtrWvY, SubtrWvE, X
 	NewDataFolder/O/S root:Packages:DataManipulationII
 	//OK before we even do anything, let's do some checking on the parameters called...
 	if(numpnts(FldrNamesTWv) != numpnts(SelFldrs))
-		abort "Bad call to IR3M_DivideWaves"
+		IN2G_Abort("Bad call to IR3M_DivideWaves")
 	endif
 
 	Duplicate/O SubtrWvY, WaveToSubtractLog
@@ -5225,7 +5225,7 @@ Function IR3M_DivideWave(FldrNamesTWv, SelFldrs, SubtrWvX, SubtrWvY, SubtrWvE, X
 	endfor
 
 	if(HadError)
-		DoAlert 0, "Note there were errors while processing the data, see details in history area"
+		IN2G_Alert(0, "Note there were errors while processing the data, see details in history area")
 	endif
 	KillWaves/Z AverageWvsTempMatrix, tempWvForStatistics, TempSubtractedXWv0123, TempSubtractedYWv0123, TempSubtractedEWv0123, tempLogDataToSubtractAtrighQ, WaveToSubtractLog
 	setDataFolder oldDf
@@ -5289,7 +5289,7 @@ Function IR3M_AverageMultipleWaves(FldrNamesTWv, SelFldrs, Xtmplt, Ytmplt, Etmpl
 	NewDataFolder/O/S root:Packages:DataManipulationII
 	//OK before we even do anything, let's do some checking on the parameters called...
 	if(numpnts(FldrNamesTWv) != numpnts(SelFldrs))
-		abort "Bad call to IR3M_AverageMultipleWaves"
+		IN2G_Abort("Bad call to IR3M_AverageMultipleWaves")
 	endif
 
 	//Ok, now let's create the data to do statistics on
@@ -5303,7 +5303,7 @@ Function IR3M_AverageMultipleWaves(FldrNamesTWv, SelFldrs, Xtmplt, Ytmplt, Etmpl
 		endif
 	endfor
 	if(!WaveExists(tmpWv))
-		abort "Bad call to IR3M_AverageMultipleWaves"
+		IN2G_Abort("Bad call to IR3M_AverageMultipleWaves")
 	endif
 	variable NumOfXsToProcess = numpnts(tmpWv)
 	//OK, now we know how many waves and how many x points. Also, we now have the first existing used x-wave, which we will use as results x wave also. Make a copy...
@@ -5916,7 +5916,7 @@ Function IR3M_SaveProcessedData()
 	WAVE/Z ExistsYWv = $(OutFldrNm + OutYWvNm)
 	WAVE/Z ExistsEWv = $(OutFldrNm + OutEWvNm)
 	if(WaveExists(ExistsXWv) || WaveExists(ExistsYWv) || WaveExists(ExistsEWv))
-		DoAlert 1, "Wave(s) with these names exist. Do you want to overwrite? If not, please select NO, change the wave or folder names and save again"
+		Variable V_flag = IN2G_Alert(1, "Wave(s) with these names exist. Do you want to overwrite? If not, please select NO, change the wave or folder names and save again")
 		if(V_Flag != 1)
 			Print "Nothing was saved due to name conflict. Please fix output folder and wave names and save the data again."
 			Abort

@@ -88,7 +88,7 @@ Function IR1P_CheckForDataIntegrity()
 		endif
 	endfor
 	if(!IsOK)
-		Abort "Data integrity compromised, restart the tool and do not modify data while this tool si running"
+		IN2G_Abort("Data integrity compromised, restart the tool and do not modify data while this tool si running")
 	endif
 End
 //**********************************************************************************************************
@@ -155,7 +155,7 @@ Function IR1P_RecordDataForGraph()
 	NumberOfDataPresent = ItemsInList(ListOfDataFolderNames)
 	for(i = 0; i < NumberOfDataPresent; i += 1)
 		if(cmpstr(stringfromList(i, ListOfDataFolderNames), DFloc + DFInt) == 0) //same data we are trying to add are present already....
-			Abort "These data are already present, cannot display same data twice"
+			IN2G_Abort("These data are already present, cannot display same data twice")
 		endif
 	endfor
 
@@ -169,7 +169,7 @@ Function IR1P_RecordDataForGraph()
 	string LastInputUnit        = StringByKey("Units", ListOfDataFormating, "=")
 	NVAR   DoNotCheckYAxisUnits = root:Packages:GeneralplottingTool:DoNotCheckYAxisUnits
 	if(!DoNotCheckYAxisUnits && NumberOfDataPresent > 0 && strlen(LastInputUnit) > 0 && !stringmatch(LastInputUnit, newInputUnit))
-		DoAlert 0, "Units for Y data do not match; prior data: " + LastInputUnit + ", new data : " + NewInputUnit + ". This message can be disabled in \"Change graph details\"."
+		IN2G_Alert(0, "Units for Y data do not match; prior data: " + LastInputUnit + ", new data : " + NewInputUnit + ". This message can be disabled in \"Change graph details\".")
 	endif
 	ListOfDataFormating  = ReplaceStringByKey("Units", ListOfDataFormating, newInputUnit, "=")
 	ListOfDataOrgWvNames = ReplaceStringByKey("IntWave" + num2str(NumberOfDataPresent), ListOfDataOrgWvNames, DFloc + DFInt, "=")
@@ -1153,13 +1153,13 @@ Function IR1P_WarnUsersOnQRSstyles(StyleString)
 	if(UseQRSdata)
 		SVAR QWavename = root:Packages:GeneralplottingTool:QWavename
 		if(StringMatch(StyleString, "q_Intensity") && !StringMatch(QWavename, "q_*"))
-			DoAlert/T="Looks like wrong data are plotted" 1, "Style is q_intensity, but data type is QRS and X wave name does not start wqith q. Something is wrong. This tool cannot convert between q/d/theta."
+			Variable V_flag = IN2G_Alert(1, "Style is q_intensity, but data type is QRS and X wave name does not start wqith q. Something is wrong. This tool cannot convert between q/d/theta.", title="Looks like wrong data are plotted")
 		endif
 		if(StringMatch(StyleString, "d_Intensity") && !StringMatch(QWavename, "d_*"))
-			DoAlert/T="Looks like wrong data are plotted" 1, "Style is d_intensity, but data type is QRS and X wave name does not start with d. Something is wrong. This tool cannot convert between q/d/theta."
+			V_flag = IN2G_Alert(1, "Style is d_intensity, but data type is QRS and X wave name does not start with d. Something is wrong. This tool cannot convert between q/d/theta.", title="Looks like wrong data are plotted")
 		endif
 		if(StringMatch(StyleString, "tth_Intensity") && !StringMatch(QWavename, "d_*"))
-			DoAlert/T="Looks like wrong data are plotted" 1, "Style is tth_intensity, but data type is QRS and X wave name does not start with t. Something is wrong. This tool cannot convert between q/d/theta."
+			V_flag = IN2G_Alert(1, "Style is tth_intensity, but data type is QRS and X wave name does not start with t. Something is wrong. This tool cannot convert between q/d/theta.", title="Looks like wrong data are plotted")
 		endif
 	endif
 
@@ -1626,7 +1626,7 @@ Function IR1P_RecoverBackup()
 		WAVE   OrgBackupQ   = $(ModifyQName + "_b")
 		WAVE   OrgBackupE   = $(ModifyErrName + "_b")
 	else
-		Abort "backup for these data does not exists"
+		IN2G_Abort("backup for these data does not exists")
 	endif
 
 	NVAR ModifyDataBackground = root:Packages:GeneralplottingTool:ModifyDataBackground
@@ -1677,7 +1677,7 @@ Function IR1P_RemoveSmallData()
 	SVAR   ModifyIntName   = root:Packages:GeneralplottingTool:ModifyIntName
 	string CsrAFullWaveRef = IR1P_CursorAWave()
 	if(cmpstr(ModifyIntName, CsrAFullWaveRef) != 0)
-		Abort "Cursor is not on the right wave"
+		IN2G_Abort("Cursor is not on the right wave")
 	endif
 
 	variable PointWithCsrA   = pcsr(A, "GeneralGraph")
@@ -1696,7 +1696,7 @@ Function IR1P_RemoveLargeData()
 	SVAR   ModifyIntName   = root:Packages:GeneralplottingTool:ModifyIntName
 	string CsrBFullWaveRef = IR1P_CursorBWave()
 	if(cmpstr(ModifyIntName, CsrBFullWaveRef) != 0)
-		Abort "Cursor is not on the right wave"
+		IN2G_Abort("Cursor is not on the right wave")
 	endif
 
 	variable PointWithCsrB   = pcsr(B, "GeneralGraph")
@@ -1713,7 +1713,7 @@ Function IR1P_RemoveOneDataPoint()
 	SVAR   ModifyIntName   = root:Packages:GeneralplottingTool:ModifyIntName
 	string CsrAFullWaveRef = IR1P_CursorAWave()
 	if(cmpstr(ModifyIntName, CsrAFullWaveRef) != 0)
-		Abort "Cursor is not on the right wave"
+		IN2G_Abort("Cursor is not on the right wave")
 	endif
 	variable PointWithCsrA       = pcsr(A, "GeneralGraph")
 	SVAR     ListOfRemovedPoints = root:Packages:GeneralplottingTool:ListOfRemovedPoints
@@ -2360,7 +2360,7 @@ Function IR1P_genGraphCreateDataWF()
 
 	NumberOfWaves = ItemsInList(ListOfDataFolderNames)
 	if(NumberOfWaves < 2)
-		abort "Not enough data in the tool, need at least 3 data sets"
+		IN2G_Abort("Not enough data in the tool, need at least 3 data sets")
 	endif
 	//need to figure out the Q scale first... Keeps failing if q(x)-scales vary.
 	WAVE QWv = $(StringByKey("QWave0", ListOfDataWaveNames, "="))
@@ -2495,7 +2495,7 @@ Function IR1P_Movie3DCreateGraphAddFrame(AddFrame)
 	NVAR MovieDisplayDelay = root:Packages:GeneralplottingTool:MovieDisplayDelay
 	if(MovieUse2Dgraph)
 		//in wrong place, abort...
-		Abort "This function uses 2D graph"
+		IN2G_Abort("This function uses 2D graph")
 	endif
 	variable i
 	string   Fldrname
@@ -2569,7 +2569,7 @@ Function IR1P_Movie2DCreateGraphAddFrame(AddFrame)
 	NVAR MovieDisplayDelay = root:Packages:GeneralplottingTool:MovieDisplayDelay
 	if(!MovieUse2Dgraph)
 		//in wrong place, abort...
-		Abort "This function uses 2D graph"
+		IN2G_Abort("This function uses 2D graph")
 	endif
 	variable i
 	string   Fldrname
@@ -2705,7 +2705,7 @@ Function IR1P_MovieButtonProc(ba) : ButtonControl
 				elseif(MovieUse3DGraph)
 					IR1P_Movie3DCreateGraphAddFrame(0)
 				else
-					Abort "Nothing to do"
+					IN2G_Abort("Nothing to do")
 				endif
 			endif
 			break
@@ -2731,21 +2731,21 @@ Function IR1P_MovieOpenFile()
 	if(MovieUse2Dgraph)
 		DoWIndow GeneralGraph
 		if(!V_Flag)
-			Abort "2D graph must exists, create it first, please"
+			IN2G_Abort("2D graph must exists, create it first, please")
 		else
 			DoWIndow/F MovieUse2Dgraph
 		endif
 	elseif(MovieUse3DGraph)
 
 	else
-		abort "Please select first what to use - 2D or 3D graph"
+		IN2G_Abort("Please select first what to use - 2D or 3D graph")
 	endif
 
 	NewMovie/A/L/F=(MovieFrameRate)/I/Z
 	if(V_Flag == -1)
 		abort
 	elseif(V_Flag != 0)
-		abort "Error opening movie file" //user canceled or other error
+		IN2G_Abort("Error opening movie file") //user canceled or other error
 	endif
 	MovieFileOpened = 1
 	Button CreateMovie, win=IR1P_CreateMovie, title="Movie file opened", disable=2, fColor=(16386, 65535, 16385)
@@ -2812,7 +2812,7 @@ Function IR1U_CreateNewStyle()
 	NewNameBckp = NewName
 	if(stringmatch(StringList("*", ";"), "*" + NewName + ";*"))
 		Newname = UniqueName(NewName, 4, 0)
-		DoAlert 2, "This name exists, \ruse new name :   " + NewName + "    (Yes) \ror overwrite old one   (No)? \rCancel to stop macro."
+		V_flag = IN2G_Alert(2, "This name exists, \ruse new name :   " + NewName + "    (Yes) \ror overwrite old one   (No)? \rCancel to stop macro.")
 		if(V_Flag == 3)
 			abort
 		endif

@@ -1,6 +1,8 @@
 #pragma rtGlobals=2		// Use modern global access method.
-#pragma version = 2.37
+#pragma version = 2.38
 #pragma IgorVersion = 9.04
+
+#include "IN2_AgentSupport", version>=1.00		//agent mode: dialog/abort wrappers for AI agents (IN2G_Alert, IN2G_Abort, ...)
 
 //control constants
 constant IrenaDebugLevel=1
@@ -34,6 +36,7 @@ strconstant strConstVerCheckwwwAddress="https://usaxs.xray.aps.anl.gov/staff/jan
 //* in the file LICENSE that is included with this distribution. 
 //*************************************************************************/
 //
+//2.38 includes IN2_AgentSupport.ipf (agent mode: IN2G_SetAgentMode, IN2G_Alert, IN2G_Abort, ...) for AI agents via the Igor MCP server (11/2026).
 //2.37 IN2G_RebinLogData: optional Wwindow (FX4 smoothing window); with isFX4 the bin error counts only
 //     independent points, RMS/sqrt(max(n/meanWindow,1)) (Matilda 11/2026).
 //2.34 added IN2G_CorMapScore(measuredW, modelW, uncertaintyW) — returns C/log₂(N) similarity score (Franke & Jeffries 2010)
@@ -595,7 +598,7 @@ Function IN2G_BrowserDuplicateItem()
 					OrderNum+=1
 				while(DataFolderExists(tempStr)&&OrderNum<20)
 				if(OrderNum>19)
-					DoAlert /T="Cannot duplicate folder" 0, "Cannot duplicate folder, all allowed duplicates exist"
+					IN2G_Alert(0, "Cannot duplicate folder, all allowed duplicates exist", title="Cannot duplicate folder")
 				else
 					NewItemNameStr=tempStr
 				endif
@@ -614,7 +617,7 @@ Function IN2G_BrowserDuplicateItem()
 					Wave/Z oldWv=$(NewItemNameStr)
 				while(WaveExists(oldWv)&&OrderNum<20)
 				if(OrderNum>19)
-					DoAlert /T="Cannot duplicate wave" 0, "Cannot duplicate wave, all allowed duplicates exist"
+					IN2G_Alert(0, "Cannot duplicate wave, all allowed duplicates exist", title="Cannot duplicate wave")
 				else
 					NewItemNameStr=tempStr
 				endif
@@ -733,7 +736,7 @@ End
 Function IN2G_SaveTopGraphJpg()
 		string topWindow=WinName(0,1)
 		if(strlen(topWindow)<2)
-			Abort "This function does not work for subwindows in panels"
+			IN2G_Abort("This function does not work for subwindows in panels")
 		endif
 		//now we can grab some names for users on Irena specific gaphs. 
 		string NewName=topWindow
@@ -756,7 +759,7 @@ end
 Function IN2G_SaveTopGraphPXP()
 		string topWindow=WinName(0,1)
 		if(strlen(topWindow)<2)
-			Abort "This function does not work for subwindows in panels"
+			IN2G_Abort("This function does not work for subwindows in panels")
 		endif
 		//now we can grab some names for users on Irena specific gaphs. 
 		string NewName=topWindow
@@ -1435,10 +1438,10 @@ Function IN2G_CheckForGraphicsSetting(DisplayResult)
 						print "********************************************************************************************************************************************************************"
 						Message = "Screen size available to Igor is too small, some Irena/Nika panels require up to "+num2str(RequiredMinScreenWidth)+"x"+num2str( RequiredMinScreenHeight)+" (w x h). "
 						Message +="Your screen is "+num2str(floor(Curwidth))+"x"+num2str(floor(CurHeight))+". Please see history area for instructions how to fix this. If you do not fix this, some tools will not work. "
-						DoAlert /T="Insufficient screen size found" 0, Message
+						IN2G_Alert(0, Message, title="Insufficient screen size found")
 			elseif(DisplayResult)
 				Message ="Your display size is "+num2str(floor(Curwidth))+"x"+num2str(floor(CurHeight))+". "
-				DoAlert /T="Screen size available to Igor" 0, Message
+				IN2G_Alert(0, Message, title="Screen size available to Igor")
 			else
 				// print "Found display area "+num2str(floor(Curwidth))+"x"+num2str(floor(CurHeight))+". This should be sufficient for Irena/Nika/Indra package use. "
 			endif   
@@ -1453,10 +1456,10 @@ Function IN2G_CheckForGraphicsSetting(DisplayResult)
 					print "********************************************************************************************************************************************************************"
 				Message = "Screen size available to Igor is too small, some Irena/Nika panels require up to "+num2str(RequiredMinScreenWidth)+"x"+num2str( RequiredMinScreenHeight)+" (w x h). "
 				Message +="Your screen is "+num2str(floor(Curwidth))+"x"+num2str(floor(CurHeight))+". Please see history area for instructions how to fix this. If you do not fix this, some tools will not work. "
-				DoAlert /T="Insufficient screen size found" 0, Message
+				IN2G_Alert(0, Message, title="Insufficient screen size found")
 			elseif(DisplayResult)
 				Message ="Your display size is "+num2str(floor(Curwidth))+"x"+num2str(floor(CurHeight))+". "
-				DoAlert /T="Screen size available to Igor" 0, Message
+				IN2G_Alert(0, Message, title="Screen size available to Igor")
 			else
 				//print "Found display area "+num2str(floor(Curwidth))+"x"+num2str(floor(CurHeight))+". This should be sufficient for Irena/Nika/Indra package use. "
 			endif  
@@ -1565,7 +1568,7 @@ static Function IN2G_ListProcFiles(PathStr, resetWaves)
 	if (V_flag != 0)		//HR Add error checking to prevent infinite loop
 		sprintf abortMessage, "Unexpected error creating a symbolic path pointing to \"%s\"", PathStr
 		Print abortMessage	// To make debugging easier
-		Abort abortMessage
+		IN2G_Abort(abortMessage)
 	endif
 	//list al items in this path
 	string ItemsInTheFolder= IndexedFile(tempPath,-1,"????")+IndexedDir(tempPath, -1, 0 )
@@ -1640,7 +1643,7 @@ static Function IN2G_ListProcFiles(PathStr, resetWaves)
 			if (V_flag != 0)		//HR Add error checking to prevent infinite loop
 				sprintf abortMessage, "Unexpected error creating a symbolic path pointing to \"%s\"", PathStr
 				Print abortMessage	// To make debugging easier
-				Abort abortMessage
+				IN2G_Abort(abortMessage)
 			endif
 		elseif(V_isFolder&&!isItXOP)	
 			//is folder, need to follow into it. Use recursion.
@@ -1650,7 +1653,7 @@ static Function IN2G_ListProcFiles(PathStr, resetWaves)
 			if (V_flag != 0)		//HR Add error checking to prevent infinite loop
 				sprintf abortMessage, "Unexpected error creating a symbolic path pointing to \"%s\"", PathStr
 				Print abortMessage	// To make debugging easier
-				Abort abortMessage
+				IN2G_Abort(abortMessage)
 			endif
 		elseif(V_isFile||isItXOP)
 			//this is real file. Store information as needed. 
@@ -2142,7 +2145,7 @@ Function IN2G_ReadIrenaGUIPackagePrefs(ForceRead)
 				endif
 			else
 				if(PanelUp==0)
-					DoAlert 1, "Old version of GUI and Graph Fonts (font size and type preference) found. Do you want to update them now? These are set once on a computer and can be changed in \"Configure default fonts and names\"" 
+					V_flag = IN2G_Alert(1, "Old version of GUI and Graph Fonts (font size and type preference) found. Do you want to update them now? These are set once on a computer and can be changed in \"Configure default fonts and names\"") 
 					if(V_Flag==1)
 						Execute("IN2G_MainConfigPanelProc() ")
 					else
@@ -2167,7 +2170,7 @@ Function IN2G_ReadIrenaGUIPackagePrefs(ForceRead)
 			DefaultFontSize = defFntSize
 			IN2G_ChangePanelCOntrolsStyle()
 			IN2G_SaveIrenaGUIPackagePrefs(0)
-			DoAlert 1, "GUI and Graph defaults (font size and type preferences) not found. They were set to defaults. Do you want to set check now? These are set once on a computer and can be changed in \"Configure default fonts and names\" dialog" 
+			V_flag = IN2G_Alert(1, "GUI and Graph defaults (font size and type preferences) not found. They were set to defaults. Do you want to set check now? These are set once on a computer and can be changed in \"Configure default fonts and names\" dialog") 
 			if(V_Flag==1)
 				Execute("IN2G_MainConfigPanelProc() ")
 			endif	
@@ -4385,9 +4388,9 @@ Function IN2G_CheckForSlitSmearedRange(slitSmearedData,Qmax, SlitLength,[userMes
 	if(slitSmearedData)
 		if(Qmax<3* SlitLength)
 			if(isUM)
-				abort "For slit smeared data you need to model/fit to Qmax at least 3* Slit length" 
+				IN2G_Abort("For slit smeared data you need to model/fit to Qmax at least 3* Slit length") 
 			else
-				abort "For slit smeared data you need to model/fit to Qmax at least 3* Slit length."+userMessage 
+				IN2G_Abort("For slit smeared data you need to model/fit to Qmax at least 3* Slit length."+userMessage) 
 			endif
 		endif
 	endif
@@ -5529,7 +5532,7 @@ static Function IN2G_FolderSelectInitialize(OldDf,SVARStringL,StartingFolder,Fol
 	variable/g FolderOrFile=FolderOrFileL
 	SVAR/Z testString=$(SVARString)
 	if(!SVAR_Exists(testString))
-		Abort "There was problem with definition of pointer"
+		IN2G_Abort("There was problem with definition of pointer")
 	endif
 	make/O/T/N=1 ListOfSubfolders, ListWithFolderContent
 	ListOfSubfolders[0]="Up dir"
@@ -5778,7 +5781,7 @@ Function IN2G_FolderSelectButtonProc(ctrlName) : ButtonControl
 		IN2G_FolderSelectSetVarProc("NewName",1,"","")		//this fixes the button "done" into appropriate state
 	endif
 	if(cmpstr(ctrlName,"DeleteFolder")==0)
-		DoAlert 1, "Deleting folder is unrecoverable, are you sure that you want to do this? You can loose data..."
+		V_flag = IN2G_Alert(1, "Deleting folder is unrecoverable, are you sure that you want to do this? You can loose data...")
 		if(V_Flag==1)
 			ControlInfo ListOfSubfolders
 			KillNameFldr=possiblyQuoteName(ListOfSubfolders[V_value])
@@ -7067,12 +7070,12 @@ Function IN2G_RemovePointWithCursorA(ctrlname) : Buttoncontrol			// Removes poin
 	
 	////IN2G_PrintDebugStatement(IrenaDebugLevel, 5,"")
 	if (strlen(CsrWave(A))==0)
-		Abort "cursor A is not in the graph...nothing to do..."
+		IN2G_Abort("cursor A is not in the graph...nothing to do...")
 	endif
 	variable pointNumberToBeRemoved=xcsr(A)
 	if (strlen(CsrWave(B))!=0)
 //		if (cmpstr("RemovePointDSM",ctrlname)!=0)
-			DoAlert 0, "Remove cursor B [square] before proceeding"
+			IN2G_Alert(0, "Remove cursor B [square] before proceeding")
 			//Abort
 //		endif
 	else
@@ -8735,7 +8738,7 @@ Function IN2G_SplineSmooth(n1,n2,xWv,yWv,dyWv,S,AWv,CWv)
 		//	AWv,CWv	output waves. AWv contains values for points from yWv, CWv contains values needed for interpolation
 		// 	AWv and CWv are redimensioned to length of yWv and converted to real double precision
 		if((numpnts(xWv) != numpnts(yWv)) || (numpnts(xWv) !=numpnts(dyWv)))
-			abort "Input waves in IN2G_SplineSmooth require same length"
+			IN2G_Abort("Input waves in IN2G_SplineSmooth require same length")
 		endif 
 		if((n1>n2)) 
 			variable tempn=n1
@@ -8743,7 +8746,7 @@ Function IN2G_SplineSmooth(n1,n2,xWv,yWv,dyWv,S,AWv,CWv)
 			n2=tempn
 		endif
 		if((n1>n2) || (n1<0) || (n2>=numpnts(xWv)))
-			abort "Data range selection in IN2G_SplineSmooth is wrong, input range out of input wave length"
+			IN2G_Abort("Data range selection in IN2G_SplineSmooth is wrong, input range out of input wave length")
 		endif
 		DFref oldDf= GetDataFolderDFR()
 
@@ -8777,7 +8780,7 @@ Function IN2G_SplineSmooth(n1,n2,xWv,yWv,dyWv,S,AWv,CWv)
 		h=xWv[m1] - xWv[n1]
 		if (h<0)
 			SetDataFolder OldDf
-			Abort "Array x not strictly increasing in SplineSmooth"
+			IN2G_Abort("Array x not strictly increasing in SplineSmooth")
 		endif
 		f=(yWv[m1]-yWv[n1])/h
 		For(i=m1;i<=m2;i+=1)
@@ -8785,7 +8788,7 @@ Function IN2G_SplineSmooth(n1,n2,xWv,yWv,dyWv,S,AWv,CWv)
 			h=xWv[i+1] - xWv[i]
 			if(h<=0)
 				SetDataFolder OldDf
-				Abort "Array x not strictly increasing in SplineSmooth"
+				IN2G_Abort("Array x not strictly increasing in SplineSmooth")
 			endif
 			e=f
 			f = (yWv[i+1]-yWv[i])/h

@@ -138,7 +138,7 @@ Function IR1B_SimpleFitsMainCheckVersion()
 	DoWindow IR3J_SimpleFitsPanel
 	if(V_Flag)
 		if(!IR1_CheckPanelVersionNumber("IR3J_SimpleFitsPanel", IR3JversionNumber))
-			DoAlert /T="The Simple Fits panel was created by incorrect version of Irena " 1, "Import Simple Fits needa to be restarted to work properly. Restart now?"
+			V_flag = IN2G_Alert(1, "Import Simple Fits needa to be restarted to work properly. Restart now?", title="The Simple Fits panel was created by incorrect version of Irena ")
 			if(V_flag==1)
 				KillWIndow/Z IR3J_SimpleFitsPanel
 				IR3J_SimpleFits()
@@ -671,7 +671,7 @@ Function IR3J_CopyAndAppendData(FolderNameStr)
 		endif
 		if(!WaveExists(SourceIntWv)||	!WaveExists(SourceQWv))//||!WaveExists(SourceErrorWv))
 			SetDataFolder oldDf
-			Abort "Data selection failed for Data in Simple/basic fits routine IR3J_CopyAndAppendData"
+			IN2G_Abort("Data selection failed for Data in Simple/basic fits routine IR3J_CopyAndAppendData")
 		endif
 		Duplicate/O SourceIntWv, OriginalDataIntWave
 		Duplicate/O SourceQWv, OriginalDataQWave
@@ -952,7 +952,7 @@ Function IR3J_ButtonProc(ba) : ButtonControl
 				NVAR SaveToWaves=root:Packages:Irena:SimpleFits:SaveToWaves
 				NVAR SaveToFolder=root:Packages:Irena:SimpleFits:SaveToFolder
 				if(SaveToNotebook+SaveToWaves+SaveToFolder<1)
-					Abort "Nothing is selected to Record, check at least on checkbox above" 
+					IN2G_Abort("Nothing is selected to Record, check at least on checkbox above") 
 				endif	
 				IR3J_SaveResultsToNotebook()
 				IR3J_SaveResultsToWaves()
@@ -1066,7 +1066,7 @@ static Function IR3J_FitData()
 //			break
 		default:			
 		//nothing here.
-		Abort "No model calculated in static IR3J_FitData()" 
+		IN2G_Abort("No model calculated in static IR3J_FitData()") 
 	endswitch
 
 end
@@ -1083,7 +1083,7 @@ static Function IR3J_FitSequenceOfData()
 		NVAR SaveToFolder=root:Packages:Irena:SimpleFits:SaveToFolder
 		NVAR DelayBetweenProcessing=root:Packages:Irena:SimpleFits:DelayBetweenProcessing
 		if(SaveToNotebook+SaveToWaves+SaveToFolder<1)
-			DoAlert /T="Results not being saved anywhere" 1, "Results of the fits are not being saved anywhere. Do you want to continue (Yes) or abort (No)?"
+			Variable V_flag = IN2G_Alert(1, "Results of the fits are not being saved anywhere. Do you want to continue (Yes) or abort (No)?", title="Results not being saved anywhere")
 			if(V_Flag==2)
 				abort
 			endif
@@ -1348,7 +1348,7 @@ static Function IR3J_FitGuinier(which)
 	Wave/Z CursorBWave = CsrWaveRef(B, "IR3J_LogLogDataDisplay")
 	if(!WaveExists(CursorAWave)||!WaveExists(CursorBWave))
 		SetDataFolder oldDf
-		Abort "Daat do not exist or cursors are not properly set on same wave"
+		IN2G_Abort("Daat do not exist or cursors are not properly set on same wave")
 	endif
 	Wave CursorAXWave= CsrXWaveRef(A, "IR3J_LogLogDataDisplay")
 	Wave OriginalDataErrorWave=root:Packages:Irena:SimpleFits:OriginalDataErrorWave
@@ -1396,7 +1396,7 @@ static Function IR3J_FitGuinier(which)
 		RemoveFromGraph/W=IR3J_LogLogDataDisplay /Z $("fit_"+NameOfWave(CursorAWave))
 		beep
 		SetDataFolder oldDf
-		Abort "Fitting error, check starting parameters and fitting limits"
+		IN2G_Abort("Fitting error, check starting parameters and fitting limits")
 	endif
 	Wave/Z W_sigma
 	if(WaveExists(W_sigma) && numpnts(W_sigma)>=2)
@@ -1669,7 +1669,7 @@ static Function IR3J_FitPorod()
 	T_Constraints[0] = {"K1 > 0"}
 	if(!WaveExists(CursorAWave)||!WaveExists(CursorBWave))
 		SetDataFolder oldDf
-		Abort "Cursors are not properly set on same wave"
+		IN2G_Abort("Cursors are not properly set on same wave")
 	endif
 	//make a good starting guesses:
 	if(UseSMRData)
@@ -1758,7 +1758,7 @@ static Function IR3J_FitPowerLaw()
 	endif
 	if(!WaveExists(CursorAWave)||!WaveExists(CursorBWave))
 		SetDataFolder oldDf
-		Abort "Cursors are not properly set on same wave"
+		IN2G_Abort("Cursors are not properly set on same wave")
 	endif
 	//make a good starting guesses:
 	if(UseSMRData)
@@ -1849,7 +1849,7 @@ Function IR3J_FitSizeDistribution(Which)
 
 	if(!WaveExists(CursorAWave)||!WaveExists(CursorBWave))
 		SetDataFolder oldDf
-		Abort "Cursors are not properly set on same wave"
+		IN2G_Abort("Cursors are not properly set on same wave")
 	endif
 	Duplicate/Free/R=[DataQstartPoint, DataQEndPoint] CursorAXWave, TempXWave
 	Duplicate/Free/R=[DataQstartPoint, DataQEndPoint] CursorAWave, TempYWave, temp_cumulative, temp_probability, Another_temp
@@ -1938,7 +1938,7 @@ static Function IR3J_FitSphere()
 	Wave OriginalDataErrorWave=root:Packages:Irena:SimpleFits:OriginalDataErrorWave
 	if(!WaveExists(CursorAWave)||!WaveExists(CursorBWave))
 		SetDataFolder oldDf
-		Abort "Cursors are not properly set on same wave"
+		IN2G_Abort("Cursors are not properly set on same wave")
 	endif
 	//make a good starting guesses:
 	SphereScalingConst=CursorAWave[DataQstartPoint]
@@ -1959,7 +1959,7 @@ static Function IR3J_FitSphere()
 		RemoveFromGraph/Z $("fit_"+NameOfWave(CursorAWave))
 		beep
 		SetDataFolder oldDf
-		Abort "Fitting error, check starting parameters and fitting limits"
+		IN2G_Abort("Fitting error, check starting parameters and fitting limits")
 	endif
 	Wave/Z W_sigma
 	if(WaveExists(W_sigma) && numpnts(W_sigma)>=3)
@@ -2056,7 +2056,7 @@ static Function IR3J_FitSpheroid()
 	Wave OriginalDataErrorWave=root:Packages:Irena:SimpleFits:OriginalDataErrorWave
 	if(!WaveExists(CursorAWave)||!WaveExists(CursorBWave))
 		SetDataFolder oldDf
-		Abort "Cursors are not properly set on same wave"
+		IN2G_Abort("Cursors are not properly set on same wave")
 	endif
 	//make a good starting guesses:
 	Spheroid_ScalingConstant=CursorAWave[DataQstartPoint]
@@ -2080,7 +2080,7 @@ static Function IR3J_FitSpheroid()
 		RemoveFromGraph/Z $("fit_"+NameOfWave(CursorAWave))
 		beep
 		SetDataFolder oldDf
-		Abort "Fitting error, check starting parameters and fitting limits"
+		IN2G_Abort("Fitting error, check starting parameters and fitting limits")
 	endif
 	Wave/Z W_sigma
 	if(WaveExists(W_sigma) && numpnts(W_sigma)>=4)
@@ -2677,7 +2677,7 @@ static Function IR3J_SaveResultsToFolder()
 			Note /K/NOCR ResultX, NoteWithResults
 			break
 		default:			// optional default expression executed
-			Abort "Unknown data type, cannot save the data"
+			IN2G_Abort("Unknown data type, cannot save the data")
 	endswitch	
 end
 //*****************************************************************************************************************
@@ -3023,7 +3023,7 @@ end
 Function IR3J_DeleteExistingModelResults()
 
  	SVAR SimpleModel 	= root:Packages:Irena:SimpleFits:SimpleModel
-	DoAlert /T="This is delete resutls warning" 1, "This will delete all existing results for model : "+SimpleModel+". Do you WANT to continue?"
+	Variable V_flag = IN2G_Alert(1, "This will delete all existing results for model : "+SimpleModel+". Do you WANT to continue?", title="This is delete resutls warning")
 	if(V_Flag==1)
 		strswitch(SimpleModel)	// string switch
 			case "Guinier":	// execute if case matches expression
@@ -3031,7 +3031,7 @@ Function IR3J_DeleteExistingModelResults()
 				if(DataFolderExists("root:GuinierFitResults"))
 					KillDataFolder/Z root:GuinierFitResults:
 					if(V_Flag!=0)
-						DoAlert/T="Could not delete data folder" 0, "Guinier results folder root:GuinierFitResults could not be deleted. It is likely used in some graph or table. Close graphs/tables and try again."
+						IN2G_Alert(0, "Guinier results folder root:GuinierFitResults could not be deleted. It is likely used in some graph or table. Close graphs/tables and try again.", title="Could not delete data folder")
 					endif
 				endif
 				break		// exit from switch
@@ -3040,7 +3040,7 @@ Function IR3J_DeleteExistingModelResults()
 				if(DataFolderExists("root:GuinierRodFitResults"))
 					KillDataFolder/Z root:GuinierRodFitResults:
 					if(V_Flag!=0)
-						DoAlert/T="Could not delete data folder" 0, "Guinier results folder root:GuinierRodFitResults could not be deleted. It is likely used in some graph or table. Close graphs/tables and try again."
+						IN2G_Alert(0, "Guinier results folder root:GuinierRodFitResults could not be deleted. It is likely used in some graph or table. Close graphs/tables and try again.", title="Could not delete data folder")
 					endif
 				endif
 				break		// exit from switch
@@ -3049,7 +3049,7 @@ Function IR3J_DeleteExistingModelResults()
 				if(DataFolderExists("root:GuinierSheetFitResults"))
 					KillDataFolder/Z root:GuinierSheetFitResults:
 					if(V_Flag!=0)
-						DoAlert/T="Could not delete data folder" 0, "Guinier results folder root:GuinierSheetFitResults could not be deleted. It is likely used in some graph or table. Close graphs/tables and try again."
+						IN2G_Alert(0, "Guinier results folder root:GuinierSheetFitResults could not be deleted. It is likely used in some graph or table. Close graphs/tables and try again.", title="Could not delete data folder")
 					endif
 				endif
 				break		// exit from switch
@@ -3058,7 +3058,7 @@ Function IR3J_DeleteExistingModelResults()
 				if(DataFolderExists("root:PorodFitResults"))
 					KillDataFolder/Z root:PorodFitResults:
 					if(V_Flag!=0)
-						DoAlert/T="Could not delete data folder" 0, "Porod results folder root:PorodFitResults could not be deleted. It is likely used in some graph or table. Close graphs/tables and try again."
+						IN2G_Alert(0, "Porod results folder root:PorodFitResults could not be deleted. It is likely used in some graph or table. Close graphs/tables and try again.", title="Could not delete data folder")
 					endif
 				endif
 				break
@@ -3067,7 +3067,7 @@ Function IR3J_DeleteExistingModelResults()
 				if(DataFolderExists("root:PowerLawFitResults"))
 					KillDataFolder/Z root:PowerLawFitResults:
 					if(V_Flag!=0)
-						DoAlert/T="Could not delete data folder" 0, "Power Law results folder root:PowerLawFitResults could not be deleted. It is likely used in some graph or table. Close graphs/tables and try again."
+						IN2G_Alert(0, "Power Law results folder root:PowerLawFitResults could not be deleted. It is likely used in some graph or table. Close graphs/tables and try again.", title="Could not delete data folder")
 					endif
 				endif
 				break
@@ -3076,7 +3076,7 @@ Function IR3J_DeleteExistingModelResults()
 				if(DataFolderExists("root:SphereFitResults"))
 					KillDataFolder/Z root:SphereFitResults:
 					if(V_Flag!=0)
-						DoAlert/T="Could not delete data folder" 0, "Sphere FF results folder root:SphereFitResults could not be deleted. It is likely used in some graph or table. Close graphs/tables and try again."
+						IN2G_Alert(0, "Sphere FF results folder root:SphereFitResults could not be deleted. It is likely used in some graph or table. Close graphs/tables and try again.", title="Could not delete data folder")
 					endif
 				endif
 				break
@@ -3085,7 +3085,7 @@ Function IR3J_DeleteExistingModelResults()
 				if(DataFolderExists("root:SpheroidFitResults"))
 					KillDataFolder/Z root:SpheroidFitResults:
 					if(V_Flag!=0)
-						DoAlert/T="Could not delete data folder" 0, "Spheroid FF results folder root:SpheroidFitResults could not be deleted. It is likely used in some graph or table. Close graphs/tables and try again."
+						IN2G_Alert(0, "Spheroid FF results folder root:SpheroidFitResults could not be deleted. It is likely used in some graph or table. Close graphs/tables and try again.", title="Could not delete data folder")
 					endif
 				endif
 				break
@@ -3094,7 +3094,7 @@ Function IR3J_DeleteExistingModelResults()
 				if(DataFolderExists("root:InvariantFitResults:"))
 					KillDataFolder/Z root:InvariantFitResults:
 					if(V_Flag!=0)
-						DoAlert/T="Could not delete data folder" 0, "Invariant results folder root:InvariantFitResults could not be deleted. It is likely used in some graph or table. Close graphs/tables and try again."
+						IN2G_Alert(0, "Invariant results folder root:InvariantFitResults could not be deleted. It is likely used in some graph or table. Close graphs/tables and try again.", title="Could not delete data folder")
 					endif
 				endif
 				break
@@ -3132,7 +3132,7 @@ static Function IR3J_GuinierFitResultsTableFnct() : Table
 		PauseUpdate    		// building window...
 		DFref oldDf= GetDataFolderDFR()	
 		if(!DataFolderExists("root:GuinierFitResults:"))
-			Abort "No Guinier Fit data exist."
+			IN2G_Abort("No Guinier Fit data exist.")
 		endif
 		SetDataFolder root:GuinierFitResults:
 		Wave/T SampleName
@@ -3158,7 +3158,7 @@ static Function IR3J_GuinRodFitResTblFnct() : Table
 		PauseUpdate    		// building window...
 		DFref oldDf= GetDataFolderDFR()	
 		if(!DataFolderExists("root:GuinierRodFitResults:"))
-			Abort "No Guinier Rod Fit data exist."
+			IN2G_Abort("No Guinier Rod Fit data exist.")
 		endif
 		SetDataFolder root:GuinierRodFitResults:
 		Wave/T SampleName
@@ -3184,7 +3184,7 @@ static Function IR3J_GuinSheetFitResTblFnct() : Table
 		PauseUpdate    		// building window...
 		DFref oldDf= GetDataFolderDFR()	
 		if(!DataFolderExists("root:GuinierSheetFitResults:"))
-			Abort "No Guinier Sheet Fit data exist."
+			IN2G_Abort("No Guinier Sheet Fit data exist.")
 		endif
 		SetDataFolder root:GuinierSheetFitResults:
 		Wave/T SampleName
@@ -3211,7 +3211,7 @@ Function IR3J_PorodFitResultsTableFnct() : Table
 		PauseUpdate    		// building window...
 		DFREF saveDF = GetDataFolderDFR()
 		if(!DataFolderExists("root:PorodFitResults:"))
-			Abort "No Porod Fit data exist."
+			IN2G_Abort("No Porod Fit data exist.")
 		endif
 		SetDataFolder root:PorodFitResults:
 		Wave/T SampleName
@@ -3239,7 +3239,7 @@ Function IR3J_PwrLawFitResultsTableFnct() : Table
 		PauseUpdate    		// building window...
 		DFREF saveDF = GetDataFolderDFR()
 		if(!DataFolderExists("root:PowerLawFitResults:"))
-			Abort "No Power Law Fit data exist."
+			IN2G_Abort("No Power Law Fit data exist.")
 		endif
 		SetDataFolder root:PowerLawFitResults:
 		Wave/T SampleName
@@ -3269,7 +3269,7 @@ Function IR3J_SphFFFitResTblFnct() : Table
 		PauseUpdate    		// building window...
 		DFREF saveDF = GetDataFolderDFR()
 		if(!DataFolderExists("root:SphereFitResults:"))
-			Abort "No Sphere FF Fit data exist."
+			IN2G_Abort("No Sphere FF Fit data exist.")
 		endif
 		SetDataFolder root:SphereFitResults:
 		Wave/T SampleName
@@ -3297,7 +3297,7 @@ Function IR3J_SpheroidFFFitResTblFnct() : Table
 		PauseUpdate    		// building window...
 		DFREF saveDF = GetDataFolderDFR()
 		if(!DataFolderExists("root:SpheroidFitResults:"))
-			Abort "No Spheroid FF Fit data exist."
+			IN2G_Abort("No Spheroid FF Fit data exist.")
 		endif
 		SetDataFolder root:SpheroidFitResults:
 		Wave/T SampleName
@@ -3352,7 +3352,7 @@ Function IR3J_InvResultsTableFnct() : Table
 		PauseUpdate    		// building window...
 		DFREF saveDF = GetDataFolderDFR()
 		if(!DataFolderExists("root:InvariantFitResults:"))
-			Abort "No Invariant data exist."
+			IN2G_Abort("No Invariant data exist.")
 		endif
 		SetDataFolder root:InvariantFitResults:
 		Wave/T SampleName

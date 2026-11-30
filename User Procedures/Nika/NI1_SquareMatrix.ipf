@@ -487,7 +487,7 @@ Function NI1_SquareButtonProc(ctrlName) : ButtonControl
 		NewFldrName = cleanupName(NewFldrName, 0)
 		NewDataFolder/O/S root:SAS
 		if(DataFolderExists(NewFldrName))
-			DoAlert 1, "The folder with data exists, ovewrite?"
+			V_flag = IN2G_Alert(1, "The folder with data exists, ovewrite?")
 			if(V_Flag == 2)
 				abort
 			endif

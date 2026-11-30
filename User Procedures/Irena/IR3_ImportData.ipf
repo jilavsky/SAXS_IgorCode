@@ -81,7 +81,7 @@ Function IR3I_MainCheckVersion()
 	DoWindow IR3I_ImportData
 	if(V_Flag)
 		if(!IR1_CheckPanelVersionNumber("IR3I_ImportData", IR3IversionNumber))
-			DoAlert/T="Panel version mismatch" 1, "The combined import panel may need to be restarted. Restart now?"
+			V_flag = IN2G_Alert(1, "The combined import panel may need to be restarted. Restart now?", title="Panel version mismatch")
 			if(V_flag == 1)
 				IR3I_ImportDataMain()
 			else
@@ -1005,7 +1005,7 @@ Function IR3I_ProcessImpWaves(selectedFile)
 				GenError = 1
 			endif
 			if(GenError)
-				DoAlert 0, Messg
+				IN2G_Alert(0, Messg)
 			endif
 		endif
 	endfor
@@ -1016,7 +1016,7 @@ Function IR3I_ProcessImpWaves(selectedFile)
 		killwaves/Z TempQError
 	endif
 	if(numOfInts != 1 || numOfQs != 1 || numOfErrs > 1 || numOfQErrs > 1)
-		Abort "Import waves problem, check values in checkboxes which indicate which column contains Intensity, Q and error"
+		IN2G_Abort("Import waves problem, check values in checkboxes which indicate which column contains Intensity, Q and error")
 	endif
 
 	//here we will modify the data if user wants to do so...
@@ -1057,10 +1057,10 @@ Function IR3I_ProcessImpWaves(selectedFile)
 	NVAR CreatePercentErrors = root:Packages:ImportData:CreatePercentErrors
 	NVAR PercentErrorsToUse  = root:Packages:ImportData:PercentErrorsToUse
 	if((CreatePercentErrors || CreateSQRTErrors) && WaveExists(TempError))
-		DoAlert 0, "Debugging message: Should create SQRT errors, but error wave exists. Mess in the checkbox values..."
+		IN2G_Alert(0, "Debugging message: Should create SQRT errors, but error wave exists. Mess in the checkbox values...")
 	endif
 	if(CreatePercentErrors && PercentErrorsToUse < 1e-12)
-		DoAlert 0, "You want to create percent error wave, but your error fraction is extremally small. This is likely error, so please, check the number and reimport the data"
+		IN2G_Alert(0, "You want to create percent error wave, but your error fraction is extremally small. This is likely error, so please, check the number and reimport the data")
 		abort
 	endif
 	if(CreateSQRTErrors && !WaveExists(TempError))
@@ -1149,7 +1149,7 @@ Function IR3I_ProcessImpWaves(selectedFile)
 	NVAR TargetNumberOfPoints = root:packages:ImportData:TargetNumberOfPoints
 	if(ReduceNumPnts)
 		if(numpnts(TempQvector) < 2)
-			abort "Fewer than two data points were imported, rebinning is not possible. Import aborted."
+			IN2G_Abort("Fewer than two data points were imported, rebinning is not possible. Import aborted.")
 		endif
 		variable tempMinStep = TempQvector[1] - TempQvector[0]
 		// Rebin through free scratch waves. The old code duplicated the intensity
@@ -1179,11 +1179,11 @@ Function IR3I_ProcessImpWaves(selectedFile)
 	endif
 	//check on TempError if it contains meaningful number and stop user if not...
 	if(!WaveExists(TempError))
-		abort "The Errors (Uncertainities) data do NOT exist. Please, select a method to create them and try again."
+		IN2G_Abort("The Errors (Uncertainities) data do NOT exist. Please, select a method to create them and try again.")
 	endif
 	wavestats/Q TempError
 	if((V_min <= 0) || (V_numNANs > 0) || (V_numINFs > 0))
-		abort "The Errors (Uncertainities) contain negative values, 0, NANs, or INFs. This is not acceptable. Import aborted. Please, check the input data or use % or SQRT errors"
+		IN2G_Abort("The Errors (Uncertainities) contain negative values, 0, NANs, or INFs. This is not acceptable. Import aborted. Please, check the input data or use % or SQRT errors")
 	endif
 
 	SVAR NewIntensityWaveName   = root:packages:ImportData:NewIntensityWaveName
@@ -1389,7 +1389,7 @@ Function IR3I_SaveTempWaves(newQName, newIntName, newEName, newQEName)
 	WAVE/Z TempQError
 
 	if(!WaveExists(TempIntensity) || !WaveExists(TempQvector))
-		abort "Internal error : the intensity or Q wave is missing before saving. Nothing was imported for this file."
+		IN2G_Abort("Internal error : the intensity or Q wave is missing before saving. Nothing was imported for this file.")
 	endif
 
 	WAVE/Z testI = $newIntName
@@ -1399,7 +1399,7 @@ Function IR3I_SaveTempWaves(newQName, newIntName, newEName, newQEName)
 
 	if(WaveExists(testI) || WaveExists(testQ) || WaveExists(testE) || WaveExists(testQE))
 		if(!AutomaticallyOverwrite)
-			DoAlert 1, "The data of this name : " + newIntName + " , " + newQName + " , " + newEName + " , or " + newQEName + "  exist. DO you want to overwrite them?"
+			Variable V_flag = IN2G_Alert(1, "The data of this name : " + newIntName + " , " + newQName + " , " + newEName + " , or " + newQEName + "  exist. DO you want to overwrite them?")
 			if(V_Flag == 2)
 				return 1
 			endif
@@ -1948,7 +1948,7 @@ Function IR3I_CheckProc(ctrlName, checked) : CheckBoxControl
 			if(UseIndra2Names)
 				ImportSMRdata = 1
 			endif
-			DoAlert/T="Just checking..." 1, "Do you really want to slit smear imported data?"
+			Variable V_flag = IN2G_Alert(1, "Do you really want to slit smear imported data?", title="Just checking...")
 			if(V_Flag > 1)
 				ImportSMRdata = 0
 				SetVariable SlitLength, disable=1
@@ -2507,7 +2507,7 @@ Function IR3I_ProcessImpWaves2(selectedFile)
 				GenError = 1
 			endif
 			if(GenError)
-				DoAlert 0, Messg
+				IN2G_Alert(0, Messg)
 			endif
 		endif
 	endfor
@@ -2516,7 +2516,7 @@ Function IR3I_ProcessImpWaves2(selectedFile)
 		killwaves/Z TempQError
 	endif
 	if(numOfInts != 1 || numOfQs != 1 || numOfErrs > 1 || numOfQErrs > 1)
-		Abort "Import waves problem, check values in checkboxes which indicate which column contains Intensity, Q and error"
+		IN2G_Abort("Import waves problem, check values in checkboxes which indicate which column contains Intensity, Q and error")
 	endif
 
 	//here we will modify the data if user wants to do so...
@@ -2567,10 +2567,10 @@ Function IR3I_ProcessImpWaves2(selectedFile)
 	NVAR CreatePercentErrors = root:Packages:ImportData:CreatePercentErrors
 	NVAR PercentErrorsToUse  = root:Packages:ImportData:PercentErrorsToUse
 	if((CreatePercentErrors || CreateSQRTErrors) && WaveExists(TempError))
-		DoAlert 0, "Debugging message: Should create SQRT errors, but error wave exists. Mess in the checkbox values..."
+		IN2G_Alert(0, "Debugging message: Should create SQRT errors, but error wave exists. Mess in the checkbox values...")
 	endif
 	if(CreatePercentErrors && PercentErrorsToUse < 1e-12)
-		DoAlert 0, "You want to create percent error wave, but your error fraction is extremally small. This is likely error, so please, check the number and reimport the data"
+		IN2G_Alert(0, "You want to create percent error wave, but your error fraction is extremally small. This is likely error, so please, check the number and reimport the data")
 		abort
 	endif
 	if(CreateSQRTErrors && !WaveExists(TempError))
@@ -2614,7 +2614,7 @@ Function IR3I_ProcessImpWaves2(selectedFile)
 	if(WaveExists(TempError))
 		wavestats/Q TempError
 		if((V_min <= 0) || (V_numNANs > 0) || (V_numINFs > 0))
-			abort "The Errors (Uncertainities) contain negative values, 0, NANs, or INFs. This is not acceptable. Import aborted. Please, check the input data or use % or SQRT errors"
+			IN2G_Abort("The Errors (Uncertainities) contain negative values, 0, NANs, or INFs. This is not acceptable. Import aborted. Please, check the input data or use % or SQRT errors")
 		endif
 	endif
 
@@ -2649,7 +2649,7 @@ Function IR3I_NexusOpenHdf5File(PathName)
 		return 0
 	endif
 	if(NumSelFiles > 1)
-		DoAlert/T="Choose what to do:" 2, "You have selected multiple files, do you want to open the first one [Yes], all [No], or cancel?"
+		Variable V_flag = IN2G_Alert(2, "You have selected multiple files, do you want to open the first one [Yes], all [No], or cancel?", title="Choose what to do:")
 		if(V_Flag == 0)
 			return 0
 		elseif(V_Flag == 2)

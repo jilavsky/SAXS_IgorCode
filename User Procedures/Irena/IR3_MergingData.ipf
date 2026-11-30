@@ -73,7 +73,7 @@ Function IR3D_MainCheckVersion()
 	DoWindow IR3D_DataMergePanel
 	if(V_Flag)
 		if(!IR1_CheckPanelVersionNumber("IR3D_DataMergePanel", IR3DversionNumber))
-			DoAlert/T="The Data Merging panel was created by incorrect version of Irena " 1, "Data Merging may need to be restarted to work properly. Restart now?"
+			V_flag = IN2G_Alert(1, "Data Merging may need to be restarted to work properly. Restart now?", title="The Data Merging panel was created by incorrect version of Irena ")
 			if(V_flag == 1)
 				KillWIndow/Z IR3D_DataMergePanel
 				IR3D_DataMerging()
@@ -1058,7 +1058,7 @@ Function IR3D_CopyAndAppendData(Data1or2, FolderNameStr)
 		WAVE/Z SourcedQWv    = $(DataFolderName1 + possiblyquoteName(dQWavename1))
 		if(!WaveExists(SourceIntWv) || !WaveExists(SourceQWv) || !WaveExists(SourceErrorWv))
 			SetDataFolder oldDf
-			Abort "Data selection failed for Data 1"
+			IN2G_Abort("Data selection failed for Data 1")
 		endif
 		Duplicate/O SourceIntWv, OriginalData1IntWave
 		Duplicate/O SourceQWv, OriginalData1QWave
@@ -1153,7 +1153,7 @@ Function IR3D_CopyAndAppendData(Data1or2, FolderNameStr)
 		WAVE/Z SourcedQWv    = $(DataFolderName2 + possiblyquoteName(dQWavename2))
 		if(!WaveExists(SourceIntWv) || !WaveExists(SourceQWv) || !WaveExists(SourceErrorWv))
 			SetDataFolder oldDf
-			Abort "Data selection failed for Data 2"
+			IN2G_Abort("Data selection failed for Data 2")
 		endif
 		Duplicate/O SourceIntWv, OriginalData2IntWave
 		Duplicate/O SourceQWv, OriginalData2QWave
@@ -1489,7 +1489,7 @@ Function IR3D_SortListOfAvailableFldrs(WhichOne)
 			endif
 		while(InfoLoc < 1)
 		if(DIDNotFindInfo)
-			DoALert/T="Information not found" 0, "Cannot find location of _xyzmin information, sorting alphabetically"
+			IN2G_Alert(0, "Cannot find location of _xyzmin information, sorting alphabetically", title="Information not found")
 			Sort/A ListOfAvailableData, ListOfAvailableData
 		else
 			for(i = 0; i < numpnts(TempWv); i += 1)
@@ -1516,7 +1516,7 @@ Function IR3D_SortListOfAvailableFldrs(WhichOne)
 			endif
 		while(InfoLoc < 1)
 		if(DIDNotFindInfo)
-			DoAlert/T="Information not found" 0, "Cannot find location of _xyzpct information, sorting alphabetically"
+			IN2G_Alert(0, "Cannot find location of _xyzpct information, sorting alphabetically", title="Information not found")
 			Sort/A ListOfAvailableData, ListOfAvailableData
 		else
 			for(i = 0; i < numpnts(TempWv); i += 1)
@@ -1543,7 +1543,7 @@ Function IR3D_SortListOfAvailableFldrs(WhichOne)
 			endif
 		while(InfoLoc < 1)
 		if(DIDNotFindInfo)
-			DoAlert/T="Information not found" 0, "Cannot find location of _xyzC information, sorting alphabetically"
+			IN2G_Alert(0, "Cannot find location of _xyzC information, sorting alphabetically", title="Information not found")
 			Sort/A ListOfAvailableData, ListOfAvailableData
 		else
 			for(i = 0; i < numpnts(TempWv); i += 1)
@@ -1679,7 +1679,7 @@ Function IR3D_PresetOutputStrings()
 		NewdQWavename = IN2G_CreateUserName(NewdQWavename, 26, 0, 11) //NewdQWavename[0,26]
 		NewdQWavename = NewdQWavename + NewExtLoc
 		if(!OverwriteExistingData) //check for uniquness
-			DoAlert/T="Save data warning" 1, "If Data 1 type is qrs, the Overwrite existing data must be checked"
+			Variable V_flag = IN2G_Alert(1, "If Data 1 type is qrs, the Overwrite existing data must be checked", title="Save data warning")
 			OverwriteExistingData = 1
 		endif
 	endif
@@ -1751,7 +1751,7 @@ Function IR3D_SortIsUSAXSSAXSdata()
 	Make/FREE/T/N=0 OutPutData1, NotFoundData1, OutPutData2, NotFoundData2
 	//check that we do nto have more folders than the last one
 	if(ItemsInList(ListOfAvailableData1[0], ":") > 1 || ItemsInList(ListOfAvailableData2[0], ":") > 1)
-		Abort "Plese select as high folder in Start fldr popup as possible, only last folder can be used for this to work"
+		IN2G_Abort("Plese select as high folder in Start fldr popup as possible, only last folder can be used for this to work")
 	endif
 	//set all selections to 0
 	SelectionOfAvailableData = 0
@@ -1766,7 +1766,7 @@ Function IR3D_SortIsUSAXSSAXSdata()
 		AllData2 += ListOfAvailableData2[i] + ";"
 	endfor
 	if(strlen(ListOfAvailableData1[0]) < 5)
-		Abort "These names do not seem to be USAXS names"
+		IN2G_Abort("These names do not seem to be USAXS names")
 	endif
 	for(i = 0; i < numpnts(ListOfAvailableData1); i += 1)
 		if(strlen(ListOfAvailableData1[i]) > 5) //this contains something which has chance to be name
@@ -1852,7 +1852,7 @@ Function IR3D_ProcessSequenceOfDataSets()
 	NumDataSetsToProcess1 = sum(SelectionOfAvailableData1)
 	NumDataSetsToProcess2 = sum(SelectionOfAvailableData2)
 	if(NumDataSetsToProcess1 != NumDataSetsToProcess2)
-		Abort "Number of selected Data 1 and Data 2 is not same, cannot proceed. Please, select same number of cells for Data 1 and Data 2. "
+		IN2G_Abort("Number of selected Data 1 and Data 2 is not same, cannot proceed. Please, select same number of cells for Data 1 and Data 2. ")
 	endif
 	//Ok, create Text lists for Data1 and Data 2 with ONLY data to process in the right order...
 	Make/FREE/T/N=(NumDataSetsToProcess1) ListofData1, ListOfData2
@@ -1994,7 +1994,7 @@ Function IR3D_AutoScale(autoscale)
 	StartQp = BinarySearch(TempQ1, startQ) + 1 //+1 needs to be here or merging will fail. Lesson learned. Get error on index out of bounds...
 	EndQp   = BinarySearch(TempQ1, endQ)
 	if((EndQp - StartQp) < 2)
-		abort "Not enough overlap"
+		IN2G_Abort("Not enough overlap")
 	endif
 
 	StartQp = BinarySearch(TempQ2, startQ)
@@ -2081,7 +2081,7 @@ Function IR3D_MergeData() //call this and from here go to different routines
 		Duplicate/O Error1, MergeData1ErrorWave
 		Duplicate/O TempdQ1, MergeData1dQWave
 	else
-		abort "data do not exist"
+		IN2G_Abort("data do not exist")
 	endif
 	if(WaveExists(Intensity2) && WaveExists(Qvector2) && WaveExists(Error2) && WaveExists(TempdQ2))
 		Duplicate/O Intensity2, MergeData2IntWave
@@ -2089,7 +2089,7 @@ Function IR3D_MergeData() //call this and from here go to different routines
 		Duplicate/O Error2, MergeData2ErrorWave
 		Duplicate/O TempdQ2, MergeData2dQWave
 	else
-		abort "data do not exist"
+		IN2G_Abort("data do not exist")
 	endif
 
 	//"Extrap. Data1 and Optimize"
@@ -2193,12 +2193,12 @@ Function IR3D_FitExtendData()
 			if(stringmatch(StringByKey("TNAME", csrInfo(C, "IR3D_DataMergePanel#DataDisplay")), "OriginalData1IntWave"))
 				startQp = pcsr(C, "IR3D_DataMergePanel#DataDisplay")
 			else
-				abort "Cursor C is not on graph or correct Intensity 1 wave"
+				IN2G_Abort("Cursor C is not on graph or correct Intensity 1 wave")
 			endif
 			if(stringmatch(StringByKey("TNAME", csrInfo(D, "IR3D_DataMergePanel#DataDisplay")), "OriginalData1IntWave"))
 				endQp = pcsr(D, "IR3D_DataMergePanel#DataDisplay")
 			else
-				abort "Cursor D is not on graph or correct Intensity 1 wave"
+				IN2G_Abort("Cursor D is not on graph or correct Intensity 1 wave")
 			endif
 			if(startQp > endQp)
 				variable temop
@@ -2225,7 +2225,7 @@ Function IR3D_FitExtendData()
 				if(V_FitError != 0)
 					//we had error during fitting
 					SetDataFolder saveDF
-					Abort "Porod fit function did not converge properly,\r change function or Q range"
+					IN2G_Abort("Porod fit function did not converge properly,\r change function or Q range")
 				else //the fit converged properly
 					for(i = startQp; i <= ExtendEndTo; i += 1)
 						Intensity1[i] = W_coef[0] + W_coef[1] / (Qvector1[i])^4 //make up a new IntPoints
@@ -2244,7 +2244,7 @@ Function IR3D_FitExtendData()
 				if(V_FitError != 0)
 					//we had error during fitting
 					SetDataFolder saveDF
-					Abort "Power Law with flat fit function did not converge properly,\r change function or Q range"
+					IN2G_Abort("Power Law with flat fit function did not converge properly,\r change function or Q range")
 				else //the fit converged properly
 					for(i = startQp; i <= ExtendEndTo; i += 1)
 						Intensity1[i] = W_coef[0] + W_coef[1] * (Qvector1[i])^W_coef[2] //make up a new IntPoints
@@ -2258,7 +2258,7 @@ Function IR3D_FitExtendData()
 				if(V_FitError != 0)
 					//we had error during fitting
 					SetDataFolder saveDF
-					Abort "Power Law with flat fit function did not converge properly,\r change function or Q range"
+					IN2G_Abort("Power Law with flat fit function did not converge properly,\r change function or Q range")
 				else //the fit converged properly
 					for(i = startQp; i <= ExtendEndTo; i += 1)
 						Intensity1[i] = W_coef[0] + W_coef[1] * (Qvector1[i])^W_coef[2] //make up a new IntPoints
@@ -2267,7 +2267,7 @@ Function IR3D_FitExtendData()
 			endif
 		endif
 	else
-		abort "no graph available..."
+		IN2G_Abort("no graph available...")
 	endif
 
 	SetDataFolder saveDF
@@ -2345,12 +2345,12 @@ Function IR3D_MergeDataOverlap()
 	Duplicate/R=[0, Data2StartPoint]/FREE Intensity2, tmpIntensity2
 	if(numpnts(tmpIntensity1) < 4 || numpnts(tmpIntensity2) < 4)
 		SetDataFolder saveDF
-		Abort "These data do not overlap enough"
+		IN2G_Abort("These data do not overlap enough")
 	endif
 
 	if(!WaveExists(Intensity1) || !WaveExists(Intensity2) || !WaveExists(Qvector1) || !WaveExists(Qvector2))
 		SetDataFolder saveDF
-		Abort "Bad call to IR3D_MergeData routine"
+		IN2G_Abort("Bad call to IR3D_MergeData routine")
 	endif
 	if(WaveExists(Error1))
 		Duplicate/FREE Error1, TempErr1
@@ -2394,7 +2394,7 @@ Function IR3D_MergeDataOverlap()
 	StartQp = BinarySearch(TempQ1, startQ) + 1 //+1 needs to be here or merging will fail. Lesson learned. Get error on index out of bounds...
 	EndQp   = BinarySearch(TempQ1, endQ)
 	if((EndQp - StartQp) < 3 || StartQp < 0 || EndQp < 0)
-		abort "Not enough overlap, cursors set incorrectly. Fix Cursor positions... "
+		IN2G_Abort("Not enough overlap, cursors set incorrectly. Fix Cursor positions... ")
 	endif
 
 	 Duplicate/FREE/R=[StartQp, EndQp] TempInt1, TempInt1Part, TempInt2Part
@@ -2432,7 +2432,7 @@ Function IR3D_MergeDataOverlap()
 		WAVE/Z W_Extremum
 		if(!WaveExists(W_Extremum))
 			SetDataFolder saveDF
-			Abort "Merging optimization failed to produce results. Check cursor positions, overlap region, and merge settings."
+			IN2G_Abort("Merging optimization failed to produce results. Check cursor positions, overlap region, and merge settings.")
 		endif
 		BestMinAchieved = V_min
 		KillWaves/Z TempIntCombined
@@ -2447,7 +2447,7 @@ Function IR3D_MergeDataOverlap()
 		WAVE/Z W_Extremum
 		if(!WaveExists(W_Extremum))
 			SetDataFolder saveDF
-			Abort "Merging optimization failed to produce results. Check cursor positions, overlap region, and merge settings."
+			IN2G_Abort("Merging optimization failed to produce results. Check cursor positions, overlap region, and merge settings.")
 		endif
 		BestMinAchieved = V_min
 		KillWaves/Z TempIntCombined
@@ -2462,7 +2462,7 @@ Function IR3D_MergeDataOverlap()
 		WAVE/Z W_Extremum
 		if(!WaveExists(W_Extremum))
 			SetDataFolder saveDF
-			Abort "Merging optimization failed to produce results. Check cursor positions, overlap region, and merge settings."
+			IN2G_Abort("Merging optimization failed to produce results. Check cursor positions, overlap region, and merge settings.")
 		endif
 		BestMinAchieved = V_min
 		KillWaves/Z TempIntCombined
@@ -2476,7 +2476,7 @@ Function IR3D_MergeDataOverlap()
 		WAVE/Z W_Extremum
 		if(!WaveExists(W_Extremum))
 			SetDataFolder saveDF
-			Abort "Merging optimization failed to produce results. Check cursor positions, overlap region, and merge settings."
+			IN2G_Abort("Merging optimization failed to produce results. Check cursor positions, overlap region, and merge settings.")
 		endif
 		BestMinAchieved = V_min
 		KillWaves/Z TempIntCombined
@@ -2490,7 +2490,7 @@ Function IR3D_MergeDataOverlap()
 		WAVE/Z W_Extremum
 		if(!WaveExists(W_Extremum))
 			SetDataFolder saveDF
-			Abort "Merging optimization failed to produce results. Check cursor positions, overlap region, and merge settings."
+			IN2G_Abort("Merging optimization failed to produce results. Check cursor positions, overlap region, and merge settings.")
 		endif
 		BestMinAchieved = V_min
 		KillWaves/Z TempIntCombined
@@ -2504,7 +2504,7 @@ Function IR3D_MergeDataOverlap()
 		WAVE/Z W_Extremum
 		if(!WaveExists(W_Extremum))
 			SetDataFolder saveDF
-			Abort "Merging optimization failed to produce results. Check cursor positions, overlap region, and merge settings."
+			IN2G_Abort("Merging optimization failed to produce results. Check cursor positions, overlap region, and merge settings.")
 		endif
 		BestMinAchieved = V_min
 		KillWaves/Z TempIntCombined
@@ -2518,7 +2518,7 @@ Function IR3D_MergeDataOverlap()
 		WAVE/Z W_Extremum
 		if(!WaveExists(W_Extremum))
 			SetDataFolder saveDF
-			Abort "Merging optimization failed to produce results. Check cursor positions, overlap region, and merge settings."
+			IN2G_Abort("Merging optimization failed to produce results. Check cursor positions, overlap region, and merge settings.")
 		endif
 		BestMinAchieved = V_min
 		KillWaves/Z TempIntCombined
@@ -2532,7 +2532,7 @@ Function IR3D_MergeDataOverlap()
 		WAVE/Z W_Extremum
 		if(!WaveExists(W_Extremum))
 			SetDataFolder saveDF
-			Abort "Merging optimization failed to produce results. Check cursor positions, overlap region, and merge settings."
+			IN2G_Abort("Merging optimization failed to produce results. Check cursor positions, overlap region, and merge settings.")
 		endif
 		BestMinAchieved = V_min
 		KillWaves/Z TempIntCombined
@@ -2545,7 +2545,7 @@ Function IR3D_MergeDataOverlap()
 		WAVE/Z W_Extremum
 		if(!WaveExists(W_Extremum))
 			SetDataFolder saveDF
-			Abort "Merging optimization failed to produce results. Check cursor positions, overlap region, and merge settings."
+			IN2G_Abort("Merging optimization failed to produce results. Check cursor positions, overlap region, and merge settings.")
 		endif
 		BestMinAchieved = V_min
 		KillWaves/Z TempIntCombined
@@ -2565,7 +2565,7 @@ Function IR3D_MergeDataOverlap()
 		WAVE/Z W_Extremum
 		if(!WaveExists(W_Extremum))
 			SetDataFolder saveDF
-			Abort "Merging optimization failed to produce results. Check cursor positions, overlap region, and merge settings."
+			IN2G_Abort("Merging optimization failed to produce results. Check cursor positions, overlap region, and merge settings.")
 		endif
 		BestMinAchieved = V_min
 		KillWaves/Z TempIntCombined
@@ -2882,11 +2882,11 @@ Function IR3D_SaveData()
 	NVAR Data1Qshift        = root:Packages:Irena:SASDataMerging:Data1Qshift
 
 	if(DataFolderExists(NewDataFolderName) && !OverwriteExistingData)
-		Abort "Data folder exists and Overwrite existing data is not selected."
+		IN2G_Abort("Data folder exists and Overwrite existing data is not selected.")
 	endif
 
 	if((strlen(NewDataFolderName) <= 1) || (strlen(NewIntensityWaveName) <= 0) || (strlen(NewQWaveName) <= 0))
-		Abort "Output waves names do not exist"
+		IN2G_Abort("Output waves names do not exist")
 	endif
 	variable i
 	string   DataFldrNameStr
@@ -2894,7 +2894,7 @@ Function IR3D_SaveData()
 	if(WaveExists(ResultsE) && (strlen(NewErrorWaveName) > 0))
 		if(WaveExists(ResultsInt) && WaveExists(ResultsQ))
 			if((numpnts(ResultsInt) != numpnts(ResultsQ)) || (numpnts(ResultsInt) != numpnts(ResultsE)))
-				DoAlert 1, "Intensity, Q and Error waves DO NOT have same number of points. Do you want really to continue?"
+				Variable V_flag = IN2G_Alert(1, "Intensity, Q and Error waves DO NOT have same number of points. Do you want really to continue?")
 				if(V_Flag == 2)
 					abort
 				endif
@@ -2903,7 +2903,7 @@ Function IR3D_SaveData()
 	else
 		if(WaveExists(ResultsInt) && WaveExists(ResultsQ))
 			if(numpnts(ResultsInt) != numpnts(ResultsQ))
-				DoAlert 1, "Intensity and Q waves DO NOT have same number of points. Do you want really to continue?"
+				V_flag = IN2G_Alert(1, "Intensity and Q waves DO NOT have same number of points. Do you want really to continue?")
 				if(V_Flag == 2)
 					abort
 				endif
@@ -3101,7 +3101,7 @@ Function IR3D_PanelHookFunction(H_Struct)
 							tmpP = max(0, tmpP)
 							cursor/W=IR3D_DataMergePanel#DataDisplay C, OriginalData1IntWave, tmpP - 8
 							ExtrapData1Start = OriginalData1QWave[tmpP - 8]
-							DoALert 0, "Must have range of data to fit. Typically need at least 8 data points to fit the functions to. "
+							IN2G_Alert(0, "Must have range of data to fit. Typically need at least 8 data points to fit the functions to. ")
 						endif
 					endif
 				endif
@@ -3124,7 +3124,7 @@ Function IR3D_PanelHookFunction(H_Struct)
 							tmpP = min(tmpP, numpnts(OriginalData1QWave) - 1)
 							cursor/W=IR3D_DataMergePanel#DataDisplay C, OriginalData1IntWave, tmpP + 8
 							ExtrapData1End = OriginalData1QWave[tmpP + 8]
-							DoALert 0, "Must have range of data to fit. Typically need at least 8 data points to fit the functions to. "
+							IN2G_Alert(0, "Must have range of data to fit. Typically need at least 8 data points to fit the functions to. ")
 						endif
 					endif
 				endif
@@ -3146,7 +3146,7 @@ Function IR3D_PanelHookFunction(H_Struct)
 						if(Data2Qstart >= Data1QEnd && (!UsingQRS_D_data))
 							cursor/W=IR3D_DataMergePanel#DataDisplay A, OriginalData2IntWave, 1
 							Data2Qstart = OriginalData2QWave[1]
-							DoALert 0, "Must have overlap of the data set. You are trying to set Data 2 start Q value higher than your current end value for Data 1. Reset Data 2 start to default position. "
+							IN2G_Alert(0, "Must have overlap of the data set. You are trying to set Data 2 start Q value higher than your current end value for Data 1. Reset Data 2 start to default position. ")
 						endif
 					endif
 				endif

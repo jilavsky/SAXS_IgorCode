@@ -385,7 +385,7 @@ Function IR1K_SaveDataCompound()
 		setDataFolder root:Packages
 		newDataFolder/O/S root:Packages:IrenaSavedCompounds
 		if(checkname(ExportName, 4) != 0)
-			DoAlert 2, "Compound exists, do you want to overwrite existing data?"
+			V_flag = IN2G_Alert(2, "Compound exists, do you want to overwrite existing data?")
 			if(V_Flag == 3)
 				abort
 			endif
@@ -414,7 +414,7 @@ Function IR1K_SaveDataCompound()
 		close/A
 		OpenNotebook/Z/P=CalcSavedCompounds/V=0/N=TestNbk ExportName
 		if(V_Flag == 0) //notebook opened, therefore it exists
-			DoAlert 2, "Compound exists, do you want to overwrite existing data?"
+			V_flag = IN2G_Alert(2, "Compound exists, do you want to overwrite existing data?")
 			if(V_Flag == 3)
 				abort
 			endif
@@ -695,7 +695,7 @@ Function IR1K_BalanceWghtPerc()
 		endif
 	endfor
 	if(tempSum > 1)
-		DoAlert 0, "To use balance element, the sum of weights of other elements must be less than 1"
+		IN2G_Alert(0, "To use balance element, the sum of weights of other elements must be less than 1")
 		CheckBox BalanceElement, value=0, disable=0, win=IR1K_ScatteringContCalc
 		WeightPercentBalanceElem = 0
 		tempSum                  = 0
@@ -1857,7 +1857,7 @@ Function IR1K_DeltaRhoSquaredGraph() : Graph
 	SetDataFolder root:Packages:ScatteringContrast:
 	WAVE/Z DeltaRhoSq = root:Packages:ScatteringContrast:DeltaRhoSq
 	if(!WaveExists(DeltaRhoSq))
-		abort "No data available, push Recalculate button first"
+		IN2G_Abort("No data available, push Recalculate button first")
 	endif
 	Display/K=1/W=(449.25, 137.75, 897.75, 331.25) DeltaRhoSq
 	DoWindow/C DeltaRhoSquaredGrph
@@ -1881,7 +1881,7 @@ Function IR1K_FPrimeGraph() : Graph
 	SetDataFolder root:Packages:ScatteringContrast:
 	WAVE/Z Fprime_1 = root:Packages:ScatteringContrast:Fprime_1
 	if(!WaveExists(Fprime_1))
-		abort "No data available, push Recalculate button first"
+		IN2G_Abort("No data available, push Recalculate button first")
 	endif
 	WAVE Fprime_2 = root:Packages:ScatteringContrast:Fprime_2
 	Display/K=1/W=(449.25, 137.75, 897.75, 331.25) Fprime_1, Fprime_2
@@ -1905,7 +1905,7 @@ Function IR1K_F0FPrimeGraph() : Graph
 	SetDataFolder root:Packages:ScatteringContrast:
 	WAVE/Z Fprime_1 = root:Packages:ScatteringContrast:F0Fprime_1
 	if(!WaveExists(Fprime_1))
-		abort "No data available, push Recalculate button first"
+		IN2G_Abort("No data available, push Recalculate button first")
 	endif
 	WAVE Fprime_2 = root:Packages:ScatteringContrast:F0Fprime_2
 	//Display/K=1 /W=(449.25,137.75,897.75,331.25) F0Fprime_1, F0Fprime_2
@@ -1931,7 +1931,7 @@ Function IR1K_FDoublePrimeGraph() : Graph
 	SetDataFolder root:Packages:ScatteringContrast:
 	WAVE/Z FDoublePrime_1 = root:Packages:ScatteringContrast:FDoublePrime_1
 	if(!WaveExists(FDoublePrime_1))
-		abort "No data available, push Recalculate button first"
+		IN2G_Abort("No data available, push Recalculate button first")
 	endif
 	WAVE FDoublePrime_2 = root:Packages:ScatteringContrast:FDoublePrime_2
 	Display/K=1/W=(449.25, 137.75, 897.75, 331.25) FDoublePrime_1, FDoublePrime_2
@@ -1956,7 +1956,7 @@ Function IR1K_MuOverRhoGraph() : Graph
 	SetDataFolder root:Packages:ScatteringContrast:
 	WAVE/Z MuOverRho_1 = root:Packages:ScatteringContrast:MuOverRho_1
 	if(!WaveExists(MuOverRho_1))
-		abort "No data available, push Recalculate button first"
+		IN2G_Abort("No data available, push Recalculate button first")
 	endif
 	WAVE MuOverRho_2 = root:Packages:ScatteringContrast:MuOverRho_2
 	Display/K=1/W=(449.25, 137.75, 897.75, 331.25) MuOverRho_1, MuOverRho_2
@@ -1981,7 +1981,7 @@ Function IR1K_OneOverMuGraph() : Graph
 	SetDataFolder root:Packages:ScatteringContrast:
 	WAVE/Z OneOverMu_1 = root:Packages:ScatteringContrast:OneOverMu_1
 	if(!WaveExists(OneOverMu_1))
-		abort "No data available, push Recalculate button first"
+		IN2G_Abort("No data available, push Recalculate button first")
 	endif
 	WAVE OneOverMu_2 = root:Packages:ScatteringContrast:OneOverMu_2
 	Display/K=1/W=(449.25, 137.75, 897.75, 331.25) OneOverMu_1, OneOverMu_2
@@ -2006,7 +2006,7 @@ Function IR1K_eToMinusMuTGraph() : Graph
 	SetDataFolder root:Packages:ScatteringContrast:
 	WAVE/Z eToMinusMuT_1 = root:Packages:ScatteringContrast:eToMinusMuT_1
 	if(!WaveExists(eToMinusMuT_1))
-		abort "No data available, push Recalculate button first"
+		IN2G_Abort("No data available, push Recalculate button first")
 	endif
 	WAVE eToMinusMuT_2 = root:Packages:ScatteringContrast:eToMinusMuT_2
 	Display/K=1/W=(449.25, 137.75, 897.75, 331.25) eToMinusMuT_1, eToMinusMuT_2

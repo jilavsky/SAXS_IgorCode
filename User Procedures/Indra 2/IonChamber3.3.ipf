@@ -140,7 +140,7 @@ Function IonChamberAsk()		// dives the ion chamber calculation
 	id3 = (frac3>0) ? id3 : 0
 	id4 = (frac4>0) ? id4 : 0
 	if ((frac1+frac2+frac3+frac4 )<= 0) 
-		Abort "No fill gas"
+		IN2G_Abort("No fill gas")
 	endif
 	idList = MakeIdStringList(id1,frac1,id2,frac2,id3,frac3,id4,frac4)
 
@@ -375,7 +375,7 @@ Static Function ionChamberGasResponse(activeL,idList,energy)
 			work_photo += photo*frac / 35.36
 			photoSum += photo*frac
 		else
-			Abort "illegal gas id of "+num2str(id)
+			IN2G_Abort("illegal gas id of "+num2str(id))
 		endif
 		i += 1
 	while(1)
@@ -1087,7 +1087,7 @@ Function/S ProcessGasMixtureInput(id1,frac1,id2,frac2,id3,frac3,id4,frac4)
 	id3 = (frac3>0) ? id3 : 0
 	id4 = (frac4>0) ? id4 : 0
 	if ((frac1+frac2+frac3+frac4 )<= 0) 
-		Abort "No fill gas"
+		IN2G_Abort("No fill gas")
 	endif
 	idList = MakeIdStringList(id1,frac1,id2,frac2,id3,frac3,id4,frac4)
 

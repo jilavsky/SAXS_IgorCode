@@ -379,7 +379,7 @@ Function IR1A_FitLocalPorod(Level)
 	
 	if (!FitB && !FitP)
 		beep
-		abort "No fitting parameter allowed to vary, select parameters to vary and set fitting limits"
+		IN2G_Abort("No fitting parameter allowed to vary, select parameters to vary and set fitting limits")
 	endif
 
 	if(!FitB) 	//B should be fitted always.... 
@@ -408,7 +408,7 @@ Function IR1A_FitLocalPorod(Level)
 	if(strlen(CsrWave(A,"IR1_LogLogPlotU"))<1 || strlen(CsrWave(B,"IR1_LogLogPlotU"))<1)
 		beep
 		SetDataFolder oldDf
-		abort "Set both cursors before fitting"
+		IN2G_Abort("Set both cursors before fitting")
 	endif
 	Wave OriginalError
 	DoUpdate /W=IR1_LogLogPlotU
@@ -420,7 +420,7 @@ Function IR1A_FitLocalPorod(Level)
 	if (V_FitError!=0)	//there was error in fitting
 		beep
 		IR1A_UpdatePorodFit(level,0)
-		Abort "Fitting error, check starting parameters and fitting limits" 
+		IN2G_Abort("Fitting error, check starting parameters and fitting limits") 
 	endif
 	
 	B=abs(New_FitCoefficients[0])
@@ -479,7 +479,7 @@ Function IR1A_FitLocalGuinier(Level)
 
 	if (!FitG && !FitRg)
 		beep
-		abort "No fitting parameter allowed to vary, select parameters to vary and set fitting limits"
+		IN2G_Abort("No fitting parameter allowed to vary, select parameters to vary and set fitting limits")
 	endif
 //	if ((FitRg && (RgLowLimit > Rg || RgHighLimit < Rg)) || (FitG && (GLowLimit > G || GHighLimit < G)))
 //			abort "Fitting limits set incorrectly, fix the limits before fitting"
@@ -487,7 +487,7 @@ Function IR1A_FitLocalGuinier(Level)
 	DoWIndow/F IR1_LogLogPlotU
 	if (strlen(CsrWave(A,"IR1_LogLogPlotU"))==0 || strlen(CsrWave(B,"IR1_LogLogPlotU"))==0)
 		beep
-		abort "Both Cursors Need to be set in Log-log graph on wave OriginalIntensity"
+		IN2G_Abort("Both Cursors Need to be set in Log-log graph on wave OriginalIntensity")
 	endif
 	IR1A_SetErrorsToZero()
 //	Wave w=root:Packages:Irena_UnifFit:CoefficientInput
@@ -515,7 +515,7 @@ Function IR1A_FitLocalGuinier(Level)
 	if(strlen(CsrWave(A,"IR1_LogLogPlotU"))<1 || strlen(CsrWave(B,"IR1_LogLogPlotU"))<1)
 		beep
 		SetDataFolder oldDf
-		abort "Set both cursors before fitting"
+		IN2G_Abort("Set both cursors before fitting")
 	endif
 	Variable V_FitError=0			//This should prevent errors from being generated
 	//modifed 12 20 2004 to use fit at once function to allow use on smeared data
@@ -524,7 +524,7 @@ Function IR1A_FitLocalGuinier(Level)
 	FuncFit/Q/H=(num2str(abs(FitG-1))+num2str(abs(FitRg-1)))/N IR1_GuinierFitAllAtOnce New_FitCoefficients OriginalIntensity[pcsr(A,"IR1_LogLogPlotU"),pcsr(B,"IR1_LogLogPlotU")] /X=OriginalQvector /W=OriginalError /I=1 /E=LocalEwave 
 	if (V_FitError!=0)	//there was error in fitting
 		beep
-		Abort "Fitting error, check starting parameters and fitting limits" 
+		IN2G_Abort("Fitting error, check starting parameters and fitting limits") 
 	endif
 	
 	G=abs(New_FitCoefficients[0])
@@ -1143,7 +1143,7 @@ Function IR2U_MainCheckVersion()
 	DoWindow UnifiedEvaluationPanel
 	if(V_Flag)
 		if(!IR1_CheckPanelVersionNumber("UnifiedEvaluationPanel", IR2UversionNumber))
-			DoAlert /T="The Unified fit data evaluation panel was created by incorrect version of Irena " 1, "The code needs to be restarted to work properly. Restart now?"
+			V_flag = IN2G_Alert(1, "The code needs to be restarted to work properly. Restart now?", title="The Unified fit data evaluation panel was created by incorrect version of Irena ")
 			if(V_flag==1)
 				KillWIndow/Z UnifiedEvaluationPanel
 				IR2U_EvaluateUnifiedData()
@@ -1641,7 +1641,7 @@ Function IR2U_PopMenuProc(pa) : PopupMenuControl
 				//SelectedQlevel=popStr
 				if(SelectedQlevel<SelectedBlevel  && numtype(SelectedBlevel)==0)
 					Print "End level is low-q level and must be higher number than Start"
-					abort "End level is low-q level and must be higher number than Start"
+					IN2G_Abort("End level is low-q level and must be higher number than Start")
 				endif
 				//IR2U_SetControlsInPanel()
 				IR2U_RecalculateAppropriateVals()
@@ -1651,7 +1651,7 @@ Function IR2U_PopMenuProc(pa) : PopupMenuControl
 				//SelectedBlevel=popStr
 				if(SelectedQlevel<SelectedBlevel && numtype(SelectedQlevel)==0)
 					Print "Start level is high-q level and must be smaller number than End"
-					Abort "Start level is high-q level and must be smaller number than End"
+					IN2G_Abort("Start level is high-q level and must be smaller number than End")
 				endif
 				//IR2U_SetControlsInPanel()
 				IR2U_RecalculateAppropriateVals()
@@ -2205,7 +2205,7 @@ Function IR2U_CalculateInvariantVals()
 	endif
 	InvariantPhaseVolume = (InvariantValue / InvariantUserContrast)*1e-20/(2*pi^2)		//4/14/2014, JIL, this is really phi*(1-phi). 
 	if(InvariantPhaseVolume>0.249)
-		DoALert 0, "Calculated volume is too large when we do phi*(1-phi). Seems like there is problem with calibration of contrast"
+		IN2G_Alert(0, "Calculated volume is too large when we do phi*(1-phi). Seems like there is problem with calibration of contrast")
 	endif
 	
 	InvariantPhaseVolume = (1-sqrt(1-4*InvariantPhaseVolume))/2					//this is quadratic equation solver
@@ -2902,7 +2902,7 @@ Function IR2U_CalculateInvariantbutton()				//Removed plotting capabilities JIL 
 	NVAR UseUnifiedInv=root:Packages:Irena_AnalUnifFit:UseUnifiedInv
 	NVAR UseCsrInv=root:Packages:Irena_AnalUnifFit:UseCsrInv
 	If (StringMatch(rwavename, "*SMR_Int" ))
-		Doalert 0, "Invariant Using Cursors\rdoes not work on slit-smeared data"//***DWS 2016 09 29
+		IN2G_Alert(0, "Invariant Using Cursors\rdoes not work on slit-smeared data")//***DWS 2016 09 29
 		Abort
 	endif
 	setdatafolder datafoldername
@@ -2918,11 +2918,11 @@ Function IR2U_CalculateInvariantbutton()				//Removed plotting capabilities JIL 
 	rwaveq2=rwave*qwave^2
 	DoWindow/F IR1_LogLogPlotU
 	If (0==WinType("IR1_LogLogPlotU" ))
-	  	Doalert 0, "Load a unified fit in the Unified modeling input panel"
+	  	IN2G_Alert(0, "Load a unified fit in the Unified modeling input panel")
 	  	abort
 	endif
 	if ((strlen(CsrInfo(A,"IR1_LogLogPlotU")) == 0)||(strlen(CsrInfo(B,"IR1_LogLogPlotU")) == 0))
-	 	Doalert 0, "Cursors not on graph"
+	 	IN2G_Alert(0, "Cursors not on graph")
 	 	abort
 	 endif
 	//bring graph to top
@@ -3040,7 +3040,7 @@ If(UseCsrInv&&UseUnifiedInv)//use the Unified between cursors suplemented by ana
 	setDataFolder OldDf
 	
 	If ((numtype(invariant)==2))
-		doAlert 0, "Pick a level";abort
+		IN2G_Alert(0, "Pick a level");abort
 	endif
 End
 
@@ -3144,7 +3144,7 @@ Function IR2U_PlotCalcInvariantFnct()			//JIL 2017 - created to create the funny
 	setDataFolder OldDf
 	
 	If ((numtype(invariant)==2))
-		doAlert 0, "Pick a level";abort
+		IN2G_Alert(0, "Pick a level");abort
 	endif
 End
 
@@ -3922,7 +3922,7 @@ Function IR2U_TwoPhaseModelCalc()
 	if(stringmatch(Model,"TwoPhaseSys1"))	
 		if ((P<=3.95 ||P>=4.05))
 			 setDataFolder OldDf
-			Abort "This method can be applied ONLY for P = 4 for high-q level"
+			IN2G_Abort("This method can be applied ONLY for P = 4 for high-q level")
 		endif
 		IR2U_CalculateInvariantbutton()			//JIL removed plotting capabilities and moved to later in the code.
 		Qv=TwoPhaseInvariantbtnCursors//DWS 2017  Code eliminated here. 
@@ -3940,7 +3940,7 @@ Function IR2U_TwoPhaseModelCalc()
 	elseif(stringmatch(Model,"TwoPhaseSys2"))	
 		if ((P<=3.95 ||P>=4.05))
 			 setDataFolder OldDf
-			Abort "This method can be applied ONLY for P = 4 for high-q level"
+			IN2G_Abort("This method can be applied ONLY for P = 4 for high-q level")
 		endif
 		//method 2 analysis, calibrated data, not valid  data (relative invariant invalid), need contrast to get anything... 
 		MinorityPhasePhi =(SampleBulkDensity-DensityMajorityPhase)/(DensityMinorityPhase-DensityMajorityPhase)//Phi referes to minority phase phi(solid)
@@ -3954,7 +3954,7 @@ Function IR2U_TwoPhaseModelCalc()
 	elseif(stringmatch(Model,"TwoPhaseSys3"))	
 		if ((P<=3.95 ||P>=4.05))
 			 setDataFolder OldDf
-			 Abort "This method can be applied ONLY for P = 4 for high-q level"
+			 IN2G_Abort("This method can be applied ONLY for P = 4 for high-q level")
 		endif
 		IR2U_CalculateInvariantbutton()//DWS 2017 eliminated argument (makegraph).  Always want plot.
 		Qv=TwoPhaseInvariantbtnCursors//DWS 2017  Code eliminated here. 
@@ -4384,7 +4384,7 @@ Function IR2U_SaveTwoPhaseSysResults(where)
 			endfor
 			TextBox/C/W=$(GraphName)/N=$("UnifiedAnalysis"+num2str(SelectedLevel)+"_"+num2str(i))/F=0/B=1/A=MC NewTextBoxStr
 		else
-			Doalert 0, "Graph does not exist"
+			IN2G_Alert(0, "Graph does not exist")
 		endif
 	endif
 	
@@ -5056,7 +5056,7 @@ static Function IR1A_ConfEvAnalyzeList()
 	endif
 	Wave/T/Z ConEvParamNameWv
 	if(!WaveExists(ConEvParamNameWv))
-		abort "List of parameters to process does not exist"
+		IN2G_Abort("List of parameters to process does not exist")
 	endif
 	Wave/T ConEvMethodWv
 	Wave ConEvMinValueWv
@@ -5166,7 +5166,7 @@ static Function IR1A_ConEvEvaluateParameter(ParamName,MinValue,MaxValue,NumSteps
 	NewDataFolder /S/O $(Samplename)
 	Wave/Z/T BackupParamNames
 	if(checkName(ParamName,11)!=0 && !ConfEvAutoOverwrite)
-		DoALert /T="Folder Name Conflict" 1, "Folder with name "+ParamName+" found, do you want to overwrite prior Analyze uncertainity / Confidence Evaluation results?"
+		Variable V_flag = IN2G_Alert(1, "Folder with name "+ParamName+" found, do you want to overwrite prior Analyze uncertainity / Confidence Evaluation results?", title="Folder Name Conflict")
 		if(!V_Flag)
 			abort
 		endif
@@ -5926,7 +5926,7 @@ Function IR1A_ConstructTheFittingCommand(skipreset)
 //Level1 part	
 	if (Level1FitRg && NumberOfLevels>0)		//are we fitting distribution 1 Rg?
 		if (Level1RgLowLimit > Level1Rg || Level1RgHighLimit < Level1Rg)
-			abort "Level 1 Rg limits set incorrectly, fix the limits before fitting"
+			IN2G_Abort("Level 1 Rg limits set incorrectly, fix the limits before fitting")
 		endif
 		Redimension /N=(numpnts(W_coef)+1) W_coef, CoefNames, LowLimCoefName, HighLimCoefNames, LowLimit, HighLimit, ParamNamesK 
 		Redimension /N=(numpnts(T_Constraints)+2) T_Constraints
@@ -5942,7 +5942,7 @@ Function IR1A_ConstructTheFittingCommand(skipreset)
 	endif
 	if (Level1FitG && NumberOfLevels>0)		//are we fitting distribution 1 location?
 		if (Level1GLowLimit > Level1G || Level1GHighLimit < Level1G)
-			abort "Level 1 G limits set incorrectly, fix the limits before fitting"
+			IN2G_Abort("Level 1 G limits set incorrectly, fix the limits before fitting")
 		endif
 		Redimension /N=(numpnts(W_coef)+1) W_coef, CoefNames, LowLimCoefName, HighLimCoefNames, LowLimit, HighLimit, ParamNamesK 
 		Redimension /N=(numpnts(T_Constraints)+2) T_Constraints
@@ -5958,7 +5958,7 @@ Function IR1A_ConstructTheFittingCommand(skipreset)
 	endif
 	if (Level1FitP && NumberOfLevels>0)		//are we fitting distribution 1 location?
 		if (Level1PLowLimit > Level1P || Level1PHighLimit < Level1P)
-			abort "Level 1 P limits set incorrectly, fix the limits before fitting"
+			IN2G_Abort("Level 1 P limits set incorrectly, fix the limits before fitting")
 		endif
 		Redimension /N=(numpnts(W_coef)+1) W_coef, CoefNames, LowLimCoefName, HighLimCoefNames, LowLimit, HighLimit, ParamNamesK 
 		Redimension /N=(numpnts(T_Constraints)+2) T_Constraints
@@ -5974,7 +5974,7 @@ Function IR1A_ConstructTheFittingCommand(skipreset)
 	endif
 	if (Level1FitB && NumberOfLevels>0 && !(Level1LinkB))		//are we fitting distribution 1 B?
 		if (Level1BLowLimit > Level1B || Level1BHighLimit < Level1B)
-			abort "Level 1 B limits set incorrectly, fix the limits before fitting"
+			IN2G_Abort("Level 1 B limits set incorrectly, fix the limits before fitting")
 		endif
 		Redimension /N=(numpnts(W_coef)+1) W_coef, CoefNames, LowLimCoefName, HighLimCoefNames, LowLimit, HighLimit, ParamNamesK 
 		Redimension /N=(numpnts(T_Constraints)+2) T_Constraints
@@ -5990,7 +5990,7 @@ Function IR1A_ConstructTheFittingCommand(skipreset)
 	endif
 	if (Level1FitETA && Level1Corelations && NumberOfLevels>0)		//are we fitting distribution 1 location?
 		if (Level1ETALowLimit > Level1ETA || Level1ETAHighLimit < Level1ETA)
-			abort "Level 1 ETA limits set incorrectly, fix the limits before fitting"
+			IN2G_Abort("Level 1 ETA limits set incorrectly, fix the limits before fitting")
 		endif
 		Redimension /N=(numpnts(W_coef)+1) W_coef, CoefNames, LowLimCoefName, HighLimCoefNames, LowLimit, HighLimit, ParamNamesK 
 		Redimension /N=(numpnts(T_Constraints)+2) T_Constraints
@@ -6006,7 +6006,7 @@ Function IR1A_ConstructTheFittingCommand(skipreset)
 	endif
 	if (Level1FitPACK && Level1Corelations && NumberOfLevels>0)		//are we fitting distribution 1 location?
 		if (Level1PACKLowLimit > Level1PACK || Level1PACKHighLimit < Level1PACK)
-			abort "Level 1 PACK limits set incorrectly, fix the limits before fitting"
+			IN2G_Abort("Level 1 PACK limits set incorrectly, fix the limits before fitting")
 		endif
 		Redimension /N=(numpnts(W_coef)+1) W_coef, CoefNames, LowLimCoefName, HighLimCoefNames, LowLimit, HighLimit, ParamNamesK 
 		Redimension /N=(numpnts(T_Constraints)+2) T_Constraints
@@ -6022,7 +6022,7 @@ Function IR1A_ConstructTheFittingCommand(skipreset)
 	endif
 	if (Level1FitRGCO && NumberOfLevels>0 && !Level1LinkRGCO)		//are we fitting distribution 1 location?
 		if (Level1RGCOLowLimit > Level1RGCO || Level1RGCOHighLimit < Level1RGCO)
-			abort "Level 1 RGCO limits set incorrectly, fix the limits before fitting"
+			IN2G_Abort("Level 1 RGCO limits set incorrectly, fix the limits before fitting")
 		endif
 		Redimension /N=(numpnts(W_coef)+1) W_coef, CoefNames, LowLimCoefName, HighLimCoefNames, LowLimit, HighLimit, ParamNamesK 
 		Redimension /N=(numpnts(T_Constraints)+2) T_Constraints
@@ -6040,7 +6040,7 @@ Function IR1A_ConstructTheFittingCommand(skipreset)
 //Level2 part	
 	if (Level2FitRg && NumberOfLevels>1)		//are we fitting distribution 1 volume?
 		if (Level2RgLowLimit > Level2Rg || Level2RgHighLimit < Level2Rg)
-			abort "Level 2 Rg limits set incorrectly, fix the limits before fitting"
+			IN2G_Abort("Level 2 Rg limits set incorrectly, fix the limits before fitting")
 		endif
 		Redimension /N=(numpnts(W_coef)+1) W_coef, CoefNames, LowLimCoefName, HighLimCoefNames, LowLimit, HighLimit, ParamNamesK 
 		Redimension /N=(numpnts(T_Constraints)+2) T_Constraints
@@ -6056,7 +6056,7 @@ Function IR1A_ConstructTheFittingCommand(skipreset)
 	endif
 	if (Level2FitG && NumberOfLevels>1)		//are we fitting distribution 1 location?
 		if (Level2GLowLimit > Level2G || Level2GHighLimit < Level2G)
-			abort "Level 2 G limits set incorrectly, fix the limits before fitting"
+			IN2G_Abort("Level 2 G limits set incorrectly, fix the limits before fitting")
 		endif
 		Redimension /N=(numpnts(W_coef)+1) W_coef, CoefNames, LowLimCoefName, HighLimCoefNames, LowLimit, HighLimit, ParamNamesK 
 		Redimension /N=(numpnts(T_Constraints)+2) T_Constraints
@@ -6072,7 +6072,7 @@ Function IR1A_ConstructTheFittingCommand(skipreset)
 	endif
 	if (Level2FitP && NumberOfLevels>1)		//are we fitting distribution 1 location?
 		if (Level2PLowLimit > Level2P || Level2PHighLimit < Level2P)
-			abort "Level 2 P limits set incorrectly, fix the limits before fitting"
+			IN2G_Abort("Level 2 P limits set incorrectly, fix the limits before fitting")
 		endif
 		Redimension /N=(numpnts(W_coef)+1) W_coef, CoefNames, LowLimCoefName, HighLimCoefNames, LowLimit, HighLimit, ParamNamesK 
 		Redimension /N=(numpnts(T_Constraints)+2) T_Constraints
@@ -6088,7 +6088,7 @@ Function IR1A_ConstructTheFittingCommand(skipreset)
 	endif
 	if (Level2FitB && NumberOfLevels>1 && !(Level2LinkB))		//are we fitting distribution 1 location?
 		if (Level2BLowLimit > Level2B || Level2BHighLimit < Level2B)
-			abort "Level 2 B limits set incorrectly, fix the limits before fitting"
+			IN2G_Abort("Level 2 B limits set incorrectly, fix the limits before fitting")
 		endif
 		Redimension /N=(numpnts(W_coef)+1) W_coef, CoefNames, LowLimCoefName, HighLimCoefNames, LowLimit, HighLimit, ParamNamesK 
 		Redimension /N=(numpnts(T_Constraints)+2) T_Constraints
@@ -6104,7 +6104,7 @@ Function IR1A_ConstructTheFittingCommand(skipreset)
 	endif
 	if (Level2FitETA && Level2Corelations && NumberOfLevels>1)		//are we fitting distribution 1 location?
 		if (Level2ETALowLimit > Level2ETA || Level2ETAHighLimit < Level2ETA)
-			abort "Level 2 ETA limits set incorrectly, fix the limits before fitting"
+			IN2G_Abort("Level 2 ETA limits set incorrectly, fix the limits before fitting")
 		endif
 		Redimension /N=(numpnts(W_coef)+1) W_coef, CoefNames, LowLimCoefName, HighLimCoefNames, LowLimit, HighLimit, ParamNamesK 
 		Redimension /N=(numpnts(T_Constraints)+2) T_Constraints
@@ -6120,7 +6120,7 @@ Function IR1A_ConstructTheFittingCommand(skipreset)
 	endif
 	if (Level2FitPACK && Level2Corelations && NumberOfLevels>1)		//are we fitting distribution 1 location?
 		if (Level2PACKLowLimit > Level2PACK || Level2PACKHighLimit < Level2PACK)
-			abort "Level 2 PACK limits set incorrectly, fix the limits before fitting"
+			IN2G_Abort("Level 2 PACK limits set incorrectly, fix the limits before fitting")
 		endif
 		Redimension /N=(numpnts(W_coef)+1) W_coef, CoefNames, LowLimCoefName, HighLimCoefNames, LowLimit, HighLimit, ParamNamesK 
 		Redimension /N=(numpnts(T_Constraints)+2) T_Constraints
@@ -6136,7 +6136,7 @@ Function IR1A_ConstructTheFittingCommand(skipreset)
 	endif
 	if (Level2FitRGCO && NumberOfLevels>1 && !Level2LinkRGCO)		//are we fitting distribution 1 location?
 		if (Level2RGCOLowLimit > Level2RgCO || Level2RgCOHighLimit < Level2RgCO)
-			abort "Level 2 RgCO limits set incorrectly, fix the limits before fitting"
+			IN2G_Abort("Level 2 RgCO limits set incorrectly, fix the limits before fitting")
 		endif
 		Redimension /N=(numpnts(W_coef)+1) W_coef, CoefNames, LowLimCoefName, HighLimCoefNames, LowLimit, HighLimit, ParamNamesK
 		Redimension /N=(numpnts(T_Constraints)+2) T_Constraints
@@ -6153,7 +6153,7 @@ Function IR1A_ConstructTheFittingCommand(skipreset)
 //Level3 part	
 	if (Level3FitRg && NumberOfLevels>2)		//are we fitting distribution 1 volume?
 		if (Level3RgLowLimit > Level3Rg || Level3RgHighLimit < Level3Rg)
-			abort "Level 3 Rg limits set incorrectly, fix the limits before fitting"
+			IN2G_Abort("Level 3 Rg limits set incorrectly, fix the limits before fitting")
 		endif
 		Redimension /N=(numpnts(W_coef)+1) W_coef, CoefNames, LowLimCoefName, HighLimCoefNames, LowLimit, HighLimit, ParamNamesK 
 		Redimension /N=(numpnts(T_Constraints)+2) T_Constraints
@@ -6169,7 +6169,7 @@ Function IR1A_ConstructTheFittingCommand(skipreset)
 	endif
 	if (Level3FitG && NumberOfLevels>2)		//are we fitting distribution 1 location?
 		if (Level3GLowLimit > Level3G || Level3GHighLimit < Level3G)
-			abort "Level 3 G limits set incorrectly, fix the limits before fitting"
+			IN2G_Abort("Level 3 G limits set incorrectly, fix the limits before fitting")
 		endif
 		Redimension /N=(numpnts(W_coef)+1) W_coef, CoefNames, LowLimCoefName, HighLimCoefNames, LowLimit, HighLimit, ParamNamesK 
 		Redimension /N=(numpnts(T_Constraints)+2) T_Constraints
@@ -6185,7 +6185,7 @@ Function IR1A_ConstructTheFittingCommand(skipreset)
 	endif
 	if (Level3FitP && NumberOfLevels>2)		//are we fitting distribution 1 location?
 		if (Level3PLowLimit > Level3P || Level3PHighLimit < Level3P)
-			abort "Level 3 P limits set incorrectly, fix the limits before fitting"
+			IN2G_Abort("Level 3 P limits set incorrectly, fix the limits before fitting")
 		endif
 		Redimension /N=(numpnts(W_coef)+1) W_coef, CoefNames, LowLimCoefName, HighLimCoefNames, LowLimit, HighLimit, ParamNamesK 
 		Redimension /N=(numpnts(T_Constraints)+2) T_Constraints
@@ -6201,7 +6201,7 @@ Function IR1A_ConstructTheFittingCommand(skipreset)
 	endif
 	if (Level3FitB && NumberOfLevels>2 && !(Level3LinkB))		//are we fitting distribution 1 location?
 		if (Level3BLowLimit > Level3B || Level3BHighLimit < Level3B)
-			abort "Level 3 B limits set incorrectly, fix the limits before fitting"
+			IN2G_Abort("Level 3 B limits set incorrectly, fix the limits before fitting")
 		endif
 		Redimension /N=(numpnts(W_coef)+1) W_coef, CoefNames, LowLimCoefName, HighLimCoefNames , LowLimit, HighLimit, ParamNamesK
 		Redimension /N=(numpnts(T_Constraints)+2) T_Constraints
@@ -6217,7 +6217,7 @@ Function IR1A_ConstructTheFittingCommand(skipreset)
 	endif
 	if (Level3FitETA && Level3Corelations && NumberOfLevels>2)		//are we fitting distribution 1 location?
 		if (Level3ETALowLimit > Level3ETA || Level3ETAHighLimit < Level3ETA)
-			abort "Level 3 ETA limits set incorrectly, fix the limits before fitting"
+			IN2G_Abort("Level 3 ETA limits set incorrectly, fix the limits before fitting")
 		endif
 		Redimension /N=(numpnts(W_coef)+1) W_coef, CoefNames, LowLimCoefName, HighLimCoefNames, LowLimit, HighLimit, ParamNamesK 
 		Redimension /N=(numpnts(T_Constraints)+2) T_Constraints
@@ -6233,7 +6233,7 @@ Function IR1A_ConstructTheFittingCommand(skipreset)
 	endif
 	if (Level3FitPACK && Level3Corelations && NumberOfLevels>2)		//are we fitting distribution 1 location?
 		if (Level3PACKLowLimit > Level3PACK || Level3PACKHighLimit < Level3PACK)
-			abort "Level 3 PACK limits set incorrectly, fix the limits before fitting"
+			IN2G_Abort("Level 3 PACK limits set incorrectly, fix the limits before fitting")
 		endif
 		Redimension /N=(numpnts(W_coef)+1) W_coef, CoefNames, LowLimCoefName, HighLimCoefNames, LowLimit, HighLimit, ParamNamesK 
 		Redimension /N=(numpnts(T_Constraints)+2) T_Constraints
@@ -6249,7 +6249,7 @@ Function IR1A_ConstructTheFittingCommand(skipreset)
 	endif
 	if (Level3FitRGCO && NumberOfLevels>2 && !Level3LinkRGCO)		//are we fitting distribution 1 location?
 		if (Level3RGCOLowLimit > Level3RgCO || Level3RgCOHighLimit < Level3RgCO)
-			abort "Level 3 RgCO limits set incorrectly, fix the limits before fitting"
+			IN2G_Abort("Level 3 RgCO limits set incorrectly, fix the limits before fitting")
 		endif
 		Redimension /N=(numpnts(W_coef)+1) W_coef, CoefNames, LowLimCoefName, HighLimCoefNames, LowLimit, HighLimit, ParamNamesK 
 		Redimension /N=(numpnts(T_Constraints)+2) T_Constraints
@@ -6266,7 +6266,7 @@ Function IR1A_ConstructTheFittingCommand(skipreset)
 //Level4 part	
 	if (Level4FitRg && NumberOfLevels>3)		//are we fitting distribution 1 volume?
 		if (Level4RgLowLimit > Level4Rg || Level4RgHighLimit < Level4Rg)
-			abort "Level 4Rg limits set incorrectly, fix the limits before fitting"
+			IN2G_Abort("Level 4Rg limits set incorrectly, fix the limits before fitting")
 		endif
 		Redimension /N=(numpnts(W_coef)+1) W_coef, CoefNames, LowLimCoefName, HighLimCoefNames, LowLimit, HighLimit, ParamNamesK 
 		Redimension /N=(numpnts(T_Constraints)+2) T_Constraints
@@ -6282,7 +6282,7 @@ Function IR1A_ConstructTheFittingCommand(skipreset)
 	endif
 	if (Level4FitG && NumberOfLevels>3)		//are we fitting distribution 1 location?
 		if (Level4GLowLimit > Level4G || Level4GHighLimit < Level4G)
-			abort "Level 4 G limits set incorrectly, fix the limits before fitting"
+			IN2G_Abort("Level 4 G limits set incorrectly, fix the limits before fitting")
 		endif
 		Redimension /N=(numpnts(W_coef)+1) W_coef, CoefNames, LowLimCoefName, HighLimCoefNames, LowLimit, HighLimit, ParamNamesK 
 		Redimension /N=(numpnts(T_Constraints)+2) T_Constraints
@@ -6298,7 +6298,7 @@ Function IR1A_ConstructTheFittingCommand(skipreset)
 	endif
 	if (Level4FitP && NumberOfLevels>3)		//are we fitting distribution 1 location?
 		if (Level4PLowLimit > Level4P || Level4PHighLimit < Level4P)
-			abort "Level 4 P limits set incorrectly, fix the limits before fitting"
+			IN2G_Abort("Level 4 P limits set incorrectly, fix the limits before fitting")
 		endif
 		Redimension /N=(numpnts(W_coef)+1) W_coef, CoefNames, LowLimCoefName, HighLimCoefNames, LowLimit, HighLimit, ParamNamesK 
 		Redimension /N=(numpnts(T_Constraints)+2) T_Constraints
@@ -6314,7 +6314,7 @@ Function IR1A_ConstructTheFittingCommand(skipreset)
 	endif
 	if (Level4FitB && NumberOfLevels>3 && !(Level4LinkB))		//are we fitting distribution 1 location?
 		if (Level4BLowLimit > Level4B || Level4BHighLimit < Level4B)
-			abort "Level 4 B limits set incorrectly, fix the limits before fitting"
+			IN2G_Abort("Level 4 B limits set incorrectly, fix the limits before fitting")
 		endif
 		Redimension /N=(numpnts(W_coef)+1) W_coef, CoefNames, LowLimCoefName, HighLimCoefNames, LowLimit, HighLimit, ParamNamesK 
 		Redimension /N=(numpnts(T_Constraints)+2) T_Constraints
@@ -6330,7 +6330,7 @@ Function IR1A_ConstructTheFittingCommand(skipreset)
 	endif
 	if (Level4FitETA && Level4Corelations && NumberOfLevels>3)		//are we fitting distribution 1 location?
 		if (Level4ETALowLimit > Level4ETA || Level4ETAHighLimit < Level4ETA)
-			abort "Level 4 ETA limits set incorrectly, fix the limits before fitting"
+			IN2G_Abort("Level 4 ETA limits set incorrectly, fix the limits before fitting")
 		endif
 		Redimension /N=(numpnts(W_coef)+1) W_coef, CoefNames, LowLimCoefName, HighLimCoefNames, LowLimit, HighLimit, ParamNamesK 
 		Redimension /N=(numpnts(T_Constraints)+2) T_Constraints
@@ -6346,7 +6346,7 @@ Function IR1A_ConstructTheFittingCommand(skipreset)
 	endif
 	if (Level4FitPACK && Level4Corelations && NumberOfLevels>3)		//are we fitting distribution 1 location?
 		if (Level4PACKLowLimit > Level4PACK || Level4PACKHighLimit < Level4PACK)
-			abort "Level 4 PACK limits set incorrectly, fix the limits before fitting"
+			IN2G_Abort("Level 4 PACK limits set incorrectly, fix the limits before fitting")
 		endif
 		Redimension /N=(numpnts(W_coef)+1) W_coef, CoefNames, LowLimCoefName, HighLimCoefNames, LowLimit, HighLimit, ParamNamesK 
 		Redimension /N=(numpnts(T_Constraints)+2) T_Constraints
@@ -6362,7 +6362,7 @@ Function IR1A_ConstructTheFittingCommand(skipreset)
 	endif
 	if (Level4FitRGCO && NumberOfLevels>3 && !Level4LinkRGCO)		//are we fitting distribution 1 location?
 		if (Level4RGCOLowLimit > Level4RgCO || Level4RgCOHighLimit < Level4RgCO)
-			abort "Level 4 RgCO limits set incorrectly, fix the limits before fitting"
+			IN2G_Abort("Level 4 RgCO limits set incorrectly, fix the limits before fitting")
 		endif
 		Redimension /N=(numpnts(W_coef)+1) W_coef, CoefNames, LowLimCoefName, HighLimCoefNames , LowLimit, HighLimit, ParamNamesK
 		Redimension /N=(numpnts(T_Constraints)+2) T_Constraints
@@ -6379,7 +6379,7 @@ Function IR1A_ConstructTheFittingCommand(skipreset)
 //Level5 part	
 	if (Level5FitRg && NumberOfLevels>4)		//are we fitting distribution 1 volume?
 		if (Level5RgLowLimit > Level5Rg || Level5RgHighLimit < Level5Rg)
-			abort "Level 5 Rg limits set incorrectly, fix the limits before fitting"
+			IN2G_Abort("Level 5 Rg limits set incorrectly, fix the limits before fitting")
 		endif
 		Redimension /N=(numpnts(W_coef)+1) W_coef, CoefNames, LowLimCoefName, HighLimCoefNames, LowLimit, HighLimit, ParamNamesK 
 		Redimension /N=(numpnts(T_Constraints)+2) T_Constraints
@@ -6395,7 +6395,7 @@ Function IR1A_ConstructTheFittingCommand(skipreset)
 	endif
 	if (Level5FitG && NumberOfLevels>4)		//are we fitting distribution 1 location?
 		if (Level5GLowLimit > Level5G || Level5GHighLimit < Level5G)
-			abort "Level 5 G limits set incorrectly, fix the limits before fitting"
+			IN2G_Abort("Level 5 G limits set incorrectly, fix the limits before fitting")
 		endif
 		Redimension /N=(numpnts(W_coef)+1) W_coef, CoefNames, LowLimCoefName, HighLimCoefNames, LowLimit, HighLimit, ParamNamesK 
 		Redimension /N=(numpnts(T_Constraints)+2) T_Constraints
@@ -6411,7 +6411,7 @@ Function IR1A_ConstructTheFittingCommand(skipreset)
 	endif
 	if (Level5FitP && NumberOfLevels>4)		//are we fitting distribution 1 location?
 		if (Level5PLowLimit > Level5P || Level5PHighLimit < Level5P)
-			abort "Level 5 P limits set incorrectly, fix the limits before fitting"
+			IN2G_Abort("Level 5 P limits set incorrectly, fix the limits before fitting")
 		endif
 		Redimension /N=(numpnts(W_coef)+1) W_coef, CoefNames, LowLimCoefName, HighLimCoefNames, LowLimit, HighLimit, ParamNamesK 
 		Redimension /N=(numpnts(T_Constraints)+2) T_Constraints
@@ -6427,7 +6427,7 @@ Function IR1A_ConstructTheFittingCommand(skipreset)
 	endif
 	if (Level5FitB && NumberOfLevels>4  && !(Level5LinkB))		//are we fitting distribution 1 location?
 		if (Level5BLowLimit > Level5B || Level5BHighLimit < Level5B)
-			abort "Level 5 B limits set incorrectly, fix the limits before fitting"
+			IN2G_Abort("Level 5 B limits set incorrectly, fix the limits before fitting")
 		endif
 		Redimension /N=(numpnts(W_coef)+1) W_coef, CoefNames, LowLimCoefName, HighLimCoefNames, LowLimit, HighLimit, ParamNamesK 
 		Redimension /N=(numpnts(T_Constraints)+2) T_Constraints
@@ -6443,7 +6443,7 @@ Function IR1A_ConstructTheFittingCommand(skipreset)
 	endif
 	if (Level5FitETA && Level5Corelations && NumberOfLevels>4)		//are we fitting distribution 1 location?
 		if (Level5ETALowLimit > Level5ETA || Level5ETAHighLimit < Level5ETA)
-			abort "Level 5 ETA limits set incorrectly, fix the limits before fitting"
+			IN2G_Abort("Level 5 ETA limits set incorrectly, fix the limits before fitting")
 		endif
 		Redimension /N=(numpnts(W_coef)+1) W_coef, CoefNames, LowLimCoefName, HighLimCoefNames, LowLimit, HighLimit, ParamNamesK 
 		Redimension /N=(numpnts(T_Constraints)+2) T_Constraints
@@ -6459,7 +6459,7 @@ Function IR1A_ConstructTheFittingCommand(skipreset)
 	endif
 	if (Level5FitPACK && Level5Corelations && NumberOfLevels>4)		//are we fitting distribution 1 location?
 		if (Level5PACKLowLimit > Level5PACK || Level5PACKHighLimit < Level5PACK)
-			abort "Level 5 PACK limits set incorrectly, fix the limits before fitting"
+			IN2G_Abort("Level 5 PACK limits set incorrectly, fix the limits before fitting")
 		endif
 		Redimension /N=(numpnts(W_coef)+1) W_coef, CoefNames, LowLimCoefName, HighLimCoefNames , LowLimit, HighLimit, ParamNamesK
 		Redimension /N=(numpnts(T_Constraints)+2) T_Constraints
@@ -6475,7 +6475,7 @@ Function IR1A_ConstructTheFittingCommand(skipreset)
 	endif
 	if (Level5FitRGCO && NumberOfLevels>4 && !Level5LinkRGCO)		//are we fitting distribution 1 location?
 		if (Level5RGCOLowLimit > Level5RgCO || Level5RgCOHighLimit < Level5RgCO)
-			abort "Level 5 RgCO limits set incorrectly, fix the limits before fitting"
+			IN2G_Abort("Level 5 RgCO limits set incorrectly, fix the limits before fitting")
 		endif
 		Redimension /N=(numpnts(W_coef)+1) W_coef, CoefNames, LowLimCoefName, HighLimCoefNames, LowLimit, HighLimit, ParamNamesK 
 		Redimension /N=(numpnts(T_Constraints)+2) T_Constraints
@@ -6494,7 +6494,7 @@ Function IR1A_ConstructTheFittingCommand(skipreset)
 	//Now let's check if we have what to fit at all...
 	if (numpnts(CoefNames)==0)
 		beep
-		Abort "Select parameters to fit and set their fitting limits"
+		IN2G_Abort("Select parameters to fit and set their fitting limits")
 	endif
 	IR1A_SetErrorsToZero()
 	
@@ -6563,7 +6563,7 @@ Function IR1A_ConstructTheFittingCommand(skipreset)
 		endif
 		if(V_avg<=0)
 			Print "Note: these are uncertainties after scaling/processing. Did you accidentally scale uncertainties by 0 ? " 
-			Abort "Uncertainties (ERRORS) make NO sense. Points with uncertainty (error) <= 0 are not fitted and this causes troubles. Fix uncertainties and try again. See history area for more details."
+			IN2G_Abort("Uncertainties (ERRORS) make NO sense. Points with uncertainty (error) <= 0 are not fitted and this causes troubles. Fix uncertainties and try again. See history area for more details.")
 		endif
 		//***End of Catch error issues
 		
@@ -6584,7 +6584,7 @@ Function IR1A_ConstructTheFittingCommand(skipreset)
 		endif
 		if(V_avg<=0)
 			Print "Note: these are uncertainties after scaling/processing. Did you accidentally scale uncertainties by 0 ? " 
-			Abort "Uncertainties (ERRORS) make NO sense. Points with uncertainty (error) <= 0 are not fitted and this causes troubles. Fix uncertainties and try again. See history area for more details."
+			IN2G_Abort("Uncertainties (ERRORS) make NO sense. Points with uncertainty (error) <= 0 are not fitted and this causes troubles. Fix uncertainties and try again. See history area for more details.")
 		endif
 		//***End of Catch error issues
 		if(UseNoLimits)	
@@ -6601,7 +6601,7 @@ Function IR1A_ConstructTheFittingCommand(skipreset)
 		IR1A_ResetParamsAfterBadFit()
 		if(skipreset==0)
 			beep
-			Abort "Fitting error, check starting parameters and fitting limits" 
+			IN2G_Abort("Fitting error, check starting parameters and fitting limits") 
 		endif
 	else		//results OK, make sure the resulting values are set 
 		For(i=0;i<NumParams;i+=1)
@@ -6627,7 +6627,7 @@ Function IR1A_ConstructTheFittingCommand(skipreset)
 			print "Following parameters may have reached their Min/Max limits during fitting:"
 			print  ListOfLimitsReachedParams
 			if(!stringmatch(GetRTStackInfo(0),"*IR1A_ConEvEvaluateParameter*") && !stringmatch(GetRTStackInfo(0),"*IR2S_ButtonProc*") )		//skip when calling from either Confidence evaluation or scripting tool 
-				DoAlert /T="Warning about possible fitting limits violation" 0, "One or more limits may have been reached, check history for the list of parameters" 
+				IN2G_Alert(0, "One or more limits may have been reached, check history for the list of parameters", title="Warning about possible fitting limits violation") 
 			endif
 		endif
 
@@ -6728,7 +6728,7 @@ Function IR1A_ResetParamsAfterBadFit()
 
 	if ((!WaveExists(w)) || (!WaveExists(CoefNames)))
 		Beep
-		abort "Record of old parameters does not exist, this is BUG, please report it..."
+		IN2G_Abort("Record of old parameters does not exist, this is BUG, please report it...")
 	endif
 
 	NVAR NumberOfLevels=root:Packages:Irena_UnifFit:NumberOfLevels
@@ -8375,7 +8375,7 @@ Function IR1A_InputPanelButtonXLSProc(ctrlName) : ButtonControl
 			//MoveWindow /W=IR1_logLogPlot 285,37,760,337
 			//MoveWindow /W=IR1_IQ4_Q_Plot 285,360,760,600
 		else
-			Abort "Data not selected properly"
+			IN2G_Abort("Data not selected properly")
 		endif
 	endif
 	
@@ -8394,7 +8394,7 @@ Function IR1A_InputPanelButtonXLSProc(ctrlName) : ButtonControl
 			//**********************************
 			IR1A_ExportASCII_ToXLS_notebook()
 		else
-			Abort "Data not selected properly"
+			IN2G_Abort("Data not selected properly")
 		endif
 	endif
 	

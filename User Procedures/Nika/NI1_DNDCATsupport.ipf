@@ -114,7 +114,7 @@ Function NI1_DNDConfigureNika()
 	string OldDf = getDataFolder(1)
 	NI1_DNDCreateHelpNbk()
 	if(!DataFolderExists("root:DNDCAtLookupTables"))
-		Abort "Load some DND data in first to create string with header information"
+		IN2G_Abort("Load some DND data in first to create string with header information")
 	endif
 	string ListOfheaders = ""
 	setDataFolder root:DNDCAtLookupTables
@@ -229,7 +229,7 @@ Function NI1_DNDEmptyCorrection(UselessString)
 		string Fixedname = RemoveEnding(CurrentEmptyName, ".txt")[0, 31]
 		SVAR/Z curKwList = $("root:DNDCAtLookupTables:" + Fixedname)
 		if(!SVAR_Exists(curKwList))
-			Abort "Problem in NI1_DNDSampleTransmission routine, please contact auhtor of the code"
+			IN2G_Abort("Problem in NI1_DNDSampleTransmission routine, please contact auhtor of the code")
 		endif
 		variable IToverI0 = NumberByKey("Relative transmission it/i0", curKwList, "=", ";")
 		variable ctTime   = NumberByKey("Exposure time (s)", curKwList, "=", ";")
@@ -271,7 +271,7 @@ Function NI1_DNDSampleTransmission(FileNameStr)
 	string Fixedname = RemoveEnding(FileNameStr, ".txt")[0, 31]
 	SVAR/Z curKwList = $("root:DNDCAtLookupTables:" + Fixedname)
 	if(!SVAR_Exists(curKwList))
-		Abort "Problem in NI1_DNDSampleTransmission routine, please contact auhtor of the code"
+		IN2G_Abort("Problem in NI1_DNDSampleTransmission routine, please contact auhtor of the code")
 	endif
 	//this thing calculate it-itd in DND formula:
 	//		I = (I_raw - 10) * CF / (it - itd) / t
@@ -314,7 +314,7 @@ Function NI1_DNDSampleMeasTime(FileNameStr)
 	string Fixedname = RemoveEnding(FileNameStr, ".txt")[0, 31]
 	SVAR/Z curKwList = $("root:DNDCAtLookupTables:" + Fixedname)
 	if(!SVAR_Exists(curKwList))
-		Abort "Problem in NI1_DNDSampleMeasTime routine, please contact auhtor of the code"
+		IN2G_Abort("Problem in NI1_DNDSampleMeasTime routine, please contact auhtor of the code")
 	endif
 	variable target = NumberByKey("Exposure time (s)", curKwList, "=", ";")
 	return target
@@ -332,7 +332,7 @@ Function NI1_DNDSampleCorrFnct(FileNameStr)
 	string Fixedname = RemoveEnding(FileNameStr, ".txt")[0, 31]
 	SVAR/Z curKwList = $("root:DNDCAtLookupTables:" + Fixedname)
 	if(!SVAR_Exists(curKwList))
-		Abort "Problem in NI1_DNDSampleCorrFnct routine, please contact auhtor of the code"
+		IN2G_Abort("Problem in NI1_DNDSampleCorrFnct routine, please contact auhtor of the code")
 	endif
 	//variable Version=NumberByKey("Version of chewlog used",curKwList,"=",";")
 	variable CF
@@ -357,7 +357,7 @@ Function NI1_DNDSampleThickness(FileNameStr)
 	string Fixedname = RemoveEnding(FileNameStr, ".txt")[0, 31]
 	SVAR/Z curKwList = $("root:DNDCAtLookupTables:" + Fixedname)
 	if(!SVAR_Exists(curKwList))
-		Abort "Problem in NI1_DNDSampleThickness routine, please contact auhtor of the code"
+		IN2G_Abort("Problem in NI1_DNDSampleThickness routine, please contact auhtor of the code")
 	endif
 	variable target = NumberByKey("Sample thickness (cm)", curKwList, "=", ";") * 10
 
@@ -379,7 +379,7 @@ Function NI1_DNDSampleToDetDistance(FileNameStr)
 	Fixedname = PossiblyQuoteName(Fixedname)
 	SVAR/Z curKwList = $("root:DNDCAtLookupTables:" + Fixedname)
 	if(!SVAR_Exists(curKwList))
-		Abort "Problem in NI1_DNDSampleToDetDistance routine, please contact auhtor of the code"
+		IN2G_Abort("Problem in NI1_DNDSampleToDetDistance routine, please contact auhtor of the code")
 	endif
 	variable target = NumberByKey("Sample to detector distance (mm)", curKwList, "=", ";")
 	return target
@@ -398,7 +398,7 @@ Function NI1_DNDPixelSize(FileNameStr)
 	Fixedname = PossiblyQuoteName(Fixedname)
 	SVAR/Z curKwList = $("root:DNDCAtLookupTables:" + Fixedname)
 	if(!SVAR_Exists(curKwList))
-		Abort "Problem in NI1_DNDPixelSize routine, please contact auhtor of the code"
+		IN2G_Abort("Problem in NI1_DNDPixelSize routine, please contact auhtor of the code")
 	endif
 	variable target = NumberByKey("X pixel size (mm)", curKwList, "=", ";")
 	return target //convert to mm as needede by Nika
@@ -417,7 +417,7 @@ Function NI1_DNDWavelength(FileNameStr)
 	Fixedname = PossiblyQuoteName(Fixedname)
 	SVAR/Z curKwList = $("root:DNDCAtLookupTables:" + Fixedname)
 	if(!SVAR_Exists(curKwList))
-		Abort "Problem in NI1_DNDWavelength routine, please contact auhtor of the code"
+		IN2G_Abort("Problem in NI1_DNDWavelength routine, please contact auhtor of the code")
 	endif
 	variable target = NumberByKey("Wavelength (Angstrom)", curKwList, "=", ";")
 	return target
@@ -436,7 +436,7 @@ Function NI1_DNDBeamCenterX(FileNameStr)
 	Fixedname = PossiblyQuoteName(Fixedname)
 	SVAR/Z curKwList = $("root:DNDCAtLookupTables:" + Fixedname)
 	if(!SVAR_Exists(curKwList))
-		Abort "Problem in NI1_DNDBeamCenterX routine, please contact auhtor of the code"
+		IN2G_Abort("Problem in NI1_DNDBeamCenterX routine, please contact auhtor of the code")
 	endif
 	variable beamCenterX = NumberByKey("X-coordinate location of direct beam (pix)", curKwList, "=", ";")
 	return beamCenterX
@@ -455,7 +455,7 @@ Function NI1_DNDBeamCenterY(FileNameStr)
 	Fixedname = PossiblyQuoteName(Fixedname)
 	SVAR/Z curKwList = $("root:DNDCAtLookupTables:" + Fixedname)
 	if(!SVAR_Exists(curKwList))
-		Abort "Problem in NI1_DNDBeamCenterY routine, please contact auhtor of the code"
+		IN2G_Abort("Problem in NI1_DNDBeamCenterY routine, please contact auhtor of the code")
 	endif
 	variable beamCenterY = NumberByKey("Y-coordinate location of direct beam (pix)", curKwList, "=", ";")
 	return beamCenterY
@@ -589,7 +589,7 @@ Function/S NI1_FindDNDTifFile(TXTPathName, TXTFileName, HeaderStr)
 		else
 			//somethign wrong happened here
 			//close tempV
-			Abort "Cannot find necessary tif file, aborting"
+			IN2G_Abort("Cannot find necessary tif file, aborting")
 		endif
 
 	endif

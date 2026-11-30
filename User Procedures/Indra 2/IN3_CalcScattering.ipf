@@ -424,7 +424,7 @@ Function IN3M_SelectRightBlank(string EnergyString)
 		Duplicate/O BL_Err, BlankE
 	else
 		SetDataFolder saveDF
-		Abort "This combination of energy and geometry does not yet exist"
+		IN2G_Abort("This combination of energy and geometry does not yet exist")
 	endif
 
 	IN3M_CreateAndUpdatePlot()
@@ -481,7 +481,7 @@ Function IN3M_LoadDataInTheTool()
 
 	if(!WaveExists(IntWv) || !WaveExists(QWv))
 		SetDataFolder saveDF
-		Abort "Data not selected properly"
+		IN2G_Abort("Data not selected properly")
 	endif
 	Duplicate/O IntWv, OriginalModelIntensity
 	WAVE/Z OriginalModelIntensity

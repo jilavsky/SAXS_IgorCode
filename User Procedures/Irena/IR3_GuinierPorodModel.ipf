@@ -522,7 +522,7 @@ Function IR3GP_MainCheckVersion()
 	DoWindow IR3DP_MainPanel
 	if(V_Flag)
 		if(!IR1_CheckPanelVersionNumber("IR3DP_MainPanel", IR3GPversionNumber))
-			DoAlert/T="The Guinier-Porod panel was created by incorrect version of Irena " 1, "Guinier Porod tool may need to be restarted to work properly. Restart now?"
+			V_flag = IN2G_Alert(1, "Guinier Porod tool may need to be restarted to work properly. Restart now?", title="The Guinier-Porod panel was created by incorrect version of Irena ")
 			if(V_flag == 1)
 				KillWIndow/Z IR3DP_MainPanel
 				IR3GP_Main()
@@ -915,7 +915,7 @@ Function IR3GP_PanelButtonProc(ctrlName) : ButtonControl
 				PopupMenu NumberOfLevels, win=IR3DP_MainPanel, mode=(NumberOfLevels + 1)
 			endif
 		else
-			Abort "Data not selected properly"
+			IN2G_Abort("Data not selected properly")
 		endif
 	endif
 	if(cmpstr(ctrlName, "GraphDistribution") == 0)
@@ -1073,7 +1073,7 @@ Function IR3GP_PanelSetVarProc(ctrlName, varNum, varStr, varName) : SetVariableC
 		NVAR Level_Rg1Fit = $("root:Packages:Irena:GuinierPorod:Level_Rg1Fit")
 		if(Level_Rg1 > 1e6)
 			Level_Rg1 = 1e6
-			DoAlert 0, "Max value for Rg1 is 1e6, use that to remove the level from calculations"
+			IN2G_Alert(0, "Max value for Rg1 is 1e6, use that to remove the level from calculations")
 			Level_Rg1Fit = 0
 		endif
 	endif
@@ -1267,17 +1267,17 @@ Function IR3GP_GraphMeasuredData()
 
 	WAVE/Z test = $(DataFolderName + IntensityWaveName)
 	if(!WaveExists(test))
-		abort "Error in IntensityWaveName wave selection"
+		IN2G_Abort("Error in IntensityWaveName wave selection")
 	endif
 	cursorAposition = 0
 	cursorBposition = numpnts(test) - 1
 	WAVE/Z test = $(DataFolderName + QWavename)
 	if(!WaveExists(test))
-		abort "Error in QWavename wave selection"
+		IN2G_Abort("Error in QWavename wave selection")
 	endif
 	WAVE/Z test = $(DataFolderName + ErrorWaveName)
 	if(!WaveExists(test))
-		abort "Error in ErrorWaveName wave selection"
+		IN2G_Abort("Error in ErrorWaveName wave selection")
 	endif
 	Duplicate/O $(DataFolderName + IntensityWaveName), OriginalIntensity
 	Duplicate/O $(DataFolderName + QWavename), OriginalQvector
@@ -1591,7 +1591,7 @@ Function IR3GP_FitData(skipreset)
 				NVAR HighLimit = $("root:Packages:Irena:GuinierPorod:" + tempStr + "HighLimit")
 
 				if((LowLimit > Param || HighLimit < Param) && !UseNoLimits)
-					abort "Level " + num2str(i) + " " + tempStr + " limits set incorrectly, fix the limits before fitting"
+					IN2G_Abort("Level " + num2str(i) + " " + tempStr + " limits set incorrectly, fix the limits before fitting")
 				endif
 				Redimension/N=(numpnts(W_coef) + 1) W_coef, CoefNames, LowLimCoefName, HighLimCoefNames
 				Redimension/N=(numpnts(T_Constraints) + 2) T_Constraints
@@ -1613,7 +1613,7 @@ Function IR3GP_FitData(skipreset)
 				NVAR HighLimit = $("root:Packages:Irena:GuinierPorod:" + tempStr + "HighLimit")
 
 				if((LowLimit > Param || HighLimit < Param) && !UseNoLimits)
-					abort "Level " + num2str(i) + " " + tempStr + " limits set incorrectly, fix the limits before fitting"
+					IN2G_Abort("Level " + num2str(i) + " " + tempStr + " limits set incorrectly, fix the limits before fitting")
 				endif
 				Redimension/N=(numpnts(W_coef) + 1) W_coef, CoefNames, LowLimCoefName, HighLimCoefNames
 				Redimension/N=(numpnts(T_Constraints) + 2) T_Constraints
@@ -1631,7 +1631,7 @@ Function IR3GP_FitData(skipreset)
 	if(NumOfParam == 0)
 		beep
 		SetDataFolder oldDf
-		Abort "Select parameters to fit and set their fitting limits"
+		IN2G_Abort("Select parameters to fit and set their fitting limits")
 	endif
 	IR3GP_SetErrorsToZero()
 
@@ -1684,7 +1684,7 @@ Function IR3GP_FitData(skipreset)
 		if(skipreset == 0)
 			beep
 			SetDataFolder oldDf
-			Abort "Fitting error, check starting parameters and fitting limits"
+			IN2G_Abort("Fitting error, check starting parameters and fitting limits")
 		endif
 	else //results OK, make sure the resulting values are set
 		WAVE W_sigma = root:Packages:Irena:GuinierPorod:W_sigma
@@ -1722,7 +1722,7 @@ Function IR3GP_FitData(skipreset)
 			print ListOfLimitsReachedParams
 			//print GetRTStackInfo(0)
 			if(!stringmatch(GetRTStackInfo(0), "*IR3GP_ConfEvButtonProc*")) //skip when calling from either Confidence evaluation or scripting tool
-				DoAlert/T="Warning about possible fitting limits violation" 0, "One or more limits may have been reached, check history for the list of parameters"
+				IN2G_Alert(0, "One or more limits may have been reached, check history for the list of parameters", title="Warning about possible fitting limits violation")
 			endif
 		endif
 
@@ -1799,7 +1799,7 @@ Function IR3GP_ResetParamsAfterBadFit()
 
 	if((!WaveExists(w)) || (!WaveExists(CoefNames)))
 		Beep
-		abort "Record of old parameters does not exist, this is BUG, please report it..."
+		IN2G_Abort("Record of old parameters does not exist, this is BUG, please report it...")
 	endif
 
 	NVAR NumberOfLevels = root:Packages:Irena:GuinierPorod:NumberOfLevels
@@ -1808,7 +1808,7 @@ Function IR3GP_ResetParamsAfterBadFit()
 	NumOfParam = numpnts(CoefNames)
 	if(NumOfParam < 1)
 		beep
-		abort "Record of old parameters is bad."
+		IN2G_Abort("Record of old parameters is bad.")
 	endif
 	string ParamName = ""
 	variable level
@@ -2365,7 +2365,7 @@ Function IR3GP_FitLocalGuinier(Level, WhichOne)
 	DoWIndow/F GuinierPorod_LogLogPlot
 	if(strlen(CsrWave(A)) == 0 || strlen(CsrWave(B)) == 0)
 		beep
-		abort "Both Cursors Need to be set in Log-log graph on wave OriginalIntensity"
+		IN2G_Abort("Both Cursors Need to be set in Log-log graph on wave OriginalIntensity")
 	endif
 
 	if(WhichOne == 1) //Rg1
@@ -2394,14 +2394,14 @@ Function IR3GP_FitLocalGuinier(Level, WhichOne)
 	if(strlen(CsrWave(A)) < 1 || strlen(CsrWave(B)) < 1)
 		beep
 		SetDataFolder oldDf
-		abort "Set both cursors before fitting"
+		IN2G_Abort("Set both cursors before fitting")
 	endif
 	variable V_FitError = 0 //This should prevent errors from being generated
 	FuncFit/Q/N IR3GP_GuinierFitAllAtOnce, New_FitCoefficients, OriginalIntensity[pcsr(A), pcsr(B)]/X=OriginalQvector/W=OriginalError/I=1/E=LocalEwave
 	if(V_FitError != 0) //there was error in fitting
 		beep
 		SetDataFolder oldDf
-		Abort "Fitting error, check starting parameters and fitting limits"
+		IN2G_Abort("Fitting error, check starting parameters and fitting limits")
 	endif
 
 	Rg          = abs(New_FitCoefficients[1])
@@ -2545,7 +2545,7 @@ Function IR3GP_FitLocalPorod(Level, whichOne)
 		NVAR PpLowLimit  = $("Level_S2LowLimit")
 		NVAR PpHighLimit = $("Level_S2HighLimit")
 	else
-		abort "Nothing to do"
+		IN2G_Abort("Nothing to do")
 	endif
 	NVAR Gvalue         = $("Level_G")
 	NVAR Rg1            = $("Level_Rg1")
@@ -2575,7 +2575,7 @@ Function IR3GP_FitLocalPorod(Level, whichOne)
 	if(strlen(CsrWave(A)) < 1 || strlen(CsrWave(B)) < 1)
 		beep
 		SetDataFolder oldDf
-		abort "Set both cursors before fitting"
+		IN2G_Abort("Set both cursors before fitting")
 	endif
 	variable CalibrationValue, CalibrationQ, OldG
 	oldG = Gvalue
@@ -2586,7 +2586,7 @@ Function IR3GP_FitLocalPorod(Level, whichOne)
 		//		endif
 		if(Rg1 >= 1e6) //this is wrong, Rg1 cannot be 1e6 (that is used to remove the Guinier from model and leave only last Powerlaw slope.
 			SetDataFolder oldDf
-			Abort "wrong Rg1 value found, this level makes no sense at this moment"
+			IN2G_Abort("wrong Rg1 value found, this level makes no sense at this moment")
 		endif
 		CalibrationQ     = 0.5 * pi / Rg1
 		CalibrationValue = IR2GP_CalculateGPValue(CalibrationQ, Pval, Rg1, Gvalue, S1, Rg2, S2, 0)
@@ -2616,7 +2616,7 @@ Function IR3GP_FitLocalPorod(Level, whichOne)
 		beep
 		//IR1A_UpdatePorodFit(level,0)
 		SetDataFolder oldDf
-		Abort "Fitting error, check starting parameters and fitting limits"
+		IN2G_Abort("Fitting error, check starting parameters and fitting limits")
 	endif
 
 	Pp     = abs(New_FitCoefficients[1])
@@ -3143,7 +3143,7 @@ static Function IR3GP_ConfEvAnalyzeList()
 	endif
 	WAVE/Z/T ConEvParamNameWv
 	if(!WaveExists(ConEvParamNameWv))
-		abort "List of parameters to process does not exist"
+		IN2G_Abort("List of parameters to process does not exist")
 	endif
 	WAVE/T   ConEvMethodWv
 	WAVE     ConEvMinValueWv
@@ -3252,7 +3252,7 @@ static Function IR3GP_ConEvEvaluateParameter(ParamName, MinValue, MaxValue, NumS
 	NewDataFolder/S/O $(Samplename)
 	WAVE/Z/T BackupParamNames
 	if(checkName(ParamName, 11) != 0 && !ConfEvAutoOverwrite)
-		DoALert/T="Folder Name Conflict" 1, "Folder with name " + ParamName + " found, do you want to overwrite prior Confidence Evaluation results?"
+		Variable V_flag = IN2G_Alert(1, "Folder with name " + ParamName + " found, do you want to overwrite prior Confidence Evaluation results?", title="Folder Name Conflict")
 		if(!V_Flag)
 			abort
 		endif

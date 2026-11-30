@@ -168,11 +168,11 @@ Function IR2S_CalcStructureFactor(SFname, Qvalue, Param1, Param2, Param3, Param4
 		string infostr = FunctionInfo(UserStrFacFormula)
 		if(strlen(infostr) == 0)
 			setDataFolder OldDf
-			Abort "Structure factor user function does not exist"
+			IN2G_Abort("Structure factor user function does not exist")
 		endif
 		if(NumberByKey("N_PARAMS", infostr) != 2 || NumberByKey("RETURNTYPE", infostr) != 4)
 			setDataFolder OldDf
-			Abort "Structure factor function does not have the right number of parameters or does not return variable"
+			IN2G_Abort("Structure factor function does not have the right number of parameters or does not return variable")
 		endif
 		string     cmd1
 		variable/G resultg
@@ -302,7 +302,7 @@ Function IR2S_MakeSFParamPanel(TitleStr, SFStr, P1Str, FitP1Str, LowP1Str, HighP
 
 	SVAR/Z CurrentSF = $(SFStr)
 	if(!SVAR_Exists(CurrentSF))
-		Abort "Error in call to SF control panel. Current SF string does not exist. This is bug!"
+		IN2G_Abort("Error in call to SF control panel. Current SF string does not exist. This is bug!")
 	endif
 
 	if(stringmatch(CurrentSF, "Dilute system") || !stringmatch(ListOfStructureFactors, "*" + CurrentSF + ";*"))
@@ -382,7 +382,7 @@ Function IR2S_MakeSFParamPanel(TitleStr, SFStr, P1Str, FitP1Str, LowP1Str, HighP
 	//first variable......
 	NVAR/Z CurVal = $(P1Str)
 	if(!NVAR_Exists(CurVal))
-		Abort "at least one parameter must exist for this shape, bug"
+		IN2G_Abort("at least one parameter must exist for this shape, bug")
 	endif
 	//this is radius, to work it must be larger than 0
 	if(CurVal < 0.1)

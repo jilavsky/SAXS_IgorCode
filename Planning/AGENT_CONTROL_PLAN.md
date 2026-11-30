@@ -1,199 +1,228 @@
 # Plan — Driving Indra / Irena / Nika from AI agents via the Igor Pro MCP Server
 
-Status: planning + first steps (2026-11-26). Low urgency. Policy: **pyIrena / Matilda are the
-primary agent-facing tools** (cross-platform, own MCP). The Igor path is a *last option* for
-users who live in Igor experiments or need an Igor-only tool. Implement cheap things now; do the
-expensive things only when someone asks.
+Status: on branch `AgentMode` (2026-11-30): L1 infrastructure and the scripted conversion of all
+Aborts/DoAlerts are done, compiled and tested in Igor (also copied to SVN trunk, not committed
+there). Per-site work (DoPrompt, PauseForUser, file guards, safe yes/no answers) pending. Low urgency. Policy: **pyIrena / Matilda are the primary agent-facing tools**
+(cross-platform, own MCP). The Igor path is a *last option* for users who live in Igor experiments
+or need an Igor-only tool.
 
 ## 1. Context
 
-- Igor Pro 10.05+ ships an MCP server (`igor-mcp-server.exe`): execute commands, call
-  functions, compile/open procedures, list/capture windows, report "busy / waiting for dialog",
-  stop a running call, get help, start/quit Igor.
-- **Windows only.** macOS is not expected. Works under CrossOver on macOS (tested from Aida):
+- Igor Pro 10.05+ ships an MCP server (`igor-mcp-server.exe`). Tools: `execute_command`,
+  `call_function`, `compile_procedures`, `get_compile_status`, `open_procedure`,
+  `close_procedure`, `list_windows`, `capture_window`, `get_igor_state`, `abort_igor`,
+  `get_help`, `get_experiment_info`, `get_system_information`, `launch_igor`, `quit_igor`.
+- **Windows only.** Works under CrossOver on macOS:
   `wine --bottle IgorPro10 --cx-app C:\users\crossover\AppData\Local\Programs\WaveMetrics\Igor Pro MCP Server\igor-mcp-server.exe`.
-- Generic Igor skill already exists: `IgorPro-skills/mcp skills/igor-pro` (syntax, graphs,
-  manual mirror). Package-specific knowledge is the gap.
-- Igor runs code from the **SVN working copy** (`~/Igor Pro SVN/trunk`), not from this repo.
-  Edit and debug in SVN, sync to GitHub afterwards.
+  Claude Desktop has it configured. Claude Code can reach it through a small stdio JSON-RPC
+  client (used on 2026-11-30), or by adding the same command with `claude mcp add`.
+- The CrossOver bottle maps `Y:` → `~` and `Z:` → `/`, so `open_procedure` can load a file
+  straight from the git working copy (`Y:\GitHub\SAXS_IgorCode\...`) for testing without
+  touching SVN.
+- `get_igor_state` reports exactly what is blocking (dialog title, message, buttons, debugger,
+  PauseForUser). The server **cannot dismiss dialogs**; only a human can.
+- Igor's `/UNATTENDED` start flag (Igor 9+, WaveMetrics tip) suppresses some *Igor* interactions
+  such as the About Autosave dialog at launch. It does not affect DoAlert/Abort/DoPrompt in our
+  code, and Igor code cannot detect it. Recommend it when an agent launches Igor
+  (`launch_igor`); do not rely on it.
+- Generic Igor skill: `IgorPro-skills/mcp skills/igor-pro`. Package skill (L0):
+  `IgorPro-skills/irena-mcp-skills/irena-igor/`.
+- Igor here loads code from the **SVN working copy** (`~/Igor Pro SVN/trunk`, via the
+  `User Procedures svn` link), not from this repo. Git and SVN were identical on 2026-11-30.
 
 ## 2. Why agents fail today
 
 | Problem | Evidence | Effect on an agent |
 |---|---|---|
-| No discoverable entry points | Menu text "Load USAXS" is built at runtime by `IndraMacrosMenuItem()`; the function is `LoadUSAXS()` | Agent searches for "USAXS macros" and gives up |
-| Modal dialogs | ~430 `DoAlert`, ~160 `DoPrompt`, some `PauseForUser` across Irena/Nika/Indra | MCP call blocks until a human clicks; agent stalls |
-| `Abort` everywhere | ~1100 `Abort` calls | Probably comes back as an error string (needs verifying, T3 below); fine if so |
-| Q range comes from graph cursors | ~330 `pcsr`/`csrInfo` uses in Irena | Agent must place cursors with `Cursor/P/W=...` |
-| Inputs are panel globals | `root:Packages:<tool>:*` + symbolic paths | Agent must know global names; panel must exist so the globals exist |
-| Control procs take STRUCTs | e.g. `IR2C_PanelPopupControl(STRUCT WMPopupAction &)` | Can't be called from the command line; set the SVARs directly instead |
-| `Execute/P` loading | `LoadUSAXS()` queues INSERTINCLUDE + COMPILE | Returns before code exists; agent must wait/poll |
+| Modal dialogs | ~360 `DoAlert`, ~125 `DoPrompt`, 11 `PauseForUser` | Call blocks until a human clicks |
+| **`Abort "message"`** | **745** Aborts with a message (391 plain) | **Shows a blocking alert** (verified 2026-11-30, section 5). 3 of the 4 blockers in the 2026-11-26 tests were Aborts |
+| File dialogs | HDF5OpenFile/LoadWave/ImageLoad/Open with a missing file (even with /Z) | Open File dialog blocks |
+| Debugger | Debug-on-error / NVAR checking enabled in a user's Igor | Debugger window blocks |
+| No discoverable entry points | Menu text built at runtime (`IndraMacrosMenuItem()` → `LoadUSAXS()`) | Agent cannot find functions |
+| Q range from graph cursors | ~330 `pcsr`/`csrInfo` uses in Irena | Agent must place cursors (skill) |
+| Inputs are panel globals | `root:Packages:<tool>:*`, control procs take STRUCTs | Agent must set globals (skill) |
+| `Execute/P` loading | `LoadUSAXS()` queues INSERTINCLUDE + COMPILE | Agent must poll `exists()` (skill) |
 
-Existing assets that help:
-- **IN4 (Indra 4)** reduction is a chain of folder-string functions (`IN4_ProcessSelectedData`,
-  `IN4_ProcessOneUSAXSScan`, …) with **no DoAlert/DoPrompt** on the Igor-code branch. Close to
-  agent-ready.
-- **Scripting tool** has dialog-free button variants: Unified `DrawGraphsSkipDialogs`,
-  `DoFittingSkipReset`, `CopyTFolderNoQuestions`; Sizes `GraphIfAllowedSkipRecover`,
-  `DoFittingSkipReset`, `SaveDataNoQuestions`; Modeling `FitModelSkipDialogs`, …
-- Precedent for "skip dialogs when automated": Unified checks `GetRTStackInfo` for the scripting
-  tool before its limits-reached `DoAlert` (14 `GetRTStackInfo` uses in total).
+Existing assets: IN4 reduction is nearly dialog-free; Scripting-tool button variants
+(`DrawGraphsSkipDialogs`, `DoFittingSkipReset`, `SaveDataNoQuestions`, …); a few
+`GetRTStackInfo` checks that skip alerts when called from the scripting tool.
 
-## 3. Layers, cost, and what is done now
+## 3. Design — agent mode (L1)
 
-Effort = Jan's time with AI assistance, including testing in Igor through MCP.
+Implemented in **`User Procedures/Indra 2/IN2_AgentSupport.ipf`** (`#pragma ModuleName=IN2AgentSupport`,
+rtGlobals=3), `#include`d by `IN2_GeneralProcedures.ipf` (2.38), so Irena, Nika, Indra and
+AnisoSAS all get it with no loader changes. Added to the Indra/Irena/Nika installer manifests.
 
-### L0 — Agent skill (package knowledge)  · ~1–2 days · **started now**
-Folder `IgorPro-skills/irena-mcp-skills/irena-igor/`. Covers: loading packages, folder and wave
-naming, USAXS reduction recipe (IN4), import (ASCII / NXcanSAS), Unified fit and Size
-distribution recipes via the SkipDialogs paths, where results land, and a list of known
-dialog traps. No code changes. Works today for the happy path; fragile on error paths.
+Igor cannot tell that a call came from MCP, so the agent switches agent mode on explicitly.
+State lives in `root:Packages:AgentMode:` (`Enabled`, `Messages` text wave, presets, saved
+debugger settings).
 
-### L1 — Agent-mode dialog wrappers  · **revised after testing: the core task**
-
-Testing (section 5) confirmed that dialogs are the blocker. Decision (Jan, 2026-11-26): all
-DoAlert/DoPrompt/warnings get wrappers that do not trip in agent mode and give feedback instead.
-
-Census of live code (comments excluded, SVN trunk, 2026-11-26):
-
-| Package | DoAlert info (type 0) | DoAlert yes/no (1/2) | DoPrompt | PauseForUser | file opens* |
-|---|---|---|---|---|---|
-| Irena | 150 | 99 | 56 | 7 | 26 |
-| Nika | 40 | 23 | 26 | 1 | 56 |
-| Indra 2 | 23 | 21 | 44 | 3 | 27 |
-| CanSAS | 1 | 3 | 0 | 0 | 5 |
-| **Total** | **214** | **146** | **126** | **11** | **~114** |
-
-*HDF5OpenFile / LoadWave / ImageLoad / Open/R. These show an Open-File dialog when the file is
-missing (verified for HDF5OpenFile, even with /Z). Only sites where the name comes from user input
-need a guard.
-
-Design (IN2_GeneralProcedures.ipf, shared by all three packages):
-- `IN2G_SetAgentMode(on)` / `IN2G_AgentMode()`: flag `root:Packages:AgentMode`. The agent sets it
-  first (the skill says so). Igor cannot tell whether a call came through MCP, so an explicit flag is needed.
-- `IN2G_Alert(type, msg [, title, agentAnswer])` returns 1/2/3 like V_flag. Normal mode: DoAlert/T.
-  Agent mode: no dialog. Print `AGENT_ALERT <title>: <msg> -> <answer>` and append the message to a
-  text wave `root:Packages:AgentMode:Messages`. Return `agentAnswer` (default 1 = OK/Yes; each
-  yes/no site chooses the *safe* answer, e.g. "overwrite? → No").
-- `IN2G_AgentMessages(clear)` returns the collected messages: the agent's feedback channel.
-- DoPrompt sites: `if(IN2G_AgentMode())` keep current values and log; `else Prompt…; DoPrompt…`.
-  Per-site edits; each site decides whether the current values are an acceptable default or whether
-  it must Abort with "set <global> first".
-- PauseForUser: skip in agent mode.
-- Folder pickers (`NewPath` without a path): in agent mode Abort "set path <name> first".
-- File opens: `IN2G_FileExists(pathName, fileName)` guard, then Abort with a clear message.
-- `Abort` stays as it is. It comes back to the agent as an error with history (verified).
-
-Effort (with AI assistance + review):
-| Work | Est. |
-|---|---|
-| Wrapper functions + agent-mode flag + message log | 0.5 d |
-| 214 info DoAlerts (mostly mechanical replace) | 1 d |
-| 146 yes/no DoAlerts (choose the safe default per site) | 2–3 d |
-| 126 DoPrompts (per-site logic) | 2–3 d |
-| PauseForUser, folder pickers, file-open guards | 1–2 d |
-| MCP regression run (T1–T6 per package) + fixes | 2–3 d |
-| **Total** | **~2–2.5 weeks**, phased: Indra → Irena (import, Unified, Sizes first) → rest of Irena → Nika |
-
-Each phase is useful on its own: the agent-mode flag is harmless when off.
-
-#### Original L1 notes (kept for reference)
-1. Global agent-mode flag, e.g. `root:Packages:AgentMode` (variable 1/0) plus
-   `IN2G_AgentMode()` returning it.
-2. `IN2G_Alert(msg)` / `IN2G_AskYesNo(msg, default)` wrappers: in agent mode they print to
-   history (prefix `AGENT:`) and return the default; otherwise they behave as DoAlert.
-3. Replace only the dialogs on the priority paths (IN4 main, IR3I import, Unified, Sizes):
-   roughly 15–25 call sites. Extend the existing `GetRTStackInfo` checks to also honor agent mode.
-4. Make PauseForUser sites (Unified fit-control dialog) honor agent mode
-   (equivalent to `SkipFitControlDialog=1`).
-5. `IN2G_LoadPackages(list)` that loads synchronously enough for an agent, or documents the
-   poll (`exists("IN4_Main")==6`).
-
-Converting *all* ~600 dialogs is weeks of work. **Not planned.**
-
-### L2 — Thin agent API (`IRA_AgentAPI.ipf`)  · ~0.5–1 day per wrapper
-Functions with explicit parameters returning a JSON or key=value string (`status`, `message`,
-output folders/waves, key results). Discovery mirrors the pyIrena MCP: `IRA_ListTools()`,
-`IRA_DescribeTool(name)`.
-
-| Wrapper | Builds on | Est. |
+| Function | Normal mode | Agent mode |
 |---|---|---|
-| `IRA_ReduceUSAXS(dataPath, sampleList, blank, inclSAXS, inclWAXS)` | IN4_Init + globals + IN4_ProcessSelectedData | 0.5 d |
-| `IRA_ImportNXcanSAS(path, files)` / `IRA_ImportASCII(...)` | NEXUS_NXcanSASDataReader / IR3I_* | 0.5–1 d |
-| `IRA_DescribeData(folder)` (Q range, points, units, type) | wave notes | 0.5 d |
-| `IRA_UnifiedFit(folder, qmin, qmax, nLevels, params…)` | Unified SkipDialogs path, cursors set from qmin/qmax | 1 d |
-| `IRA_SizeDistribution(folder, qmin, qmax, method, shape, rmin, rmax, …)` | Sizes SkipDialogs path | 0.5–1 d |
-| `IRA_PlotData(folders, graphName)` | Display/AppendToGraph | 0.5 d |
-| Each further Irena tool | varies; Modeling II is the hard one (3–5 d) | — |
+| `IN2G_SetAgentMode(on)` | — | Switches on/off, returns previous state. On: saves and disables debugger. Off: restores it |
+| `IN2G_AgentMode()` | 0 | 1 (cheap, creates nothing) |
+| `IN2G_Alert(type, msg [, title, agentAnswer])` | `DoAlert[/T]`, returns V_flag | No dialog. Type 0 → log, return 1. Type 1/2 → preset answer, else `agentAnswer`, else **abort with instructions** (never guesses) |
+| `IN2G_Abort(msg)` | `Abort msg` (same alert as before) | Log `AGENT_ABORT msg`, then silent `Abort` |
+| `IN2G_AgentSkipDialog(kind, title, note)` | 0 | Log `AGENT_SKIPPED_<KIND>`, return 1. Guard for DoPrompt / PauseForUser |
+| `IN2G_AgentRequireFile(path, file [, what])` | 1 (human still gets the dialog) | Abort with a clear message if path/file missing |
+| `IN2G_AgentRequirePath(path [, what])` | 1 if path exists, else 0 | Abort "create it with NewPath/O …" |
+| `IN2G_AgentPresetAnswer(match, answer)` | — | Wildcard on `"title: message"` → 1/2/3; 0 removes |
+| `IN2G_AgentMessages([clear])`, `IN2G_AgentClearMessages()`, `IN2G_AgentStatus()`, `IN2G_AgentHelp()` | — | Feedback channel and discovery |
 
-### L3 — Docs and regression  · ~1–2 days
-"Using Igor packages from AI agents" page in the restructured RTD manuals (pointing to pyIrena
-first). Small test experiment plus a checklist an agent runs through MCP (T1–T6 below).
+Every log line is printed to history (MCP returns history with each call) and stored with a
+timestamp, e.g.
+`AGENT_ABORT Level 2 B limits set incorrectly, fix the limits before fitting  {IR1A_…, IR1_UnifiedFitFncts.ipf:6091}`.
+The location comes from `GetRTStackInfo(3)`.
 
-**Revised totals:** L0 (done, tested) + L1 phase Indra+Irena priority tools (~1 week) gives usable
-reduction/import/Unified/Sizes. All L1 phases: ~2–2.5 weeks. L2 is then optional: with
-wrappers in place, the skill recipes may be enough, and thin API functions only add convenience.
+Safety (all verified, section 5):
+- **Never saved in an experiment.** `BeforeExperimentSaveHook` (static, in the module) clears
+  `Enabled` before any save (including autosave) and restores it with `Execute/P` right after.
+  An experiment saved by an agent opens with normal dialogs for a human.
+- Debugger restored on `IN2G_SetAgentMode(0)`, in `IgorBeforeNewHook` and in `IgorBeforeQuitHook`.
+- `AfterFileOpenHook` was rejected: Igor does not call it when an experiment is opened from a menu.
+- Static fixed-name hooks in a module are all called by Igor; they return 0 and do not block
+  other packages' hooks.
 
-## 4. Phase 1 (now)
+Agent protocol (goes into the L0 skill):
+1. `IN2G_SetAgentMode(1)` first.
+2. After every call, scan the returned history for `AGENT_`. **A silent Abort returns `NaN` from
+   `call_function` with no error flag**: `AGENT_ABORT` in the history is the only signal.
+3. To answer a question differently: `IN2G_AgentPresetAnswer("*overwrite*", 1)`, call again.
+4. `IN2G_SetAgentMode(0)` at the end.
 
-- [x] Code survey and this plan.
-- [x] Bug fix (SVN `trunk/Igor Procedures/Boot Indra2.ipf`): `LoadUSAXSAndIrena()` and
-      `LoadUSAXSIrenaandNika()` called the non-existent `LoadUSAXSMacros()`; now call `LoadUSAXS()`.
-      Not yet synced to GitHub. (Both Procs are obsolete anyway: `IN2_Load Indra 2.ipf` already
-      `#include`s NI1_Loader and IR1_Loader.)
-- [x] Draft skill `IgorPro-skills/irena-mcp-skills/irena-igor/`.
-- [x] Igor MCP connected (Claude desktop local MCP via CrossOver); T1–T5 run, results in section 5.
-- [x] Test results folded into the skill. L1 is needed (decided).
-- [ ] T6 Sizes; L1 phase 1 (wrappers in IN2G + Indra sites).
+## 4. Call-site conversion rules
 
-## 5. Test plan and results (through MCP, CrossOver Igor; run 2026-11-26)
+Census (comments excluded, 2026-11-30): Irena 249 DoAlert / 56 DoPrompt / 7 PauseForUser /
+687 Abort; Nika 62/26/1/266; Indra 2 44/43/3/170; CanSAS 4/0/0/24.
+No DoAlert/DoPrompt/message-Abort sits in a ThreadSafe function. No Abort or DoAlert is inside
+a one-line `if` or after `;`, so line-based rewriting is safe.
 
-Results:
+| Construct | Count | Rewrite | Kind |
+|---|---|---|---|
+| `Abort <expr>` | 745 | `IN2G_Abort(<expr>)` | Scripted |
+| `Abort` (plain) | 391 | unchanged (already silent) | — |
+| `DoAlert[/T=t] 0, msg` | ~214 | `IN2G_Alert(0, msg[, title=t])` | Scripted |
+| `DoAlert[/T=t] 1|2, msg` | ~146 | `V_flag = IN2G_Alert(n, msg[, title=t])` | Scripted first (safe: aborts with instructions in agent mode); then per site add `agentAnswer=<safe>` where a safe default exists |
+| `DoPrompt` | ~125 | `if(!IN2G_AgentSkipDialog("PROMPT", title, note)) … endif` or abort "set <global> first" | Per site |
+| `PauseForUser` | 11 | Skip in agent mode (do not build the panel either); equivalent to e.g. `SkipFitControlDialog=1` | Per site |
+| `NewPath` without folder, `Open/D` | few | `IN2G_AgentRequirePath` before | Per site |
+| File opens from user input | ~114 candidates | `IN2G_AgentRequireFile` before | Per site, priority paths only |
+| `GetRTStackInfo` skip checks | 3 | add `|| IN2G_AgentMode()` | Per site |
+
+Compile facts (tested in Igor 10, 2026-11-30):
+- `V_flag = IN2G_Alert(…)` compiles only if another operation in the function creates V_flag
+  (the remaining DoAlerts usually do). Otherwise compile error 391 → add one `Variable V_flag`
+  at the top of that function.
+- Declaring `Variable V_flag` twice in one function is compile error 25. Once is fine, even with
+  other V_flag-creating operations present.
+
+Script rules:
+- Work on bytes: 3 files are not UTF-8 (`DWS_GeneralGraph*.ipf`, `mar345.ipf`); keep CRLF.
+- Keep trailing `//` comments; do not touch commented-out lines.
+- Skip `IN2_AgentSupport.ipf` itself.
+- Verify by `compile_procedures` through MCP after loading all packages (`LoadUSAXS()` +
+  Irena + Nika loaders); compile errors give file and zero-based line, so fixes can be looped.
+- Normal-mode behavior must stay identical: same text, same title, same V_flag.
+
+## 5. Tests and results
+
+### 2026-11-30 (Claude Code via stdio MCP client, CrossOver Igor 10)
+| Test | Result |
+|---|---|
+| `Abort "msg"` in a function via `call_function` | **Blocking alert** "Igor Pro wants you to know…" |
+| Same inside `try/catch` in the caller | **Still blocks**: the alert is shown at the Abort line |
+| Plain `Abort` | Silent; `call_function` returns `NaN`, `isError` not set |
+| Runtime error (null wave) | Clean MCP error (error 330) with history |
+| `IN2_AgentSupport.ipf` compile | OK |
+| Wrappers in agent mode (info, yes/no default, yes/no/cancel, unanswered → abort, preset → Yes, Abort, missing file, missing path, skipped prompt) | All PASS, no dialogs, correct caller file:line |
+| Debugger saved/disabled on, restored on off | PASS |
+| `SaveExperiment/C`: flag 0 during save, 1 on the next call, saved copy has `Enabled=0` | PASS |
+| Phase B: all packages loaded with `LoadUSAXS()` (74 of the 81 converted files), `compile_procedures` | PASS after 2 fixes (`;abort` on the DoAlert line; one V_flag already created by `FStatus`) |
+| 7 converted files not loaded by any loader (`IN2_SpecInput`, `IN2_NotebookLogging`, `IonChamber3.1`, `DWS_GeneralGraph*`, `NI1_mar345`, `mar345`) | `NI1_mar345`, `IN2_NotebookLogging` compile; the others fail on old problems unrelated to the conversion (duplicate names with newer files, missing `ccp4unpack` XOP, missing `IR1_ListOfWavesOfType`) |
+| T4 ASCII import with `FoundNWaves=0`, agent mode | `AGENT_ABORT Import waves problem… {IR3I_ProcessImpWaves, IR3_ImportData.ipf:1019}`, no dialog. With `FoundNWaves=3`: imports |
+| T5a Unified, B start outside limits | `AGENT_ABORT Level 1 B limits set incorrectly… {…:5977}`, no dialog |
+| T5b Unified, Rg high limit too tight | Fit runs, `AGENT_ALERT [Warning about possible fitting limits violation]…`, history lists `Level1Rg;Level1G;` |
+| Unified with wide limits | Fit converges, no messages |
+
+Notes for the skill: `root:Packages:Irena_UnifFit:FitFailed` does not exist (the recipe sets it).
+`LoadUSAXS()` compiles through `Execute/P`; a compile error there shows a blocking "Function
+Compilation Error" dialog, unlike `compile_procedures`.
+
+### 2026-11-26 (Claude Desktop, CrossOver)
 - **T1 Load: PASS.** `LoadUSAXS()` → everything compiled by the next call.
-- **T2 USAXS: PARTIAL.** Import mode (`RecalcNexusData=0`) works: 2 samples in ~0.07 s, full set of
-  R/BL/SMR/DSM waves, graphs fine. Recalculation from raw **fails on FX4 data** (Larry, 2026-10):
-  the IN4 Igor reader knows only the DDPCA300/mca 12-ID-E layout ("Loading /entry/flyScan/mca1
-  failed", then "expected wave name"). The FX4 port to Indra is not in SVN trunk.
-- **T3 Errors: MIXED.** Runtime errors come back cleanly with history. A missing blank file opened
-  the "Open HDF5 File" dialog → blocked until Jan closed it.
-- **T4 Import: PASS.** NXcanSAS direct reader works. ASCII works once `DataPathName` and
-  `FoundNWaves` are set. Without `FoundNWaves`: "Import waves problem" DoAlert (blocked).
-- **T5 Unified: RUNS, NOT AGENT-SAFE.** Three fits, three blocking alerts (twice limits-reached,
-  once "B limits set incorrectly"). Fit values were sensible (G = 3977 ± 17, Rg = 875 ± 2 Å).
-- **T6 Sizes: not run** (stopped to avoid more dialogs while Jan was away).
-- Cosmetic: the IN4 USAXS_DSM_data legend colors do not match the traces.
-- MCP transport: two calls timed out in transport (140 s) without reaching Igor. Never send
-  dependent calls in parallel.
+- **T2 USAXS: PARTIAL.** Import mode (`RecalcNexusData=0`) works. Recalculation from raw fails on
+  FX4 data (the IN4 Igor reader knows only DDPCA300/mca 12-ID-E layout); FX4 port pending.
+- **T3 Errors: MIXED.** Runtime errors fine. Missing blank file opened "Open HDF5 File" → blocked.
+- **T4 Import: PASS** with `DataPathName` and `FoundNWaves` set. Without `FoundNWaves`: "Import
+  waves problem" blocked (it is an `Abort`, `IR3_ImportData.ipf:1019/2519`).
+- **T5 Unified: RUNS, NOT AGENT-SAFE.** Two "limits reached" DoAlerts
+  (`IR1_UnifiedFitFncts.ipf:6630`) and one "B limits set incorrectly" (an `Abort`, line 6091).
+- **T6 Sizes: not run.**
+- MCP transport: two calls timed out without reaching Igor. Never send dependent calls in parallel.
 
-Original checklist:
+### Regression checklist (run after each phase, agent mode on)
+- T0 `IN2G_AgentStatus()` responds; `IN2G_SetAgentMode(1)`.
+- T1 Load: `LoadUSAXS()` → poll `exists("IN4_Main")==6`; `compile_procedures` clean.
+- T2 USAXS reduction, one sample + blank (IN4 globals + `IN4_ProcessSelectedData`).
+- T3 Error paths: missing blank file, missing path → `AGENT_ABORT`, no dialog.
+- T4 Import: NXcanSAS + ASCII; ASCII without `FoundNWaves` → `AGENT_ABORT`.
+- T5 Unified 1-level fit; limits-reached → `AGENT_ALERT`, bad B limits → `AGENT_ABORT`.
+- T6 Size distribution → `SizesVolumeDistribution_N`.
+- After each: `get_igor_state` must report idle.
 
-- T1 Load: `LoadUSAXS()` → poll until `exists("IN4_Main")==6`; check `WinList` / menus.
-- T2 USAXS reduction: one sample + blank via IN4 globals + `IN4_ProcessSelectedData`; check
-  `root:USAXS:<sample>:DSM_Int` etc.; capture `USAXS_DSM_data`.
-- T3 Error path: a bad file name → confirm that an `Abort` comes back as an MCP error (does not hang).
-- T4 Import: one NXcanSAS and one ASCII file → `root:ImportedData:SAXS:<name>`.
-- T5 Unified 1-level fit on reduced data with qmin/qmax → results saved (`UnifiedFitIntensity_N`).
-  Watch for the limits-reached DoAlert (blocks when called from the command line).
-- T6 Size distribution (spheroid, MaxEnt or TNNLS) → `SizesVolumeDistribution_N`.
+## 6. Phases
 
-## 6. Other findings (not fixed)
+- [x] Code survey, plan, L0 skill draft, 2026-11-26 tests.
+- [x] Bug fix in `Boot Indra2.ipf` (`LoadUSAXSMacros` → `LoadUSAXS`); in SVN and GitHub.
+- [x] **Phase A — infrastructure** (`IN2_AgentSupport.ipf`, include, manifests), tested.
+- [x] **Phase B — scripted conversion, all four packages** (2026-11-30): 753 message Aborts,
+      356 DoAlerts (145 yes/no, no agentAnswer yet; they abort with instructions in agent mode),
+      51 `Variable V_flag` declarations, 81 files. Script and tools: `Planning/agent_tools/`
+      (`convert_agent_sites.py`, `igormcp.py` stdio MCP client, `compile_loop.py`,
+      `AgentSupportTests.ipf`). 3 DoAlerts inside Macro/Proc left as is
+      (`DWS_GeneralGraph.ipf:891`, `IR1_PlottingToolI.ipf:2820`, `IR2_PlotingToolII.ipf:1177`).
+      Decision (Jan): keep `V_flag = IN2G_Alert(…)` so the existing `if(V_flag…)` logic is untouched.
+- [ ] **Phase C — priority paths, per site**: IN4 reduction (blank/sample file guards,
+      DoPrompts), IR3 import, Unified (PauseForUser `IR1A_CheckFittingParams`, GetRTStackInfo
+      check), Sizes. Choose `agentAnswer` for yes/no sites on these paths. Run T0–T6. ~2–3 days.
+- [ ] **Phase D — remaining DoPrompts / PauseForUser / file guards**, by package
+      (rest of Irena, then Nika). ~1 week, can be done as needed.
+- [ ] Update the L0 skill with the agent protocol (section 3) and the known blockers that are
+      fixed.
+- [ ] Sync to SVN; installer.
 
-- `IR1_UnifiedFitPanel.ipf` ~line 209–210: `ListOfStrings = "DataFolderName;…"` is
-  immediately overwritten by `ListOfStrings = "ConfEv…"` (should be `+=`). Probably harmless
-  because the data-selection controls create those strings, but it is a bug.
-- `IN4_ProcessSelectedData` declares `SVAR extensionStr = root:Packages:Indra4:DataSelListBoxExtString`,
-  which is created by the panel controls. Headless use without opening `IN4_Main()` may fail.
-  Recipe: always open the panel first.
-- Unified `DoAlert` "limits may have been reached" fires unless the caller stack contains
-  `IR2S_ButtonProc` / `IR1A_ConEvEvaluateParameter`. Agent calls will block → L1 item 3.
-- Unified `PauseForUser IR1A_CheckFittingParams` unless `SkipFitControlDialog=1`.
+Each phase is useful on its own and harmless when agent mode is off.
 
-## 7. Open decisions
+## 7. Later layers
 
-- ~~FX4 raw-data reduction in Igor IN4~~ → **Resolved 2026-11-26:** the port was overlooked and is
-  pending. Jan is adding it to the issues as high priority (it affects all users with new data, not
-  only agents). Update `usaxs-reduction.md` in the skill once the port is done.
+### L2 — Thin agent API (`IRA_AgentAPI.ipf`), optional · ~0.5–1 day per wrapper
+Functions with explicit parameters returning a status string. Discovery like the pyIrena MCP:
+`IRA_ListTools()`, `IRA_DescribeTool(name)`. Candidates: `IRA_ReduceUSAXS`,
+`IRA_ImportNXcanSAS` / `IRA_ImportASCII`, `IRA_DescribeData`, `IRA_UnifiedFit`,
+`IRA_SizeDistribution`, `IRA_PlotData`. With L1 in place the skill recipes may be enough.
 
-- Distribute the skill with the Igor installer once it is proven? (Later.)
-- Agent-mode flag name and location (`root:Packages:AgentMode` proposed).
-- Whether L2 returns JSON (better for agents) or Igor keyword=value lists (simpler in Igor).
+### L3 — Docs and regression · ~1–2 days
+"Using Igor packages from AI agents" page in the RTD manuals (pointing to pyIrena first) and a
+small test experiment for the checklist above.
+
+## 8. Other findings (not fixed)
+
+- `IR1_UnifiedFitPanel.ipf` ~line 209–210: `ListOfStrings = "DataFolderName;…"` is immediately
+  overwritten by `ListOfStrings = "ConfEv…"` (should be `+=`). Probably harmless, but a bug.
+- `IN4_ProcessSelectedData` needs `root:Packages:Indra4:DataSelListBoxExtString`, created by the
+  panel. Headless use without `IN4_Main()` may fail; recipe: open the panel first.
+- Cosmetic: IN4 `USAXS_DSM_data` legend colors do not match the traces.
+- Git tracks `Irena/IR2_dataMiner.ipf`, the file on disk is `IR2_DataMiner.ipf` (case only;
+  invisible on macOS, would matter on a case-sensitive file system).
+- Dead files that no longer compile on their own: `IN2_SpecInput.ipf`, `IonChamber3.1.ipf`,
+  `DWS_GeneralGraph*.ipf`, `mar345.ipf` (see section 5). Candidates for removal.
+
+## 9. Open decisions
+
+- ~~Flag name/location~~ → `root:Packages:AgentMode:Enabled` (folder, not a variable named
+  AgentMode, so the message log can live next to it).
+- ~~Do Aborts need wrapping?~~ → Yes (verified). Phase B.
+- ~~Default answer for yes/no without agentAnswer~~ → abort with instructions; never guess.
+- Whether L2 returns JSON or keyword=value lists. `IN2G_AgentStatus()` uses keyword lists.
+- Distribute the skill with the Igor installer once proven? (Later.)
+- FX4 raw-data reduction in IN4: pending port, high priority issue (affects all users).

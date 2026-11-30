@@ -48,7 +48,7 @@ Function IN4_MainPanelCheckVersion()
 	DoWindow USAXSDataReduction
 	if(V_Flag)
 		if(!IN3_CheckPanelVersionNumber("IN4_DataReductionPanel", IN4_mainPanelVersion))
-			DoAlert/T="Indra4 main panel was created by incorrect version of Indra " 1, "Indra4 needs to be restarted to work properly. Restart now?"
+			V_flag = IN2G_Alert(1, "Indra4 needs to be restarted to work properly. Restart now?", title="Indra4 main panel was created by incorrect version of Indra ")
 			if(V_flag == 1)
 				KillWIndow/Z IN4_DataReductionPanel
 				IN4_Main()
@@ -410,7 +410,7 @@ Function IN4_InitializePython()
 	endif
 
 #else
-	Abort "You need Igor Pro 10 and Python environment with Matilda in order to use Python to reduce data"
+	IN2G_Abort("You need Igor Pro 10 and Python environment with Matilda in order to use Python to reduce data")
 #endif
 
 end

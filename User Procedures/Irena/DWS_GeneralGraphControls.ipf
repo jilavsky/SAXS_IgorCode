@@ -596,7 +596,7 @@ Function DWS_InputPanelCheckboxProc(ctrlName,checked) : CheckBoxControl
 
 	endif
 	if (cmpstr(ctrlName,"UseResults")==0)//dws
-		DoAlert 0, "Currently not implimented\r see panel code"
+		IN2G_Alert(0, "Currently not implimented\r see panel code")
 		if (checked)
 			UseIndra2Data=0
 			UseQRSData=0
@@ -605,7 +605,7 @@ Function DWS_InputPanelCheckboxProc(ctrlName,checked) : CheckBoxControl
 	endif
 	
 	if (cmpstr(ctrlName,"UseAniso")==0)//dws
-		DoAlert 0, "Currently not implimented\r see panel code"
+		IN2G_Alert(0, "Currently not implimented\r see panel code")
 		Useaniso=checked
 		if (checked)
 			UseIndra2Data=0

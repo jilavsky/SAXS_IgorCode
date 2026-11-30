@@ -509,7 +509,7 @@ Function IN2U_LoadOneDesktopUSAXSDataSet(LFileNameString)
 	elseif(cmpstr(BragUnits,"Deg" )==0)	
 		Angle = Angle    					
 	elseif(cmpstr(BragUnits,"Q[A^-1]" )==0)	
-		DoAlert 0, "not finished Conversion to angle in IN2U_ReadDesktopUSAXSFile"
+		IN2G_Alert(0, "not finished Conversion to angle in IN2U_ReadDesktopUSAXSFile")
 		abort
 		Angle = Angle    					//Q unit - in inverse angstroems... Need to fix
 	else
@@ -749,7 +749,7 @@ Function/T IN2U_SaveCurrentlyLoadedDataSet()
 	string NewFldrName=cleanupName(LSourceFileName[0,strlen(LSourceFileName)-5],1)
 
 	if(DataFolderExists(NewFldrName))
-		DoAlert 2, "Raw Data folder for this file (with this name) exists, Overwrite (Yes), Let code modify the Name (No), or Cancle?"
+		Variable V_flag = IN2G_Alert(2, "Raw Data folder for this file (with this name) exists, Overwrite (Yes), Let code modify the Name (No), or Cancle?")
 		if(V_Flag==3)
 			abort
 		endif
@@ -847,7 +847,7 @@ Function IN2U_ConvCurrentlyLoadedDataSet(DataFolderName)
 		NewFldrName = IN2G_RemoveExtraQuote(DataFolderName,1,1)
 	endif
 	if(DataFolderExists(NewFldrName))
-		DoAlert 2, "USAXS Data folder with this name exists, Overwrite, Change Name, Cancle?"
+		Variable V_flag = IN2G_Alert(2, "USAXS Data folder with this name exists, Overwrite, Change Name, Cancle?")
 		if(V_Flag==3)
 			abort
 		endif

@@ -295,7 +295,7 @@ Function NI1M_saveRoiCopyProc(ctrlName) : ButtonControl
 	WAVE/Z ww = root:Packages:Convert2Dto1D:OriginalCCD
 	if(WaveExists(ww) == 0)
 		SetDataFolder saveDF
-		Abort "Something is wrong here"
+		IN2G_Abort("Something is wrong here")
 	endif
 	NVAR MaskOffLowIntPoints = root:Packages:Convert2Dto1D:MaskOffLowIntPoints
 	NVAR LowIntToMaskOff     = root:Packages:Convert2Dto1D:LowIntToMaskOff
@@ -346,17 +346,17 @@ Function NI1M_saveRoiCopyProc(ctrlName) : ButtonControl
 	SVAR CurrentMaskFileName = root:Packages:Convert2Dto1D:CurrentMaskFileName
 	SVAR ExportMaskFileName  = root:Packages:Convert2Dto1D:ExportMaskFileName
 	if(strlen(ExportMaskFileName) == 0)
-		abort "No name specified"
+		IN2G_Abort("No name specified")
 	endif
 	CurrentMaskFileName = ExportMaskFileName + "_mask.hdf"
 	PathInfo Convert2Dto1DMaskPath
 	if(V_Flag == 0)
-		abort "Mask path does not exiist, select path first"
+		IN2G_Abort("Mask path does not exiist, select path first")
 	endif
 	string ListOfFilesThere
 	ListOfFilesThere = IndexedFile(Convert2Dto1DMaskPath, -1, ".hdf")
 	if(stringMatch(ListOfFilesThere, "*" + CurrentMaskFileName + "*"))
-		DoAlert 1, "Mask file with this name exists, overwrite?"
+		V_flag = IN2G_Alert(1, "Mask file with this name exists, overwrite?")
 		if(V_Flag != 1)
 			abort
 		endif
@@ -384,10 +384,10 @@ Function NI1M_SaveHDFNikaMaskFile(fileNameString, PathNameString, ImageToSaveNam
 		HDF5SaveData/IGOR=16 ImageToSaveName, fileID //16 sets the bit 4 so we save only wave note...
 		HDF5CloseFile fileID
 	else
-		DoAlert 0, "Could not save the Mask file to drive, may be cannot write in location? Mask in current experiment is OK"
+		IN2G_Alert(0, "Could not save the Mask file to drive, may be cannot write in location? Mask in current experiment is OK")
 	endif
 #else
-	DoALert 0, "Hdf5 xop not installed, please, run installed version 1.10 and higher and install xops"
+	IN2G_Alert(0, "Hdf5 xop not installed, please, run installed version 1.10 and higher and install xops")
 #endif
 
 End
@@ -488,7 +488,7 @@ Function NI1M_LoadOldHdfImage()
 #if(exists("HDF5OpenFile") == 4)
 	DoWindow CCDImageForMask
 	if(!V_Flag)
-		Abort "First create image with some data to use, this button only adds _mask file there to be further edited"
+		IN2G_Abort("First create image with some data to use, this button only adds _mask file there to be further edited")
 	endif
 
 	DFREF saveDF = GetDataFolderDFR()
@@ -504,7 +504,7 @@ Function NI1M_LoadOldHdfImage()
 	FileNameToLoad = ListOfCCDDataInCCDPath[selection]
 	if(!stringmatch(FileNameToLoad, "*_mask.hdf"))
 		SetDataFolder saveDF
-		abort "This is NOT _mask.hdf file, only file created by Nika package with _mask.hdf at the end can be used to load old mask data"
+		IN2G_Abort("This is NOT _mask.hdf file, only file created by Nika package with _mask.hdf at the end can be used to load old mask data")
 	endif
 	//	ImageLoad/P=Convert2Dto1DMaskPath/T=tiff/O/N=OldMaskFile FileNameToLoad
 	variable refnum
@@ -542,7 +542,7 @@ Function NI1M_LoadOldHdfImage()
 
 	SetDataFolder saveDF
 #else
-	DoALert 0, "Hdf5 xop not installed, please, run installed version 1.10 and higher and install xops"
+	IN2G_Alert(0, "Hdf5 xop not installed, please, run installed version 1.10 and higher and install xops")
 #endif
 
 End

@@ -254,11 +254,11 @@ Function IN3_InputPanelButtonProc(B_Struct) : ButtonControl
 	if (cmpstr(ctrlName,"RemovePoint")==0)
 		if (strlen(CsrWave(A))==0)
 			SetDataFolder saveDF
-			Abort "cursor A is not in the graph...nothing to do..."
+			IN2G_Abort("cursor A is not in the graph...nothing to do...")
 		endif
 		variable pointNumberToBeRemoved=xcsr(A)
 		if (strlen(CsrWave(B))!=0)
-			DoAlert 0, "Remove cursor B [square] before proceeding"
+			IN2G_Alert(0, "Remove cursor B [square] before proceeding")
 		else
 			//this part should be done always
 			Wave FixMe=CsrWaveRef(A)
@@ -791,7 +791,7 @@ static Function IN3_LoadBlank()
 		SVAR userFriendlyBlankName= root:Packages:Indra3:userFriendlyBlankName
 		userFriendlyBlankName = StringFromList(ItemsInList(BlankName,":")-1, BlankName, ":")
 		if(strlen(BlankName)<4)
-			abort "Error, select first the Blank name - if none available, create one first"
+			IN2G_Abort("Error, select first the Blank name - if none available, create one first")
 		endif
 		Wave/Z BL_R_IntL = $(BlankName+"Blank_R_Int")
 		Wave BL_R_errorL = $(BlankName+"Blank_R_error")
@@ -1329,7 +1329,7 @@ Function IN3_GraphButtonProc(ctrlName) : ButtonControl
 
 	if(stringMatch(ctrlName,"FixGain"))
 		if((strlen(csrInfo(A,"RcurvePlotGraph"))<1)||(!stringMatch(stringByKey("TNAME",csrinfo(A,"RcurvePlotGraph")),"R_Int")))
-			DoAlert 0, "Cursor A not set or set on incorrect wave, should be on R_Int"
+			IN2G_Alert(0, "Cursor A not set or set on incorrect wave, should be on R_Int")
 		else
 			Wave PD_range = root:Packages:Indra3:PD_range
 			variable CurPDRange, curPntNum
@@ -1342,7 +1342,7 @@ Function IN3_GraphButtonProc(ctrlName) : ButtonControl
 			endif
 			CurPDRange = round(CurPDRange)
 			if(CurPDRange<1||CurPDRange>5)
-				DoAlert 0, "PD range input is wrong, 1-5 and intergers possible only)"
+				IN2G_Alert(0, "PD range input is wrong, 1-5 and intergers possible only)")
 			else
 				PD_range[curPntNum]=CurPDRange
 				IN3_RecalculateData(1)	
@@ -1492,7 +1492,7 @@ Function IN3_FitDefaultTop()
 	elseif(UseLorenz)
 		IN3_FitLorenzianTop("")
 	else
-		Abort "No default fiting method selected, please restart the tool"
+		IN2G_Abort("No default fiting method selected, please restart the tool")
 	
 	endif
 end
@@ -1538,7 +1538,7 @@ Function IN3_FitModGaussTop(ctrlname, DoNOtChangeLimits) : Buttoncontrol			// ca
 	//fix issue when scan ddid not pass through main peak
 	if(V_maxloc<2)
 		SetDataFolder saveDF
-		Abort "Bad data, no peak found"
+		IN2G_Abort("Bad data, no peak found")
 	endif
 	//workaround problems 2012/01, one large point appears ...
 	Duplicate/Free PD_Intensity, tempPDInt
@@ -1582,7 +1582,7 @@ Function IN3_FitModGaussTop(ctrlname, DoNOtChangeLimits) : Buttoncontrol			// ca
 	FuncFit/Q/N  IN3_ModifiedGauss W_coef PD_Intensity [PeakCenterFitStartPoint,PeakCenterFitEndPoint]  /X=Ar_encoder /D /W=PD_error /I=1 /C=T_Constraints 	//Gauss
 	//FuncFit/Q/L=50  IN3_ModifiedGauss W_coef PD_Intensity [startPointL,endPointL]  /X=Ar_encoder /D /W=PD_error /I=1 /C=T_Constraints 	//Gauss
 	if(V_FitError>0)
-		abort "Peak profile fitting function error. Please select wider range of data or change fitting function (Gauss is good choice)"
+		IN2G_Abort("Peak profile fitting function error. Please select wider range of data or change fitting function (Gauss is good choice)")
 	endif
 	NVAR BeamCenter
 	NVAR MaximumIntensity
@@ -2588,7 +2588,7 @@ Function IN3_Abel_CompareWithLake()
 	DFREF saveDF = GetDataFolderDFR()
 	WAVE/Z SMR_Int = root:Packages:Indra3:SMR_Int
 	if(!WaveExists(SMR_Int))
-		Abort "No SMR_Int in root:Packages:Indra3, reduce some data first"
+		IN2G_Abort("No SMR_Int in root:Packages:Indra3, reduce some data first")
 	endif
 	SetDataFolder root:Packages:Indra3:
 	variable t0 = StopMSTimer(-2)
@@ -3199,10 +3199,10 @@ Function IN3_ExtendData(Int_wave, Q_vct, Err_wave, slitLength, Qstart, SelectedF
 	string SelectedFunction
 	
 	if (numtype(slitLength)!=0)
-		abort "Slit length error"
+		IN2G_Abort("Slit length error")
 	endif
 	if (slitLength<0.0001 || slitLength>1)
-		DoALert 0, "Weird value for Slit length, please check"
+		IN2G_Alert(0, "Weird value for Slit length, please check")
 	endif
 	
 	DFREF saveDF = GetDataFolderDFR()

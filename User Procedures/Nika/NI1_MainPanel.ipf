@@ -141,7 +141,7 @@ Function NI1A_MainCheckVersion()
 		GetWindow NI1A_Convert2Dto1DPanel, note
 		OldNikaVersion = NumberbyKey("NikaProcVersion", S_value)
 		if(OldNikaVersion < 2.51)
-			DoAlert/T="Important warning if you use absolutely calibrated data" 0, "Nika Version 1.75 corrected bug where Sample thickness for earlier versions was not converted to cm before use. You are using Nika setup created on old experiment, your calibration constant may need to be changed, see history for details. "
+			IN2G_Alert(0, "Nika Version 1.75 corrected bug where Sample thickness for earlier versions was not converted to cm before use. You are using Nika setup created on old experiment, your calibration constant may need to be changed, see history for details. ", title="Important warning if you use absolutely calibrated data")
 			string tempStr = "*****    Important warning if you use absolutely calibrated data.   *******\r"
 			tempStr += "Nika Version 1.75 corrected bug where Sample thickness for earlier versions was not converted to cm before use.\r"
 			tempStr += "This typically canceled out during calibration standard data reduction as standard thickness was similary used as mm and the bug cancelled out.\r"
@@ -150,7 +150,7 @@ Function NI1A_MainCheckVersion()
 			print tempStr
 		endif
 		if(!NI1_CheckPanelVersionNumber("NI1A_Convert2Dto1DPanel", NI1AversionNumber))
-			DoAlert/T="The Nika main panel was created by incorrect version of Nika " 1, "Nika needs to be restarted to work properly. Restart now?"
+			V_flag = IN2G_Alert(1, "Nika needs to be restarted to work properly. Restart now?", title="The Nika main panel was created by incorrect version of Nika ")
 			if(V_flag == 1)
 				NI1A_Convert2Dto1DMainPanel()
 			else //at least reinitialize the variables so we avoid major crashes...
@@ -1276,7 +1276,7 @@ Function NI1A_SaveDataPerUserReq(CurOrient)
 				tempStrName = UserStrNameFnct(CCDImageToConvert, UserSampleName)
 				if(strlen(tempStrName) < 1) // nothing came back?
 					SetDataFolder saveDF
-					Abort "Name function returned nothing"
+					IN2G_Abort("Name function returned nothing")
 				endif
 				UserFileName     = tempStrName
 				OriginalUserName = UserFileName + "_" + CurOrient
@@ -1284,7 +1284,7 @@ Function NI1A_SaveDataPerUserReq(CurOrient)
 				//setDataFolder OldDF1
 			else
 				SetDataFolder saveDF
-				Abort "No valid function returning string for data name was specified. Check the Function name"
+				IN2G_Abort("No valid function returning string for data name was specified. Check the Function name")
 			endif
 		else
 			if(strlen(UserFileName) < 1) //user did not set the file name
@@ -1343,7 +1343,7 @@ Function NI1A_SaveDataPerUserReq(CurOrient)
 		if(StoreDataInIgor)
 			NewDataFolder/O/S $(DataFolderNameL)
 			if(DataFolderExists(LongUseName) && !OverwriteDataIfExists)
-				DoALert 1, "This data folder exists, overwrite?"
+				V_flag = IN2G_Alert(1, "This data folder exists, overwrite?")
 				if(V_Flag == 2)
 					SetDataFolder saveDF
 					Abort
@@ -1489,7 +1489,7 @@ Function NI1A_SaveDataPerUserReq(CurOrient)
 		if(StoreDataInIgor)
 			NewDataFolder/O/S $(DataFolderNameL)
 			if(DataFolderExists(LongUseName) && !OverwriteDataIfExists)
-				DoALert 1, "This data folder exists, overwrite?"
+				V_flag = IN2G_Alert(1, "This data folder exists, overwrite?")
 				if(V_Flag == 2)
 					SetDataFolder saveDF
 					Abort
@@ -1524,7 +1524,7 @@ Function NI1A_SaveDataPerUserReq(CurOrient)
 				Duplicate/O Error, $("s_" + UseName)
 				Duplicate/O DistanceInmmWidth, $("w_" + UseName)
 			else
-				abort "Error - no output type selected"
+				IN2G_Abort("Error - no output type selected")
 			endif
 			//For Nexus, when available store metadata...
 			if(stringMatch(DataType, "Nexus"))
@@ -1595,7 +1595,7 @@ Function NI1A_SaveDataPerUserReq(CurOrient)
 					FinalOutputName = UseName + ".xye"
 					Open/Z=1/R/P=Convert2Dto1DOutputPath refnum as FinalOutputName
 					if(V_Flag == 0)
-						DoAlert 1, "The file with this name: " + FinalOutputName + " in this location already exists, overwrite?"
+						V_flag = IN2G_Alert(1, "The file with this name: " + FinalOutputName + " in this location already exists, overwrite?")
 						if(V_Flag != 1)
 							abort
 						endif
@@ -1621,7 +1621,7 @@ Function NI1A_SaveDataPerUserReq(CurOrient)
 						Duplicate/FREE XWaveTmp, XWave
 						XWave = 2 * 180 / pi * (wvlgth / (2 * XWaveTmp))
 					else
-						abort "GSAS xye output error - not suitabel data, need TwoTheta, d-spacing or q_ as x-wave"
+						IN2G_Abort("GSAS xye output error - not suitabel data, need TwoTheta, d-spacing or q_ as x-wave")
 					endif
 					make/T/O WaveNoteWave
 					if(1)
@@ -1644,7 +1644,7 @@ Function NI1A_SaveDataPerUserReq(CurOrient)
 			elseif(UseDistanceFromCenter)
 				Save/A/G/M="\r\n"/P=Convert2Dto1DOutputPath DistanceInmm, Intensity, Error, DistanceInmmWidth as (UseName + ".dat")
 			else
-				abort "Error - no output type selected"
+				IN2G_Abort("Error - no output type selected")
 			endif
 			KillWaves TextWv
 		endif
@@ -1682,7 +1682,7 @@ Function NI1A_SaveDataPerUserReq(CurOrient)
 				WAVE err          = $("s_" + UseName)
 				NI1A_DisplayLineoutAfterProc(Intw, DistanceInmm, Err, 1, 5)
 			else
-				abort "Error - no output type selected"
+				IN2G_Abort("Error - no output type selected")
 			endif
 		endif
 	endif //end of sectors part...
@@ -1829,7 +1829,7 @@ Function NI1A_DisplayLineoutAfterProc(Intw, Qvec, Err, NumOfWavesToKeep, typeGra
 			Doupdate
 		endif
 	else
-		Abort "error in NI1A_DisplayLineoutAfterProc"
+		IN2G_Abort("error in NI1A_DisplayLineoutAfterProc")
 	endif
 	IN2G_LegendTopGrphFldr(str2num(IN2G_LkUpDfltVar("LegendSize")), 15, 1, 0)
 	//Legend/C/N=text0/A=RT
@@ -2169,7 +2169,7 @@ Function NI1A_MovieCreateUpdate1DGraphF()
 	endif
 
 	if(!DataFolderExists(Movie_Last1DdataSet))
-		abort "Data folder with the 1D data does not exist"
+		IN2G_Abort("Data folder with the 1D data does not exist")
 	endif
 	setDataFolder $Movie_Last1DdataSet
 	string IntName      = IN2G_ReturnExistingWaveName(Movie_Last1DdataSet, "r_*")
@@ -2190,7 +2190,7 @@ Function NI1A_MovieCreateUpdate1DGraphF()
 	elseif(WaveExists(Dspacing))
 		WAVE XWave = $(Dname)
 	else
-		abort "X wave (Q, Two Theta or D spacing) does not exist"
+		IN2G_Abort("X wave (Q, Two Theta or D spacing) does not exist")
 	endif
 	setDataFolder root:Packages:Convert2Dto1D:
 	Duplicate/O Intensity, MovieIntensityWave
@@ -2247,14 +2247,14 @@ Function NI1A_MovieCreateUpdateImageFnct()
 		WAVE/Z RAWImageToDisplay = root:Packages:Convert2Dto1D:CCDImageToConvert //this contains RAW data ONLY
 		if(!WaveExists(RAWImageToDisplay))
 			SetDataFolder saveDF
-			Abort "The 2D image does not exist, please load test image in Nika first"
+			IN2G_Abort("The 2D image does not exist, please load test image in Nika first")
 		endif
 		Duplicate/O RAWImageToDisplay, Movie2DImage
 	else //use Calibrated data
 		WAVE/Z CalibratedImageToDisplay = root:Packages:Convert2Dto1D:Calibrated2DDataSet //this contains calibrated data
 		if(!WaveExists(CalibratedImageToDisplay))
 			SetDataFolder saveDF
-			Abort "The Calibrated 2D image does not exist, please load & convert test image in Nika first"
+			IN2G_Abort("The Calibrated 2D image does not exist, please load & convert test image in Nika first")
 		endif
 		Duplicate/O CalibratedImageToDisplay, Movie2DImage
 	endif
@@ -2315,7 +2315,7 @@ Function NI1A_MovieUpdateMain2DImage()
 			AutoPositionWindow/M=1/R=NI1A_CreateMoviesPanel CCDImageToConvertFig
 		else
 			SetDataFolder saveDF
-			Abort "Main 2D windows does not exist"
+			IN2G_Abort("Main 2D windows does not exist")
 		endif
 	endif
 	DoUpdate
@@ -2343,7 +2343,7 @@ Function NI1A_MovieCallUserHookFunction()
 #else
 	Movie_UseUserHookFnct = 0
 	SetDataFolder saveDF
-	Abort "User hook function does not exist, create Movie_UserHookFunction() which creates image you want to add to movie first"
+	IN2G_Abort("User hook function does not exist, create Movie_UserHookFunction() which creates image you want to add to movie first")
 #endif
 	DoUpdate
 	SetDataFolder saveDF
@@ -2427,7 +2427,7 @@ Function NI1A_MovieOpenFile()
 	if(V_Flag == -1)
 		abort
 	elseif(V_Flag != 0)
-		abort "Error opening movie file" //user canceled or other error
+		IN2G_Abort("Error opening movie file") //user canceled or other error
 	endif
 	Movie_FileOpened = 1
 	Button OpenMovieFile, win=NI1A_CreateMoviesPanel, title="Movie file opened", disable=2
@@ -2497,7 +2497,7 @@ Function NI1A_MovieAppendTopImage(Manually)
 			if(V_Flag)
 				DoWIndow/F CCDImageToConvertFig
 			else
-				Abort "Main 2D image does nto exist, it cfannoty be added to the movie"
+				IN2G_Abort("Main 2D image does nto exist, it cfannoty be added to the movie")
 			endif
 		endif
 		if(Movie_UseUserHookFnct)

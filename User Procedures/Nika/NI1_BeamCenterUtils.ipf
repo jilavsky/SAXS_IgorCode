@@ -51,7 +51,7 @@ Function NI1_CreateBmCntrFile()
 	NI1A_Initialize2Dto1DConversion()
 	NVAR UseCalib2DData = root:Packages:Convert2Dto1D:UseCalib2DData
 	if(UseCalib2DData)
-		Abort "This tool cannot be used when Calibrated 2D data are used. It makes no sense. Uncheck the checkbox on the main panel and the try again."
+		IN2G_Abort("This tool cannot be used when Calibrated 2D data are used. It makes no sense. Uncheck the checkbox on the main panel and the try again.")
 	endif
 	NI1BC_InitCreateBmCntrFile()
 	IN2G_CheckScreenSize("height", 680)
@@ -67,7 +67,7 @@ Function NIBC_MainCheckVersion()
 	DoWindow NI1_CreateBmCntrFieldPanel
 	if(V_Flag)
 		if(!NI1_CheckPanelVersionNumber("NI1_CreateBmCntrFieldPanel", NI1BCversionNumber))
-			DoAlert/T="The Beam center panel was created by incorrect version of Nika " 1, "Beamcenter tool may need to be restarted to work properly. Restart now?"
+			V_flag = IN2G_Alert(1, "Beamcenter tool may need to be restarted to work properly. Restart now?", title="The Beam center panel was created by incorrect version of Nika ")
 			if(V_flag == 1)
 				KillWIndow/Z NI1_CreateBmCntrFieldPanel
 				NI1_CreateBmCntrFile()
@@ -1105,7 +1105,7 @@ Function NI1BC_BmCntrBtnProc(ctrlName) : ButtonControl
 			NI1BC_DisplayHelpCircle()
 		else
 			SetDataFolder saveDF
-			Abort "Proper image for Beam center and Calibration to work with does not exist"
+			IN2G_Abort("Proper image for Beam center and Calibration to work with does not exist")
 		endif
 	endif
 
@@ -1140,12 +1140,12 @@ Function NI1BC_Fitto2DGaussian1(left, right, bottom, top, wvToFItTo)
 	ImageStats/G={left, right, bottom, top} wvToFItTo
 	if(V_Flag < 0)
 		SetDataFolder saveDF
-		Abort "Problem in Fit2DGaussian routine, bad range of data for image stats"
+		IN2G_Abort("Problem in Fit2DGaussian routine, bad range of data for image stats")
 	endif
 
 	if(abs(left - right) + abs(bottom - top) > 400)
 		SetDataFolder saveDF
-		Abort "Too large area for fitting 2D gauss function"
+		IN2G_Abort("Too large area for fitting 2D gauss function")
 	endif
 	variable PeakInt = V_max
 	variable xcenter = V_maxColLoc
@@ -1223,7 +1223,7 @@ Function NI1BC_DisplayMask()
 	if(BMUseMask)
 		WAVE/Z M_ROIMask = root:Packages:Convert2Dto1D:M_ROIMask
 		if(!WaveExists(M_ROIMask))
-			DoAlert 0, "Mask image does not exist, please load the mask through main panel or create new one through the Mask tool"
+			IN2G_Alert(0, "Mask image does not exist, please load the mask through main panel or create new one through the Mask tool")
 			BMUseMask = 0
 		endif
 	endif
@@ -1333,13 +1333,13 @@ Function NI1BC_BmCntrCheckProc(ctrlName, checked) : CheckBoxControl
 		WAVE/Z EmptyData       = root:Packages:Convert2Dto1D:EmptyData
 		NVAR   BMSubtractBlank = root:Packages:Convert2Dto1D:BMSubtractBlank
 		if(!WaveExists(EmptyData) && checked)
-			DoAlert 0, "No Empty data found, please load them through main panel. You may need to select \"Use Empty filed\" on the 1st tab and then load empty on 4th tab. Only then this function will work."
+			IN2G_Alert(0, "No Empty data found, please load them through main panel. You may need to select \"Use Empty filed\" on the 1st tab and then load empty on 4th tab. Only then this function will work.")
 			BMSubtractBlank = 0
 		endif
 		SetVariable BMStandardTransmission, win=NI1_CreateBmCntrFieldPanel, disable=!(BMSubtractBlank)
 		NVAR BMStandardTransmission = root:Packages:Convert2Dto1D:BMStandardTransmission
 		if((BMStandardTransmission < 0.1 || BMStandardTransmission > 1) && checked)
-			DoAlert 0, "Please set or guess right standard transmission"
+			IN2G_Alert(0, "Please set or guess right standard transmission")
 			BMStandardTransmission = 1
 		endif
 	endif
@@ -1773,7 +1773,7 @@ Function NI1BC_BmCntrCreateImage()
 	//awful workaround end
 	variable LoadedOK = NI1A_UniversalLoader("Convert2Dto1DBmCntrPath", FileNameToLoad, BmCntrFileType, "BmCntrCCDImg")
 	if(!LoadedOK)
-		abort "Loading the image file failed"
+		IN2G_Abort("Loading the image file failed")
 	endif
 	NVAR BmCntrDisplayLogImage = root:Packages:Convert2Dto1D:BmCntrDisplayLogImage
 	WAVE/Z BmCntrCCDImg
@@ -2010,7 +2010,7 @@ Function NI1BC_RunRefinement()
 		NVAR Use9  = root:Packages:Convert2Dto1D:BMUseCalibrantD9
 		NVAR Use10 = root:Packages:Convert2Dto1D:BMUseCalibrantD10
 		if(Use1 + Use2 + Use3 + Use4 + Use5 + Use6 + Use7 + Use8 + Use9 + Use10 < 1.5)
-			abort "Not enough lines to fit both Sample to detector distance and wavelength, you need at least  2 lines"
+			IN2G_Abort("Not enough lines to fit both Sample to detector distance and wavelength, you need at least  2 lines")
 		endif
 	endif
 	variable i
@@ -2196,7 +2196,7 @@ Function NI1BC_FitParameters()
 		endfor
 		NI2T_ReadOrientationFromGlobals(d)
 		NI2T_SaveStructure(d)
-		abort "Fitting was unsuccesful, no changes made. Make different parameter selection and try again..."
+		IN2G_Abort("Fitting was unsuccesful, no changes made. Make different parameter selection and try again...")
 	endif
 
 	SetDataFolder saveDF

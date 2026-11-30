@@ -647,7 +647,7 @@ Function IR1B_ConcSerSaveOutputData()
 	//create the folder
 	setDataFolder $(ParentFolderName)
 	if(DataFolderExists(CalculatedOutputFldrName))
-		DoAlert /T="Data Folder exists" 1, "Data Folder "+CalculatedOutputFldrName+" exists in this location, do you want to overwrite the data there?"
+		Variable V_flag = IN2G_Alert(1, "Data Folder "+CalculatedOutputFldrName+" exists in this location, do you want to overwrite the data there?", title="Data Folder exists")
 		if(V_Flag!=1)
 			setDataFolder oldDf
 			abort
@@ -802,7 +802,7 @@ static Function AppendOrigData()
 	For(i=1;i<(NumberOfConcentrations+1);i+=1)
 			Wave/Z OrigInt = $("root:Packages:Irena:ConcSerExtrap:OrigSamIntensity"+num2str(i))
 			if(!WaveExists(OrigInt))
-				abort "Data do not exist, are data selected correctly?"
+				IN2G_Abort("Data do not exist, are data selected correctly?")
 			endif
 			Wave OrigQ = $("root:Packages:Irena:ConcSerExtrap:OrigSamQ"+num2str(i))
 			Wave OrigE = $("root:Packages:Irena:ConcSerExtrap:OrigSamErr"+num2str(i))
@@ -1176,7 +1176,7 @@ Function IRB1_ConcSerOptimizeParams()
 		endfor
 	elseif(numpnts(MyPWave)>1)
 		setDataFolder oldDf
-		Abort "Cannot optimize just one parameter"
+		IN2G_Abort("Cannot optimize just one parameter")
 	else
 		print "No optimization requested using Input data only"
 	endif	
@@ -1321,7 +1321,7 @@ Function IRB1_ConcSerCopyData()
 		
 		if(!WaveExists(RWaveInt)||!WaveExists(QWaveInt))
 			setDataFolder oldDf
-			Abort "Cannot locate original data"
+			IN2G_Abort("Cannot locate original data")
 		endif
 		Duplicate/O RWaveInt, $("OrigSamIntensity"+num2str(i))
 		Duplicate/O QWaveInt, $("OrigSamQ"+num2str(i))
@@ -1355,7 +1355,7 @@ Function IRB1_ConcSerCopyData()
 		
 		if(!WaveExists(RWaveInt)||!WaveExists(QWaveInt))
 			setDataFolder oldDf
-			Abort "Cannot locate original data"
+			IN2G_Abort("Cannot locate original data")
 		endif
 		Duplicate/O RWaveInt, $("OrigBuffIntensity"+num2str(i))
 		Duplicate/O QWaveInt, $("OrigBuffQ"+num2str(i))

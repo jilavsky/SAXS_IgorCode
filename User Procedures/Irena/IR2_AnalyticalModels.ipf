@@ -76,7 +76,7 @@ Function IR2H_MainCheckVersion()
 	DoWindow IR2H_ControlPanel
 	if(V_Flag)
 		if(!IR1_CheckPanelVersionNumber("IR2H_ControlPanel", IR2HversionNumber))
-			DoAlert /T="The Analytical models panel was created by incorrect version of Irena " 1, "Analytical models may need to be restarted to work properly. Restart now?"
+			V_flag = IN2G_Alert(1, "Analytical models may need to be restarted to work properly. Restart now?", title="The Analytical models panel was created by incorrect version of Irena ")
 			if(V_flag==1)
  				IR2H_GelsMainFnct()
 			else		//at least reinitialize the variables so we avoid major crashes...
@@ -751,7 +751,7 @@ Function IR2H_InputPanelButtonProc(ctrlName) : ButtonControl
 			AutoPositionWindow /M=1 /R=IR2H_IQ4_Q_PlotGels IR2H_SI_Q2_PlotGels
 			
 		else
-			Abort "Data not selected properly"
+			IN2G_Abort("Data not selected properly")
 		endif
 	endif
 
@@ -1093,7 +1093,7 @@ static Function IR2H_EstimateCorrL()
 	Wave OriginalSqrtErrN1=root:Packages:Gels_Modeling:OriginalSqrtErrN1	
 	
 	if(strlen(CsrWave(A, "IR2H_LogLogPlotGels"))<=0 || strlen(CsrWave(B, "IR2H_LogLogPlotGels"))<=0)
-		Abort "Cursors not set correctly in the appropriate graph. Set cursors in log-log plot"
+		IN2G_Abort("Cursors not set correctly in the appropriate graph. Set cursors in log-log plot")
 	endif
 	variable cursA, cursB
 	cursA= pcsr(A  , "IR2H_LogLogPlotGels")
@@ -1512,17 +1512,17 @@ static Function IR2H_GraphMeasuredData()
 	
 	WAVE/Z test=$(DataFolderName+IntensityWaveName)
 	if (!WaveExists(test))
-		abort "Error in IntensityWaveName wave selection"
+		IN2G_Abort("Error in IntensityWaveName wave selection")
 	endif
 	cursorAposition=0
 	cursorBposition=numpnts(test)-1
 	WAVE/Z test=$(DataFolderName+QWavename)
 	if (!WaveExists(test))
-		abort "Error in QWavename wave selection"
+		IN2G_Abort("Error in QWavename wave selection")
 	endif
 	WAVE/Z test=$(DataFolderName+ErrorWaveName)
 	if (!WaveExists(test))
-		abort "Error in ErrorWaveName wave selection"
+		IN2G_Abort("Error in ErrorWaveName wave selection")
 	endif
 	Duplicate/O $(DataFolderName+IntensityWaveName), OriginalIntensity
 	Duplicate/O $(DataFolderName+QWavename), OriginalQvector
@@ -2428,7 +2428,7 @@ static Function IR2H_ConstructTheFittingCommand()
 			endif
 			if(V_avg<=0)
 				Print "Note: these are uncertainties after scaling/processing. Did you accidentally scale uncertainties by 0 ? " 
-				Abort "Uncertainties (ERRORS) make NO sense. Points with uncertainty (error) <= 0 are not fitted and this causes troubles. Fix uncertainties and try again. See history area for more details."
+				IN2G_Abort("Uncertainties (ERRORS) make NO sense. Points with uncertainty (error) <= 0 are not fitted and this causes troubles. Fix uncertainties and try again. See history area for more details.")
 			endif
 			//***End of Catch error issues
 			//FuncFit /N/Q IR2H_FitFunction W_coef FitIntensityWave /X=FitQvectorWave /W=FitErrorWave /I=1/E=E_wave /D /C=T_Constraints 
@@ -2437,7 +2437,7 @@ static Function IR2H_ConstructTheFittingCommand()
 			GenMaskWv=1
 		  	gencurvefit  /I=1 /W=FitErrorWave /M=GenMaskWv /N /TOL=0.001 /K={50,20,0.7,0.5} /X=FitQvectorWave IR2H_FitFunction, FitIntensityWave  , W_Coef, HoldStr, Gen_Constraints  	
 #else
-			Abort "Genetic Optimization xop NOT installed. Install xop support and then try again"
+			IN2G_Abort("Genetic Optimization xop NOT installed. Install xop support and then try again")
 #endif
 		else
 			Duplicate/O OriginalIntensity, FitIntensityWave		
@@ -2451,7 +2451,7 @@ static Function IR2H_ConstructTheFittingCommand()
 			endif
 			if(V_avg<=0)
 				Print "Note: these are uncertainties after scaling/processing. Did you accidentally scale uncertainties by 0 ? " 
-				Abort "Uncertainties (ERRORS) make NO sense. Points with uncertainty (error) <= 0 are not fitted and this causes troubles. Fix uncertainties and try again. See history area for more details."
+				IN2G_Abort("Uncertainties (ERRORS) make NO sense. Points with uncertainty (error) <= 0 are not fitted and this causes troubles. Fix uncertainties and try again. See history area for more details.")
 			endif
 			//***End of Catch error issues
 			//FuncFit /N/Q IR2H_FitFunction W_coef FitIntensityWave /X=FitQvectorWave /W=FitErrorWave /I=1 /E=E_wave/D /C=T_Constraints
@@ -2460,7 +2460,7 @@ static Function IR2H_ConstructTheFittingCommand()
 			GenMaskWv=1
 		  	gencurvefit  /I=1 /W=FitErrorWave /M=GenMaskWv /N /TOL=0.001 /K={50,20,0.7,0.5} /X=FitQvectorWave IR2H_FitFunction, FitIntensityWave  , W_Coef, HoldStr, Gen_Constraints
 #else
-			Abort "Genetic Optimization xop NOT installed. Install xop support and then try again"
+			IN2G_Abort("Genetic Optimization xop NOT installed. Install xop support and then try again")
 #endif
 		endif
 //		if (V_FitError!=0)	//there was error in fitting
@@ -2505,7 +2505,7 @@ static Function IR2H_ConstructTheFittingCommand()
 		endif
 		if (V_FitError!=0)	//there was error in fitting
 			IR2H_ResetParamsAfterBadFit()
-			Abort "Fitting error, check starting parameters and fitting limits" 
+			IN2G_Abort("Fitting error, check starting parameters and fitting limits") 
 		endif
 		//this now records the errors for fitted parameters into the appropriate variables
 		Wave/Z W_sigma=root:Packages:Gels_Modeling:W_sigma		//genetic optimization does not create W_sigma
@@ -2974,7 +2974,7 @@ Function IR2H_PanelPopupControl(ctrlName,popNum,popStr) : PopupMenuControl
 		LowQLinkRGCOTo=popStr
 		if(stringmatch(popStr,"TSCorrLength"))
 			if(!UseTS)
-				DoAlert /T="Model not available" 1, "Treubner-Strey model is not used, do you want to enable it?"
+				Variable V_flag = IN2G_Alert(1, "Treubner-Strey model is not used, do you want to enable it?", title="Model not available")
 				if(V_Flag==1)
 					UseTS=1
 				else
@@ -2986,7 +2986,7 @@ Function IR2H_PanelPopupControl(ctrlName,popNum,popStr) : PopupMenuControl
 			LowQRcCO = TSCorrelationLength
 		elseif(stringmatch(popStr,"DBCorrLength"))
 			if(!UseDB)
-				DoAlert /T="Model not available" 1, "Debye-Bueche model is not used, do you want to enable it?"
+				V_flag = IN2G_Alert(1, "Debye-Bueche model is not used, do you want to enable it?", title="Model not available")
 				if(V_Flag==1)
 					UseDB=1
 				else

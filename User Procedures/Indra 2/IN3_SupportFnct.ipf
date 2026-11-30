@@ -543,7 +543,7 @@ Function IN3_RecalcSubtractSaAndBlank()
 		endif
 	else
 		SetDataFolder saveDF
-		Abort "Bad type of scan selected in IN3_RecalcSubtractSaAndBlank()"
+		IN2G_Abort("Bad type of scan selected in IN3_RecalcSubtractSaAndBlank()")
 	endif
 
 	SetDataFolder saveDF

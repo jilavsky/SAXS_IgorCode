@@ -75,7 +75,7 @@ Function/S IN4_ProcessSelectedData(FileNameList)
 					//print cmdLine
 					Python/Z execute = "reduceFlyscanData("+PythonSampleFile+", "+PythonBlankFile+", pathToIgorFolder='"+pathToIgor+"', recalculateAllData="+recalculateStr+", forceFirstBlank=True)"
 					if(V_Flag!=0)	//error in Python
-						Abort "Python code for USAXS encoutered error, stopping. Use Igor code to check for problems"
+						IN2G_Abort("Python code for USAXS encoutered error, stopping. Use Igor code to check for problems")
 					endif
 					
 					ImportedFolders += pathToIgor+";"
@@ -98,7 +98,7 @@ Function/S IN4_ProcessSelectedData(FileNameList)
 					//cmdLine = "reduceSWAXSData("+PythonSampleFile+", "+PythonBlankFile+", pathToIgorFolder='"+pathToIgor+"', recalculateAllData=True, forceFirstBlank=True)"
 					Python/Z execute = "reduceSWAXSData("+PythonSampleFile+", "+PythonBlankFile+", pathToIgorFolder='"+pathToIgor+"', recalculateAllData="+recalculateStr+", forceFirstBlank=True)"
 					if(V_Flag!=0)	//error in Python
-						Abort "Python code for SAXS encoutered error, stopping. Use Igor code to check for problems"
+						IN2G_Abort("Python code for SAXS encoutered error, stopping. Use Igor code to check for problems")
 					endif
 					ImportedFolders += pathToIgor+";"
 				endif
@@ -120,13 +120,13 @@ Function/S IN4_ProcessSelectedData(FileNameList)
 					//cmdLine = "reduceSWAXSData("+PythonSampleFile+", "+PythonBlankFile+", pathToIgorFolder='"+pathToIgor+"', recalculateAllData=True, forceFirstBlank=True)"
 					Python/Z execute = "reduceSWAXSData("+PythonSampleFile+", "+PythonBlankFile+", pathToIgorFolder='"+pathToIgor+"', recalculateAllData="+recalculateStr+", forceFirstBlank=True)"
 					if(V_Flag!=0)	//error in Python
-						Abort "Python code for WAXS encoutered error, stopping. Use Igor code to check for problems"
+						IN2G_Abort("Python code for WAXS encoutered error, stopping. Use Igor code to check for problems")
 					endif				
 					ImportedFolders += pathToIgor+";"
 				endif
 			endfor
 #else
-			Abort "You need Igor Pro 10 and Python environment with Matilda in order to use Python to reduce data"
+			IN2G_Abort("You need Igor Pro 10 and Python environment with Matilda in order to use Python to reduce data")
 #endif		
 		
 		else	
@@ -226,7 +226,7 @@ Function/S IN4_ProcessSelectedData(FileNameList)
 					//print cmdLine
 					Python/Z execute = "reduceFlyscanData("+PythonSampleFile+", "+PythonBlankFile+", pathToIgorFolder='"+pathToIgor+"', recalculateAllData="+recalculateStr+", forceFirstBlank=True)"
 					if(V_Flag!=0)	//error in Python
-						Abort "Python code for USAXS encoutered error, stopping. Use Igor code to check for problems"
+						IN2G_Abort("Python code for USAXS encoutered error, stopping. Use Igor code to check for problems")
 					endif
 					
 					ImportedFolders += pathToIgor+";"
@@ -245,7 +245,7 @@ Function/S IN4_ProcessSelectedData(FileNameList)
 					//cmdLine = "reduceSWAXSData("+PythonSampleFile+", "+PythonBlankFile+", pathToIgorFolder='"+pathToIgor+"', recalculateAllData=True, forceFirstBlank=True)"
 					Python/Z execute = "reduceSWAXSData("+PythonSampleFile+", "+PythonBlankFile+", pathToIgorFolder='"+pathToIgor+"', recalculateAllData="+recalculateStr+", forceFirstBlank=True)"
 					if(V_Flag!=0)	//error in Python
-						Abort "Python code for SAXS encoutered error, stopping. Use Igor code to check for problems"
+						IN2G_Abort("Python code for SAXS encoutered error, stopping. Use Igor code to check for problems")
 					endif
 					ImportedFolders += pathToIgor+";"
 				endif
@@ -263,7 +263,7 @@ Function/S IN4_ProcessSelectedData(FileNameList)
 					//cmdLine = "reduceSWAXSData("+PythonSampleFile+", "+PythonBlankFile+", pathToIgorFolder='"+pathToIgor+"', recalculateAllData=True, forceFirstBlank=True)"
 					Python/Z execute = "reduceSWAXSData("+PythonSampleFile+", "+PythonBlankFile+", pathToIgorFolder='"+pathToIgor+"', recalculateAllData="+recalculateStr+", forceFirstBlank=True)"
 					if(V_Flag!=0)	//error in Python
-						Abort "Python code for WAXS encoutered error, stopping. Use Igor code to check for problems"
+						IN2G_Abort("Python code for WAXS encoutered error, stopping. Use Igor code to check for problems")
 					endif				
 					ImportedFolders += pathToIgor+";"
 				endif
@@ -271,7 +271,7 @@ Function/S IN4_ProcessSelectedData(FileNameList)
 
 			endfor
 #else
-			Abort "You need Igor Pro 10 and Python environment with Matilda in order to use Python to reduce data"
+			IN2G_Abort("You need Igor Pro 10 and Python environment with Matilda in order to use Python to reduce data")
 #endif		
 		 else // USING IGOR CODE, imports selected of USAXS, SAXS, and WAXS		
 			for(i=0;i<itemsInList(FileNameList);i+=1)
@@ -341,7 +341,7 @@ Function/S IN4_SetupPathAndGetListOfFiles()
 				waxsFiles = ItemsInList(tempStrW)
 			endif
 			if(usaxsFiles+saxsFiles+waxsFiles<1)
-				abort "No data folders found"
+				IN2G_Abort("No data folders found")
 				return ""			
 			endif
 			//now need to figure out if to use USAXS or SAXS or WAXS
@@ -362,7 +362,7 @@ Function/S IN4_SetupPathAndGetListOfFiles()
 			FilenameList = FinalFileList
 		else	//not appropriate sample folder
 			
-			Abort "This is not sample folder with _usaxs, _saxs, or _waxs folders inside"
+			IN2G_Abort("This is not sample folder with _usaxs, _saxs, or _waxs folders inside")
 			
 		endif
 	else	//we are in one of the segment folders. Let's use this one for list of samples. 
@@ -902,7 +902,7 @@ static Function/S IN4_FindProperPathToData(anyPathStr,DataType)
 	elseif(grepString(anyPathStr,"_waxs"))
 		newPathStr =  ReplaceString("_waxs", anyPathStr, "_"+DataType)
 	else
-		abort "Bad call in IN4_FindProperPathToData"
+		IN2G_Abort("Bad call in IN4_FindProperPathToData")
 	endif
 	
 	
@@ -1157,7 +1157,7 @@ static Function IN4_ImportRawUSAXS(filenameInput)	//this reads RAW USAXS data,
 	
 	HDF5OpenFile /P=tempPath /R /Z fileID as filenameInput
 	if(V_Flag!=0)
-		Abort "Import of data "+filenameInput +" failed in IN4_ImportRawUSAXS"
+		IN2G_Abort("Import of data "+filenameInput +" failed in IN4_ImportRawUSAXS")
 	endif
 	
 	string FileAttr = IN4_ReadAttributesInDict(fileID,"/", 1)
@@ -1399,7 +1399,7 @@ static Function IN4_SaveUSAXSDataInNexus(filenameInput)
 	//we assume we are in the right folder, we can also use this to save Blank data (entry/QRS_data)
 	HDF5OpenFile /P=tempPath /Z fileID as filenameInput
 	if(V_Flag!=0)
-		Abort "Opening of Nexus file "+filenameInput +" failed in IN4_SaveUSAXSDataInNexus"
+		IN2G_Abort("Opening of Nexus file "+filenameInput +" failed in IN4_SaveUSAXSDataInNexus")
 	endif
 	SVAR blankname
 	SVAR filename

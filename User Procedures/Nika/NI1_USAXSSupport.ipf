@@ -612,7 +612,7 @@ Function NI1_usxConfigNexus()
 
 	WAVE/Z w2D = root:Packages:Convert2Dto1D:CCDImageToConvert
 	if(!WaveExists(w2D))
-		Abort "Load one Image file first so the tool can read the wave note information"
+		IN2G_Abort("Load one Image file first so the tool can read the wave note information")
 	endif
 	string OldNOte           = note(w2D)
 	SVAR   Current2DFileName = root:Packages:Convert2Dto1D:FileNameToLoad
@@ -717,7 +717,7 @@ Function NI1_usxConfigNexus()
 		ReadVals = 0
 		DOWINDOW/F NI1_usxConfigPanel
 		NI1_usxDisplayAndHideControls()
-		Abort "These data cannot be read from each file, likely too old. Try button \"Read geometry from wave note\", it is smarter"
+		IN2G_Abort("These data cannot be read from each file, likely too old. Try button \"Read geometry from wave note\", it is smarter")
 	endif
 End
 //************************************************************************************************************
@@ -728,7 +728,7 @@ Function NI1_usxCreateSAXSPixMask()
 	//figrue out when we collected data, 2023 or later, this should be CdTe detector which needs different mask.
 	WAVE/Z w2D = root:Packages:Convert2Dto1D:CCDImageToConvert
 	if(!WaveExists(w2D))
-		Abort "Load one Image file first so the tool can read the wave note information"
+		IN2G_Abort("Load one Image file first so the tool can read the wave note information")
 	endif
 	string OldNOte = note(w2D)
 
@@ -827,7 +827,7 @@ Function NI1_usxCreateWAXSPixMask()
 	SetDataFolder root:Packages:Convert2Dto1D
 	WAVE/Z OriginalCCD = root:Packages:Convert2Dto1D:CCDImageToConvert
 	if(!WaveExists(OriginalCCD))
-		Abort "Load WAXS image first, then create mask again"
+		IN2G_Abort("Load WAXS image first, then create mask again")
 	endif
 	Duplicate/O OriginalCCD, M_ROIMask
 	Redimension/B/U M_ROIMask
@@ -1677,7 +1677,7 @@ Function/S NI1_usxFindWaveNoteValue(StringKeyName)
 
 	WAVE/Z w2D = root:Packages:Convert2Dto1D:CCDImageToConvert
 	if(!WaveExists(w2D))
-		Abort "Load one Image file first so the tool can read the wave note information"
+		IN2G_Abort("Load one Image file first so the tool can read the wave note information")
 	endif
 	string OldNOte = note(w2D)
 	return StringByKey(NI1_usxFindKeyStr(StringKeyName + "=", OldNote), OldNote, "=", ";")
@@ -1688,7 +1688,7 @@ Function/S NI1_usxFindEmptyNoteValue(StringKeyName)
 
 	WAVE/Z w2D = root:Packages:Convert2Dto1D:EmptyData
 	if(!WaveExists(w2D))
-		Abort "Load Empty Image file first so the tool can read the wave note information"
+		IN2G_Abort("Load Empty Image file first so the tool can read the wave note information")
 	endif
 	string OldNOte = note(w2D)
 	return StringByKey(NI1_usxFindKeyStr(StringKeyName + "=", OldNote), OldNote, "=", ";")
@@ -1699,7 +1699,7 @@ Function/S NI1_usxFindDarkNoteValue(StringKeyName)
 
 	WAVE/Z w2D = root:Packages:Convert2Dto1D:DarkFieldData
 	if(!WaveExists(w2D))
-		Abort "Load one Image file first so the tool can read the wave note information"
+		IN2G_Abort("Load one Image file first so the tool can read the wave note information")
 	endif
 	string OldNOte = note(w2D)
 	return StringByKey(NI1_usxFindKeyStr(StringKeyName + "=", OldNote), OldNote, "=", ";")
@@ -1712,7 +1712,7 @@ Function NI1_usxWaveNoteValuesNx()
 	//check for 2D wave presence, if not present throw user error with instructions
 	WAVE/Z w2D = root:Packages:Convert2Dto1D:CCDImageToConvert
 	if(!WaveExists(w2D))
-		Abort "Load one Image file first so the tool can read the wave note information"
+		IN2G_Abort("Load one Image file first so the tool can read the wave note information")
 	endif
 	string OldNOte           = note(w2D)
 	SVAR   Current2DFileName = root:Packages:Convert2Dto1D:FileNameToLoad
@@ -1858,7 +1858,7 @@ Function NI1_usxWaveNoteValuesNx()
 			BeamCenterX = NumberByKey(NI1_usxFindKeyStr("pin_ccd_center_x_pixel=", OldNote), OldNote, "=", ";")
 			BeamCenterY = NumberByKey(NI1_usxFindKeyStr("pin_ccd_center_y_pixel=", OldNote), OldNote, "=", ";")
 			if(PixelSizeX <= 0 || PixelSizeY <= 0 || BeamCenterX <= 0 || BeamCenterY <= 0)
-				DoALert 0, "Pixel sizes or beam center positions are 0, header information is bad. Please check and find correct values"
+				IN2G_Alert(0, "Pixel sizes or beam center positions are 0, header information is bad. Please check and find correct values")
 			endif
 			SampleToCCDdistance = NumberByKey(NI1_usxFindKeyStr("detector:distance=", OldNote), OldNote, "=", ";")
 		elseif(beamline_support_version >= 1) //latest version for now. Written when beamline_support_version=1 May 2012
@@ -1879,7 +1879,7 @@ Function NI1_usxWaveNoteValuesNx()
 		print "BeamCenterY = " + num2str(BeamCenterY)
 		print "SampleToCCDdistance = " + num2str(SampleToCCDdistance)
 	else
-		Abort "this is not supported data set"
+		IN2G_Abort("this is not supported data set")
 	endif
 
 	//	print ReplaceString(";", OldNote, "\r")
@@ -1931,7 +1931,7 @@ Function NI1_usxFIndSlitLength()
 	else
 		NVAR SAXSGenSmearedPinData = root:Packages:Convert2Dto1D:SAXSGenSmearedPinData
 		SAXSGenSmearedPinData = 1
-		DoALert 0, "Slit length not found, input slit length value was set to default value of 0.025. While this is common number, you shoudl reduce USAXS data and use correct one. "
+		IN2G_Alert(0, "Slit length not found, input slit length value was set to default value of 0.025. While this is common number, you shoudl reduce USAXS data and use correct one. ")
 		return 0.025
 	endif
 End
@@ -1970,7 +1970,7 @@ Function NI1_usxSFIndTransmission(SampleName)
 	if(useEMptyField && USAXSCheckForRIghtEmpty && !(stringmatch(LoadedEmptyName, NoteEmptyName + "*")))
 		//dialog to load Empty...
 		if(!USAXSLoadListedEmpDark)
-			DoAlert/T="Wrong Empty image found" 2, "Current Empty : " + LoadedEmptyName + " does NOT match \r Blank in the image file: " + NoteEmptyName + ", do you want to: \r [Yes] = select Matching image\r [No] = use current : " + LoadedEmptyName + "\r [Cancel] = cancel?"
+			Variable V_flag = IN2G_Alert(2, "Current Empty : " + LoadedEmptyName + " does NOT match \r Blank in the image file: " + NoteEmptyName + ", do you want to: \r [Yes] = select Matching image\r [No] = use current : " + LoadedEmptyName + "\r [Cancel] = cancel?", title="Wrong Empty image found")
 		endif
 		if(V_Flag == 1 || USAXSLoadListedEmpDark)
 			//here we need to load new Empty for user
@@ -2017,7 +2017,7 @@ Function NI1_usxSFIndTransmission(SampleName)
 	if(usedarkField && USAXSCheckForRIghtDark && !(stringmatch(LoadedDarkName, NoteDarkName + "*")))
 		//dialog to load Dark....
 		if(!USAXSLoadListedEmpDark)
-			DoAlert/T="Wrong Dark image found" 2, "Current Dark : " + LoadedDarkName + " does NOT match \r Dark in the image file: " + NoteDarkName + ", do you want to: \r [Yes] = select Matching image\r [No] = use current : " + LoadedDarkName + "\r [Cancel] = cancel?"
+			V_flag = IN2G_Alert(2, "Current Dark : " + LoadedDarkName + " does NOT match \r Dark in the image file: " + NoteDarkName + ", do you want to: \r [Yes] = select Matching image\r [No] = use current : " + LoadedDarkName + "\r [Cancel] = cancel?", title="Wrong Dark image found")
 		endif
 		if(V_Flag == 1 || USAXSLoadListedEmpDark)
 			//here we need to load new Empty for user
@@ -2140,7 +2140,7 @@ Function NI1_usxNXTransmission()
 
 	WAVE/Z w2D = root:Packages:Convert2Dto1D:CCDImageToConvert
 	if(!WaveExists(w2D))
-		Abort "Data Image file not found "
+		IN2G_Abort("Data Image file not found ")
 	endif
 	string   OldNOte          = note(w2D)
 	variable SampleI0         = NumberByKey(NI1_usxFindKeyStr("Pin_TrI0=", OldNote), OldNote, "=", ";")
@@ -2150,7 +2150,7 @@ Function NI1_usxNXTransmission()
 
 	WAVE/Z w2D = root:Packages:Convert2Dto1D:EmptyData
 	if(!WaveExists(w2D))
-		Abort "Empty Image file not found "
+		IN2G_Abort("Empty Image file not found ")
 	endif
 	OldNOte = note(w2D)
 	variable EmptyI0        = NumberByKey(NI1_usxFindKeyStr("Pin_TrI0=", OldNote), OldNote, "=", ";")
@@ -2177,7 +2177,7 @@ Function NI1_usxFindThickness(SampleName)
 
 	WAVE/Z w2D = root:Packages:Convert2Dto1D:CCDImageToConvert
 	if(!WaveExists(w2D))
-		Abort "Image file not found "
+		IN2G_Abort("Image file not found ")
 	endif
 	string   OldNOte            = note(w2D)
 	variable thickness1         = NumberByKey(NI1_usxFindKeyStr("sample:thickness=", OldNote), OldNote, "=", ";")
@@ -2293,7 +2293,7 @@ End
 //************************************************************************************************************
 Function NI1_15IDWFindI0(SampleName)
 	string sampleName
-	abort "Please, rerun configuration to update function names"
+	IN2G_Abort("Please, rerun configuration to update function names")
 End
 
 //this will be abused for writing also Dexela offset in the proper field...
@@ -2303,7 +2303,7 @@ Function NI1_9IDWFindI0(SampleName)
 
 	WAVE/Z w2D = root:Packages:Convert2Dto1D:CCDImageToConvert
 	if(!WaveExists(w2D))
-		Abort "Image file not found "
+		IN2G_Abort("Image file not found ")
 	endif
 	string OldNOte = note(w2D)
 	variable I000
@@ -2352,7 +2352,7 @@ End
 //************************************************************************************************************
 Function NI1_15IDWFindTRANS(SampleName)
 	string sampleName
-	abort "Please, rerun configuration to update function names"
+	IN2G_Abort("Please, rerun configuration to update function names")
 End
 
 Function NI1_9IDWFindTRANS(SampleName)
@@ -2360,11 +2360,11 @@ Function NI1_9IDWFindTRANS(SampleName)
 
 	WAVE/Z w2D = root:Packages:Convert2Dto1D:CCDImageToConvert
 	if(!WaveExists(w2D))
-		Abort "Image file not found "
+		IN2G_Abort("Image file not found ")
 	endif
 	WAVE/Z w2DE = root:Packages:Convert2Dto1D:EmptyData
 	if(!WaveExists(w2DE))
-		Abort "Empty Image file not found "
+		IN2G_Abort("Empty Image file not found ")
 	endif
 	string OldNOteSample = note(w2D)
 	string OldNOteEmpty  = note(w2DE)
@@ -2425,7 +2425,7 @@ End
 //************************************************************************************************************
 Function NI1_15IDWFindEFI0(SampleName)
 	string sampleName
-	abort "Please, rerun configuration to update function names"
+	IN2G_Abort("Please, rerun configuration to update function names")
 End
 
 Function NI1_9IDWFindEFI0(SampleName)
@@ -2433,7 +2433,7 @@ Function NI1_9IDWFindEFI0(SampleName)
 
 	WAVE/Z w2D = root:Packages:Convert2Dto1D:EmptyData
 	if(!WaveExists(w2D))
-		Abort "Image file not found "
+		IN2G_Abort("Image file not found ")
 	endif
 	string OldNOte = note(w2D)
 	variable I000
@@ -2467,7 +2467,7 @@ Function NI1_usxFindI0(SampleName)
 
 	WAVE/Z w2D = root:Packages:Convert2Dto1D:CCDImageToConvert
 	if(!WaveExists(w2D))
-		Abort "Image file not found "
+		IN2G_Abort("Image file not found ")
 	endif
 	string   OldNOte = note(w2D)
 	variable I000
@@ -2501,7 +2501,7 @@ Function NI1_usxSFindI0(SampleName)
 
 	WAVE/Z w2D = root:Packages:Convert2Dto1D:CCDImageToConvert
 	if(!WaveExists(w2D))
-		Abort "Image file not found "
+		IN2G_Abort("Image file not found ")
 	endif
 	string   OldNOte = note(w2D)
 	variable I000
@@ -2536,7 +2536,7 @@ Function NI1_usxSFindThickness(SampleName)
 
 	WAVE/Z w2D = root:Packages:Convert2Dto1D:CCDImageToConvert
 	if(!WaveExists(w2D))
-		Abort "Image file not found "
+		IN2G_Abort("Image file not found ")
 	endif
 	string   OldNOte            = note(w2D)
 	variable thickness1         = NumberByKey(NI1_usxFindKeyStr("sample:thickness=", OldNote), OldNote, "=", ";")
@@ -2569,7 +2569,7 @@ Function NI1_usxSFindEfI0(SampleName)
 
 	WAVE/Z w2D = root:Packages:Convert2Dto1D:EmptyData
 	if(!WaveExists(w2D))
-		Abort "Image file not found "
+		IN2G_Abort("Image file not found ")
 	endif
 	string   OldNOte = note(w2D)
 	variable I000
@@ -2635,7 +2635,7 @@ Function NI1_usxFindEfI0(SampleName)
 		string tempStr          = RemoveEnding(CurrentEmptyName, ".hdf5")
 		tempStr = tempStr[0, strsearch(tempStr, "_", Inf, 1) - 1]
 		if((strlen(CurrentEmptyName) < 1) || ((USAXSForceUSAXSTransmission == 1) && (stringmatch(USAXSUsedBlankName, "*" + tempStr + "*")) != 1))
-			DoAlert/T="Wrong Empty data set found" 2, "SAXS Empty : " + CurrentEmptyName + " does NOT match \rUSAXS Blank : " + USAXSUsedBlankName + ", do you want to: \r [Yes] = select USAXS Matching image\r [No] = use current : " + CurrentEmptyName + "\r [Cancel] = cancel?"
+			V_flag = IN2G_Alert(2, "SAXS Empty : " + CurrentEmptyName + " does NOT match \rUSAXS Blank : " + USAXSUsedBlankName + ", do you want to: \r [Yes] = select USAXS Matching image\r [No] = use current : " + CurrentEmptyName + "\r [Cancel] = cancel?", title="Wrong Empty data set found")
 			if(V_Flag == 1)
 				//here we need to load new Empty for user
 				//existing data files, need to match them for the CurrentEmptyName
@@ -2685,7 +2685,7 @@ Function NI1_usxFindEfI0(SampleName)
 	endif
 	WAVE/Z w2D = root:Packages:Convert2Dto1D:EmptyData
 	if(!WaveExists(w2D))
-		Abort "Load one Image file first so the tool can read the wave note information"
+		IN2G_Abort("Load one Image file first so the tool can read the wave note information")
 	endif
 	string   OldNOte = note(w2D)
 	variable I000
@@ -2930,7 +2930,7 @@ Function NI1_usxCreateSMRSAXSdata(listOfOrientations)
 		if(cmpstr(TempOutputDatanameUserFor, UserSampleNameGlobal) == 0 && strlen(TempOutputDataname) > 0) //this file output was already asked for user
 			LocalUserFileName = TempOutputDataname
 		else
-			abort "could not figure out the names"
+			IN2G_Abort("could not figure out the names")
 		endif
 		UseName = NI1A_TrimCleanDataName(LocalUserFileName, CurOrient) + "_" + CurOrient
 	else
@@ -2949,7 +2949,7 @@ Function NI1_usxCreateSMRSAXSdata(listOfOrientations)
 		if(cmpstr(TempOutputDatanameUserFor, LoadedFile) == 0 && strlen(TempOutputDataname) > 0) //this file output was already asked for user
 			LocalUserFileName = TempOutputDataname
 		else
-			abort "could not figure out the names"
+			IN2G_Abort("could not figure out the names")
 		endif
 		//UseName=LocalUserFileName[0,18]+"_"+CurOrient
 		UseName = NI1A_TrimCleanDataName(LocalUserFileName, CurOrient) + "_" + CurOrient
@@ -2970,7 +2970,7 @@ Function NI1_usxCreateSMRSAXSdata(listOfOrientations)
 		if(cmpstr(TempOutputDatanameUserFor, LoadedFile) == 0 && strlen(TempOutputDataname) > 0) //this file output was already asked for user
 			LocalUserFileName = TempOutputDataname
 		else
-			abort "could not figure out the names"
+			IN2G_Abort("could not figure out the names")
 		endif
 		//UseName=LocalUserFileName[0,18]+"_"+CurOrient
 		UseName = NI1A_TrimCleanDataName(LocalUserFileName, CurOrient) + "_" + CurOrient

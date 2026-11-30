@@ -72,7 +72,7 @@ Function IR3S_MainCheckVersion()
 	DoWindow IR3S_SysSpecModelsPanel
 	if(V_Flag)
 		if(!IR1_CheckPanelVersionNumber("IR3S_SysSpecModelsPanel", IR3SversionNumber))
-			DoAlert /T="The SysSpecModels panel was created by incorrect version of Irena " 1, "SysSpecModels needs to be restarted to work properly. Restart now?"
+			V_flag = IN2G_Alert(1, "SysSpecModels needs to be restarted to work properly. Restart now?", title="The SysSpecModels panel was created by incorrect version of Irena ")
 			if(V_flag==1)
 				KillWIndow/Z IR3S_SysSpecModelsPanel
 				KillWindow/Z IR3S_LogLogDataDisplay
@@ -799,7 +799,7 @@ Function IR3S_ButtonProc(ba) : ButtonControl
 				NVAR SaveToWaves=root:Packages:Irena:SysSpecModels:SaveToWaves
 				NVAR SaveToFolder=root:Packages:Irena:SysSpecModels:SaveToFolder
 				if(SaveToNotebook+SaveToWaves+SaveToFolder<1)
-					Abort "Nothing is selected to Record, check at least on checkbox above" 
+					IN2G_Abort("Nothing is selected to Record, check at least on checkbox above") 
 				endif	
 				IR3S_SaveResultsToNotebook()
 				IR3S_SaveResultsToWaves()
@@ -858,7 +858,7 @@ static Function IR3S_FitSequenceOfData()
 		NVAR SaveToFolder=root:Packages:Irena:SysSpecModels:SaveToFolder
 		NVAR DelayBetweenProcessing=root:Packages:Irena:SysSpecModels:DelayBetweenProcessing
 		if(SaveToNotebook+SaveToWaves+SaveToFolder<1)
-			DoAlert /T="Results not being saved anywhere" 1, "Results of the fits are not being saved anywhere. Do you want to continue (Yes) or abort (No)?"
+			Variable V_flag = IN2G_Alert(1, "Results of the fits are not being saved anywhere. Do you want to continue (Yes) or abort (No)?", title="Results not being saved anywhere")
 			if(V_Flag==2)
 				abort
 			endif
@@ -1057,7 +1057,7 @@ Function IR3S_CopyAndAppendData(FolderNameStr)
 		endif
 		if(!WaveExists(SourceIntWv)||	!WaveExists(SourceQWv))//||!WaveExists(SourceErrorWv))
 			SetDataFolder oldDf
-			Abort "Data selection failed for System Specific Models routine IR3S_CopyAndAppendData"
+			IN2G_Abort("Data selection failed for System Specific Models routine IR3S_CopyAndAppendData")
 		endif
 		Duplicate/O SourceIntWv, OriginalDataIntWave
 		Duplicate/O SourceQWv, OriginalDataQWave
@@ -1772,7 +1772,7 @@ static Function IR3S_FitSysSpecificModels()
 	
 	if(numpnts(W_Coef)<1)
 		SetDataFolder oldDf
-		Abort "Nothing to fit"
+		IN2G_Abort("Nothing to fit")
 	endif
 
 	DoWindow /F IR3S_LogLogDataDisplay
@@ -1957,7 +1957,7 @@ static Function IR3S_EstimateCorrL()
 	OriginalSqrtErrN1=OriginalSqrtIntN1 * (OriginalError/OriginalIntensity)
 	
 	if(strlen(CsrWave(A, "IR3S_LogLogDataDisplay"))<=0 || strlen(CsrWave(B, "IR3S_LogLogDataDisplay"))<=0)
-		Abort "Cursors not set correctly in the IR3S_LogLogDataDisplay graph. Set cursors in IR3S_LogLogDataDisplay "
+		IN2G_Abort("Cursors not set correctly in the IR3S_LogLogDataDisplay graph. Set cursors in IR3S_LogLogDataDisplay ")
 	endif
 	variable cursA, cursB
 	cursA= pcsr(A  , "IR3S_LogLogDataDisplay")
@@ -2003,7 +2003,7 @@ static Function IR3S_EstimateLowQslope()
 	variable cursA, cursB
 	if(strlen(CsrWave(A, "IR3S_LogLogDataDisplay"))<=0 || strlen(CsrWave(B, "IR3S_LogLogDataDisplay"))<=0)
 		SetDataFolder oldDf
-		Abort "Cursors not set correctly in the IR3S_LogLogDataDisplay graph. Set cursors in IR3S_LogLogDataDisplay."
+		IN2G_Abort("Cursors not set correctly in the IR3S_LogLogDataDisplay graph. Set cursors in IR3S_LogLogDataDisplay.")
 	endif
 	cursA= pcsr(A  , "IR3S_LogLogDataDisplay")
 	cursB= pcsr(B  , "IR3S_LogLogDataDisplay")

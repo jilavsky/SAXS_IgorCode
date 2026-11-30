@@ -278,7 +278,7 @@ Function IR1T_GenerateGMatrix(Gmatrix, Q_vec, R_dist, VolumePower, ParticleModel
 	SetDataFolder root:Packages:FormFactorCalc
 	//check the volume multiplier, shoudl be either 1 or 2 or dissasters can happen
 	if(!(VolumePower == 1) && !(VolumePower == 0) && !(VolumePower == 2))
-		Abort "Wrong input for volume muliplier in  IR1T_GenerateGMatrix, can be only 0, 1 or 2"
+		IN2G_Abort("Wrong input for volume muliplier in  IR1T_GenerateGMatrix, can be only 0, 1 or 2")
 	endif
 	//Gmatrix should be M x N points
 	variable M           = numpnts(Q_vec)
@@ -397,17 +397,17 @@ Function IR1T_GenerateGMatrix(Gmatrix, Q_vec, R_dist, VolumePower, ParticleModel
 
 			string infostr = FunctionInfo(User_FormFactorFnct)
 			if(strlen(infostr) == 0)
-				Abort "Form factor user function does not exist"
+				IN2G_Abort("Form factor user function does not exist")
 			endif
 			if(NumberByKey("N_PARAMS", infostr) != 7 || NumberByKey("RETURNTYPE", infostr) != 4)
-				Abort "Form factor function does not have the right number of parameters or does not return variable"
+				IN2G_Abort("Form factor function does not have the right number of parameters or does not return variable")
 			endif
 			infostr = FunctionInfo(User_FormFactorVol)
 			if(strlen(infostr) == 0)
-				Abort "Volume function for user form factor does not exist"
+				IN2G_Abort("Volume function for user form factor does not exist")
 			endif
 			if(NumberByKey("N_PARAMS", infostr) != 6 || NumberByKey("RETURNTYPE", infostr) != 4)
-				Abort "Volume for user form factor does not have the righ number of parameters or does not return variable"
+				IN2G_Abort("Volume for user form factor does not have the righ number of parameters or does not return variable")
 			endif
 			string cmd1, cmd2
 			for(i = 0; i < N; i += 1) //calculate the G matrix in columns!!!
@@ -578,7 +578,7 @@ Function IR1T_GenerateGMatrix(Gmatrix, Q_vec, R_dist, VolumePower, ParticleModel
 				Gmatrix[][i] = TempWave[p]                                                                           //and here put it into G wave
 			endfor
 #else
-			DoAlert 0, "The information about NIST xop for form factor calculations is incorrect, please, restart the tool you are using"
+			IN2G_Alert(0, "The information about NIST xop for form factor calculations is incorrect, please, restart the tool you are using")
 			IR1T_InitFormFactors()
 #endif
 		elseif(cmpstr(ParticleModel, "NoFF_setTo1") == 0) // NoFF_setTo1 - fvor SF testing, returns 1 for ev ery pooint
@@ -635,7 +635,7 @@ Function IR1T_GenerateGMatrix(Gmatrix, Q_vec, R_dist, VolumePower, ParticleModel
 				CoreShellThickness = IR1T_FixCoreShellPrecipitate(currentR, 0, CoreShellCoreRho, CoreShellShellRho, CoreShellSolvntRho, 2) //skin thickness calculated by formula...
 				ParticlePar1       = CoreShellThickness
 				if(ParticlePar1 < 0)
-					Abort "Negative shell thickness calculated in CoreShell;Precipitate Form factor. Aborting"
+					IN2G_Abort("Negative shell thickness calculated in CoreShell;Precipitate Form factor. Aborting")
 				endif
 				tempVal1 = IR1T_StartOfBinInDiameters(R_dist, i)
 				tempVal2 = IR1T_EndOfBinInDiameters(R_dist, i)
@@ -2326,7 +2326,7 @@ Function IR1T_MakeFFParamPanel(TitleStr, FFStr, P1Str, FitP1Str, LowP1Str, HighP
 
 	SVAR/Z CurrentFF = $(FFStr)
 	if(!SVAR_Exists(CurrentFF))
-		Abort "Error in call to FF control panel. Current FF string does not exist. This is bug!"
+		IN2G_Abort("Error in call to FF control panel. Current FF string does not exist. This is bug!")
 	endif
 	SetVariable FormFactor, title="Form factor: ", pos={10, 50}, noedit=1, size={300, 16}, disable=2, frame=0, fstyle=1
 	SetVariable FormFactor, variable=CurrentFF
@@ -2335,7 +2335,7 @@ Function IR1T_MakeFFParamPanel(TitleStr, FFStr, P1Str, FitP1Str, LowP1Str, HighP
 	//first variable......
 	NVAR/Z CurVal = $(P1Str)
 	if(!NVAR_Exists(CurVal))
-		Abort "at least one parameter must exist for this shape, bug"
+		IN2G_Abort("at least one parameter must exist for this shape, bug")
 	endif
 	SetVariable P1Value, limits={-Inf, Inf, 0}, variable=$(P1Str), proc=IR1T_FFCntrlPnlSetVarProc
 	SetVariable P1Value, pos={5, 100}, size={180, 15}, title="Aspect ratio = ", help={"Aspect ratio of this shape (Form factor). Larger than 1 is elongated, less than 1 is prolated object"}
@@ -2921,10 +2921,10 @@ Function IR1T_CreateAveVolumeWave(AveVolumeWave, Distdiameters, DistShapeModel, 
 			elseif(cmpstr(DistShapeModel, "User") == 0)
 				infostr = FunctionInfo(UserVolumeFnctName)
 				if(strlen(infostr) == 0)
-					Abort "Bad name passed to User FF as Volume function"
+					IN2G_Abort("Bad name passed to User FF as Volume function")
 				endif
 				if(NumberByKey("N_PARAMS", infostr) != 6 || NumberByKey("RETURNTYPE", infostr) != 4)
-					Abort "Bad number of parameters passed to User FF for Form factor or Volume"
+					IN2G_Abort("Bad number of parameters passed to User FF for Form factor or Volume")
 				endif
 				cmd2 = "root:Packages:FormFactorCalc:tempVolCalc=" + UserVolumeFnctName + "(" + num2str(tempRadius) + "," + num2str(UserPar1) + "," + num2str(UserPar2) + "," + num2str(UserPar3) + "," + num2str(UserPar4) + "," + num2str(UserPar5) + ")"
 				Execute(cmd2)

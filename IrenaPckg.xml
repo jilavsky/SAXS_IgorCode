@@ -10,6 +10,7 @@
 		<File>User Procedures/CanSAS/IRNI_NexusSupport.ipf</File>
 		<File>User Procedures/CanSAS/HDF5gateway.ipf</File>
 		<File>User Procedures/Indra 2/ANL copyright.txt</File>
+		<File>User Procedures/Indra 2/IN2_AgentSupport.ipf</File>
 		<File>User Procedures/Indra 2/IN2_GeneralProcedures.ipf</File>
 		<File>User Procedures/Irena/FormFactorList.pdf</File>
 		<File>User Procedures/Irena/IR1_Loader.ipf</File>

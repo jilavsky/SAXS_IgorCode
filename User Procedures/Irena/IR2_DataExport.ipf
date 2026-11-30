@@ -64,7 +64,7 @@ Function IR2E_MainCheckVersion()
 	DoWindow UnivDataExportPanel
 	if(V_Flag)
 		if(!IR1_CheckPanelVersionNumber("UnivDataExportPanel", IR2EversionNumber))
-			DoAlert/T="The ASCII Export panel was created by incorrect version of Irena " 1, "Export ASCII may need to be restarted to work properly. Restart now?"
+			V_flag = IN2G_Alert(1, "Export ASCII may need to be restarted to work properly. Restart now?", title="The ASCII Export panel was created by incorrect version of Irena ")
 			if(V_flag == 1)
 				KillWindow UnivDataExportPanel
 				IR2E_UniversalDataExport()
@@ -289,7 +289,7 @@ Function IR2E_ExportMultipleFiles()
 			if(SelectionOfAvailableData[i])
 				DataFolderName = StartFolderName + ListOfAvailableData[i]
 				if(!DataFolderExists(DataFolderName))
-					Abort "Problem with data folder definition. Please \"Update list\" and try again"
+					IN2G_Abort("Problem with data folder definition. Please \"Update list\" and try again")
 				endif
 				IR2E_LoadDataInTool()
 				DoUpdate
@@ -300,7 +300,7 @@ Function IR2E_ExportMultipleFiles()
 			if(SelectionOfAvailableData[i])
 				DataFolderName = StartFolderName + ListOfAvailableData[i]
 				if(!DataFolderExists(DataFolderName))
-					Abort "Problem with data folder definition. Please \"Update list\" and try again"
+					IN2G_Abort("Problem with data folder definition. Please \"Update list\" and try again")
 				endif
 				//now for qrs we need to reload the other wave names...
 				STRUCT WMPopupAction PU_Struct
@@ -530,7 +530,7 @@ Function IR2E_UnivExportCheckProc(ctrlName, checked) : CheckBoxControl
 			OutputNameExtension = "h5"
 		endif
 		if(ExportCanSASNexus)
-			DoAlert/T="NXcanSAS Warning for slit smeared data" 0, "At this time NO software has been verified to be able to use slit smeared data. Export ONLY desmeared USAXS data, please."
+			IN2G_Alert(0, "At this time NO software has been verified to be able to use slit smeared data. Export ONLY desmeared USAXS data, please.", title="NXcanSAS Warning for slit smeared data")
 		endif
 	endif
 	NVAR UseFolderNameForOutput = root:Packages:IR2_UniversalDataExport:UseFolderNameForOutput
@@ -571,7 +571,7 @@ Function IR2E_UnivExportCheckProc(ctrlName, checked) : CheckBoxControl
 	if(stringMatch(ctrlName, "ExportSingleCanSASFile"))
 		if(checked)
 			ExportSingleCanSASFile = 1
-			DoALert 0, "Type in \"Export file name\" name of file. Make sure it is acceptable name for the OS. "
+			IN2G_Alert(0, "Type in \"Export file name\" name of file. Make sure it is acceptable name for the OS. ")
 		else
 			ExportSingleCanSASFile = 0
 		endif
@@ -687,7 +687,7 @@ Function IR2E_ExportTheData()
 	endif
 
 	if(strlen(NewFileOutputName) == 0)
-		abort "Create output file name first, please"
+		IN2G_Abort("Create output file name first, please")
 	endif
 	variable refnum
 	string FinalOutputName, oldNote, OldNoteT1
@@ -702,7 +702,7 @@ Function IR2E_ExportTheData()
 
 		Open/Z=1/R/P=IR2E_ExportPath refnum as FinalOutputName
 		if(V_Flag == 0)
-			DoAlert 1, "The file with this name: " + FinalOutputName + " in this location already exists, overwrite?"
+			V_flag = IN2G_Alert(1, "The file with this name: " + FinalOutputName + " in this location already exists, overwrite?")
 			if(V_Flag != 1)
 				abort
 			endif
@@ -854,7 +854,7 @@ Function IR2E_ExportTheData()
 
 		Open/Z=1/R/P=IR2E_ExportPath refnum as FinalOutputName
 		if(V_Flag == 0)
-			DoAlert 1, "The file with this name: " + FinalOutputName + " in this location already exists, overwrite?"
+			V_flag = IN2G_Alert(1, "The file with this name: " + FinalOutputName + " in this location already exists, overwrite?")
 			if(V_Flag != 1)
 				abort
 			endif
@@ -931,7 +931,7 @@ Function IR2E_ExportTheData()
 			PathInfo IR2E_ExportPath
 			NEXUS_WriteNx1DCanSASdata(UserSampleName, S_path + FinalOutputName, TempY, TempE, TempX, TempdX, "", "Irena", oldNote, SlitLength)
 		else //results, not canSAS Nexus export available
-			Abort "Cannot export Results into the canSAS Nexus files"
+			IN2G_Abort("Cannot export Results into the canSAS Nexus files")
 		endif
 	endif
 	print "Saved data into : " + FinalOutputName
@@ -1223,7 +1223,7 @@ Function IR2E_ExportAllAsNexus()
 
 	Open/Z=1/R/P=home refnum as FinalOutputName
 	if(V_Flag == 0)
-		DoAlert 1, "The file with this name: " + FinalOutputName + " already exists in " + HomePathStr + " , overwrite?"
+		V_flag = IN2G_Alert(1, "The file with this name: " + FinalOutputName + " already exists in " + HomePathStr + " , overwrite?")
 		if(V_Flag != 1)
 			abort
 		endif
@@ -1231,7 +1231,7 @@ Function IR2E_ExportAllAsNexus()
 		//user wants to delete the file
 		DeleteFile/P=home FinalOutputName
 	else
-		DoAlert 1, "New file with this name: " + FinalOutputName + " will be created in " + HomePathStr + ", continue?"
+		V_flag = IN2G_Alert(1, "New file with this name: " + FinalOutputName + " will be created in " + HomePathStr + ", continue?")
 		if(V_Flag != 1)
 			abort
 		endif

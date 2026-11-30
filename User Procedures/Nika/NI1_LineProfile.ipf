@@ -51,7 +51,7 @@ Function NI1_CreateImageLineProfileGraph()
 
 	String imageName= NI1_TopImageGraph()		// find one top image in the top graph window
 	if( strlen(imageName) == 0 )
-		DoAlert 0,"No image plot found"
+		IN2G_Alert(0, "No image plot found")
 		return 0
 	endif
 	
@@ -1684,13 +1684,13 @@ Function NI1A_LineProf_CreateLP()
 		if(LineProfileUseRAW)
 			Wave/Z SourceWave=root:Packages:Convert2Dto1D:CCDImageToConvert_dis
 			if(!WaveExists(SourceWave))
-				DoAlert 0, "Image data do not exist"
+				IN2G_Alert(0, "Image data do not exist")
 				 return 0
 			endif
 		else
 			Wave/Z SourceWave=root:Packages:Convert2Dto1D:Calibrated2DDataSet
 			if(!WaveExists(SourceWave))
-				DoAlert 0, "Corrected data do not exist"
+				IN2G_Alert(0, "Corrected data do not exist")
 				 return 0
 			endif
 		endif
@@ -1945,7 +1945,7 @@ Function NI1_SumTwoIntensitiesWithNaNs(wave1,wave2)
 	//returns average of the two waves if both exists or if one in NaN, returns just the single value
 	variable i
 	if(numpnts(wave1)!=numpnts(wave2))
-		abort  "Error in NI1_SumTwoIntensitiesWithNaNs"
+		IN2G_Abort("Error in NI1_SumTwoIntensitiesWithNaNs")
 	endif
 	For(i=0;i<numpnts(wave1);i+=1)
 		if(numtype(Wave1[i])==0 && numtype(wave2[i])==0)
@@ -1964,7 +1964,7 @@ Function NI1_SumTwoErrorsWithNaNs(wave1,wave2)
 	//returns average of the two waves if both exists or if one in NaN, returns just the single value
 	variable i
 	if(numpnts(wave1)!=numpnts(wave2))
-		abort  "Error in NI1_SumTwoErrorsWithNaNs"
+		IN2G_Abort("Error in NI1_SumTwoErrorsWithNaNs")
 	endif
 	For(i=0;i<numpnts(wave1);i+=1)
 		if(numtype(Wave1[i])==0 && numtype(wave2[i])==0)

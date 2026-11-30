@@ -462,25 +462,25 @@ Function NI1A_CorrectDataPerUserReqN(orientation)
 	if(UseMask)
 		if(!WaveExists(MaskWave) || DimSize(MaskWave, 0) != DimSize(DataWave, 0) || DimSize(MaskWave, 1) != DimSize(DataWave, 1))
 			setDataFolder OldDf
-			abort "Mask problem - either does not exist or has differnet dimensions that data "
+			IN2G_Abort("Mask problem - either does not exist or has differnet dimensions that data ")
 		endif
 	endif
 	if(UseDarkField && !UseCalib2DData)
 		if(!WaveExists(DarkCurrentWave) || DimSize(DarkCurrentWave, 0) != DimSize(DataWave, 0) || DimSize(DarkCurrentWave, 1) != DimSize(DataWave, 1))
 			setDataFolder OldDf
-			abort "Dark field problem - either does not exist or has differnet dimensions that data "
+			IN2G_Abort("Dark field problem - either does not exist or has differnet dimensions that data ")
 		endif
 	endif
 	if(UseEmptyField && !UseCalib2DData)
 		if(!WaveExists(EmptyRunWave) || DimSize(EmptyRunWave, 0) != DimSize(DataWave, 0) || DimSize(EmptyRunWave, 1) != DimSize(DataWave, 1))
 			setDataFolder OldDf
-			abort "Empty data problem - either does not exist or has differnet dimensions that data "
+			IN2G_Abort("Empty data problem - either does not exist or has differnet dimensions that data ")
 		endif
 	endif
 	if(UsePixelSensitivity && !UseCalib2DData)
 		if(!WaveExists(Pix2DSensitivity) || DimSize(Pix2DSensitivity, 0) != DimSize(DataWave, 0) || DimSize(Pix2DSensitivity, 1) != DimSize(DataWave, 1))
 			setDataFolder OldDf
-			abort "Pix2D Sensitivity problem - either does not exist or has differnet dimensions that data "
+			IN2G_Abort("Pix2D Sensitivity problem - either does not exist or has differnet dimensions that data ")
 		endif
 	endif
 	//if(UseSolidAngle&&!UseCalib2DData)
@@ -628,7 +628,7 @@ Function NI1A_CorrectDataPerUserReqN(orientation)
 			WAVE/Z GeometryCorrection = root:Packages:Convert2Dto1D:GeometryCorrection
 			if(!WaveExists(GeometryCorrection))
 				setDataFolder OldDf
-				Abort "Geometry correction wave not created - check geometry parameters"
+				IN2G_Abort("Geometry correction wave not created - check geometry parameters")
 			endif
 			MatrixOp/O Calibrated2DDataSet = Calibrated2DDataSet / GeometryCorrection
 		endif
@@ -638,7 +638,7 @@ Function NI1A_CorrectDataPerUserReqN(orientation)
 			WAVE/Z polar2DWave = root:Packages:Convert2Dto1D:polar2DWave
 			if(!WaveExists(polar2DWave))
 				setDataFolder OldDf
-				Abort "Polarization correction wave not created - check polarization parameters"
+				IN2G_Abort("Polarization correction wave not created - check polarization parameters")
 			endif
 			MatrixOp/O Calibrated2DDataSet = Calibrated2DDataSet / polar2DWave //changed to "/" on October 12 2009 since due to use MatrixOp in new formula the calculate values are less than 1 and this is now correct.
 		endif
@@ -1117,7 +1117,7 @@ Function NI1A_CreateHistogram(orientation)
 		endif
 		if(MinQ > MaxQ)
 			setDataFolder OldDf
-			abort "Error in create Histogram, MinQ > MaxQ"
+			IN2G_Abort("Error in create Histogram, MinQ > MaxQ")
 		endif
 		MinQtemp           = MinQ + 0.2 * (MaxQ - MinQ) / QvectorNumberPoints
 		logQdistribution1D = (numtype(logQdistribution1D[p]) == 0 && logQdistribution1D[p] > MinQ) ? logQdistribution1D[p] : MinQtemp
@@ -1147,7 +1147,7 @@ Function NI1A_CreateHistogram(orientation)
 		endif //next line has problem with MinQ and single precision of Qdistribution1D... Need ot set to slightly higher value...
 		if(MinQ > MaxQ)
 			setDataFolder OldDf
-			abort "Error in create Histogram, MinQ > MaxQ"
+			IN2G_Abort("Error in create Histogram, MinQ > MaxQ")
 		endif
 		//		if(ThetaSameNumPoints)	//linear stepping in Theta
 		//			MinQtemp = MinQ + 0.2*(MaxQ-MinQ)/QvectorNumberPoints
@@ -1431,7 +1431,7 @@ Function NI1A_Create2DQWaveNormal(DataWave)
 		Q2Dwave[beamCenterX][beamCenterY]     = NaN
 		XrayEnergy                            = 12.398424437 / wavelength
 		if(!WaveExists(Q2DWave))
-			abort "Qwave does not exist and for Calibrated2D data it must"
+			IN2G_Abort("Qwave does not exist and for Calibrated2D data it must")
 		endif
 		NoteStr = "Q calibration based on imported 2D data values. Geometry values are fake to make Nika work. Do not trust them.;"
 	endif
@@ -1473,7 +1473,7 @@ Function NI1A_Create2DAngleWave(DataWave)
 		NoteStr += "BeamCenterY=" + num2str(BeamCenterY) + ";"
 	else
 		if(!WaveExists(AnglesWave))
-			abort "Angles Wave does not exist and for Calibrated2D data it must"
+			IN2G_Abort("Angles Wave does not exist and for Calibrated2D data it must")
 		endif
 		NoteStr = "Orientation Angles calibration is based on imported 2D data values;"
 
@@ -1518,43 +1518,43 @@ Function NI1A_Check2DConversionData()
 	NVAR UseCalib2DData         = root:Packages:Convert2Dto1D:UseCalib2DData
 	if(!WaveExists(DataWave))
 		setDataFolder OldDf
-		Abort "Data wave does not exist"
+		IN2G_Abort("Data wave does not exist")
 	endif
 	if(!UseCalib2DData && (UseEmptyField && (WaveExists(EmptyRunWave) != 1)))
 		setDataFolder OldDf
-		Abort "Empty wave does not exist"
+		IN2G_Abort("Empty wave does not exist")
 	endif
 	if(!UseCalib2DData && (UseDarkField && (WaveExists(DarkCurrentWave) != 1)))
 		setDataFolder OldDf
-		Abort "Dark field wave does not exist"
+		IN2G_Abort("Dark field wave does not exist")
 	endif
 	if(!UseCalib2DData && (UsePixelSensitivity && (WaveExists(Pix2DSensitivity) != 1)))
 		setDataFolder OldDf
-		Abort "Pix2D sensitivity wave does not exist"
+		IN2G_Abort("Pix2D sensitivity wave does not exist")
 	endif
 	//check the waves for dimensions, they must be the same....
 	if(!UseCalib2DData && UsePixelSensitivity)
 		if(DimSize(DataWave, 0) != dimsize(Pix2DSensitivity, 0) || DimSize(DataWave, 1) != DimSize(Pix2DSensitivity, 1))
 			setDataFolder OldDf
-			Abort "Error, the pix2D sensitivity wave does not have the same dimensions"
+			IN2G_Abort("Error, the pix2D sensitivity wave does not have the same dimensions")
 		endif
 	endif
 	if(!UseCalib2DData && UseEmptyField)
 		if(DimSize(DataWave, 0) != dimsize(EmptyRunWave, 0) || DimSize(DataWave, 1) != DimSize(EmptyRunWave, 1))
 			setDataFolder OldDf
-			Abort "Error, the empty wave does not have the same dimensions"
+			IN2G_Abort("Error, the empty wave does not have the same dimensions")
 		endif
 	endif
 	if(!UseCalib2DData && UseDarkField)
 		if(DimSize(DataWave, 0) != dimsize(DarkCurrentWave, 0) || DimSize(DataWave, 1) != DimSize(DarkCurrentWave, 1))
 			setDataFolder OldDf
-			Abort "Error, the dark field wave does not have the same dimensions"
+			IN2G_Abort("Error, the dark field wave does not have the same dimensions")
 		endif
 	endif
 	if(UseMask)
 		if(DimSize(DataWave, 0) != dimsize(MaskWave, 0) || DimSize(DataWave, 1) != DimSize(MaskWave, 1))
 			setDataFolder OldDf
-			Abort "Error, the mask field wave does not have the same dimensions"
+			IN2G_Abort("Error, the mask field wave does not have the same dimensions")
 		endif
 	endif
 
@@ -2126,11 +2126,11 @@ Function NI1A_CheckParametersForConv()
 	SVAR ColorTableName            = root:Packages:Convert2Dto1D:ColorTableName
 	//Nika really cannot handle no square pixels... Burried in Geometry corrections.
 	if(abs(PixelSizeX - PixelSizeY) / abs(PixelSizeX + PixelSizeY) > 0.001)
-		Abort "Nika cannot handle non sqaure pixels, CCD size X and Y must be the same"
+		IN2G_Abort("Nika cannot handle non sqaure pixels, CCD size X and Y must be the same")
 	endif
 	//now check the geometry...
 	if(SampleToCCDDistance <= 0 || Wavelength <= 0 || PixelSizeX <= 0 || PixelSizeY <= 0)
-		abort "Experiment geometry not setup correctly"
+		IN2G_Abort("Experiment geometry not setup correctly")
 	endif
 	NVAR StoreDataInIgor    = root:Packages:Convert2Dto1D:StoreDataInIgor
 	NVAR ExportDataFromIgor = root:Packages:Convert2Dto1D:ExportDataOutOfIgor
@@ -2578,7 +2578,7 @@ Function NI1A_ReprocessCurrentImage()
 	//NI1A_LoadParamsUsingFncts(SelectedFileToLoad)
 	WAVE/Z CCDImageToConvert = root:Packages:Convert2Dto1D:CCDImageToConvert
 	if(!WaveExists(CCDImageToConvert))
-		Abort "Data set does not exist"
+		IN2G_Abort("Data set does not exist")
 	endif
 	string Oldnote = note(CCDImageToConvert)
 	OldNote += NI1A_CalibrationNote()
@@ -3232,7 +3232,7 @@ Function NI1A_LoadParamsUsingFncts(SelectedFileToLoad)
 	if(UseSampleThickness && UseSampleThicknFnct)
 		Execute("root:Packages:Convert2Dto1D:temp = " + SampleThicknFnct + "(\"" + SelectedFileToLoad + "\")")
 		if(numtype(temp) != 0 || temp <= 0)
-			Abort "Thickness function returned NaN or thickness <=0"
+			IN2G_Abort("Thickness function returned NaN or thickness <=0")
 		endif
 		SampleThickness = temp
 	endif
@@ -3245,7 +3245,7 @@ Function NI1A_LoadParamsUsingFncts(SelectedFileToLoad)
 	if(UseSampleTransmission && (UseSampleTransmFnct || UseTranspBeamstop))
 		Execute("root:Packages:Convert2Dto1D:temp =" + SampleTransmFnct + "(\"" + SelectedFileToLoad + "\")")
 		if(numtype(temp) != 0 || temp <= 0) // || temp >1.5)
-			Abort "Transmission function returned NaN or value <=0 or >1.5"
+			IN2G_Abort("Transmission function returned NaN or value <=0 or >1.5")
 		endif
 		SampleTransmission = temp
 	endif
@@ -3257,7 +3257,7 @@ Function NI1A_LoadParamsUsingFncts(SelectedFileToLoad)
 	if(UseCorrectionFactor && UseSampleCorrectFnct)
 		Execute("root:Packages:Convert2Dto1D:temp =" + SampleCorrectFnct + "(\"" + SelectedFileToLoad + "\")")
 		if(numtype(temp) != 0 || temp <= 0)
-			Abort "Correction factor function returned NaN or value <=0"
+			IN2G_Abort("Correction factor function returned NaN or value <=0")
 		endif
 		CorrectionFactor = temp
 	endif
@@ -3269,7 +3269,7 @@ Function NI1A_LoadParamsUsingFncts(SelectedFileToLoad)
 	if(UseSampleMeasTime && UseSampleMeasTimeFnct)
 		Execute("root:Packages:Convert2Dto1D:temp =" + SampleMeasTimeFnct + "(\"" + SelectedFileToLoad + "\")")
 		if(numtype(temp) != 0 || temp <= 0)
-			Abort "Sample measurement time factor function returned NaN or value <=0"
+			IN2G_Abort("Sample measurement time factor function returned NaN or value <=0")
 		endif
 		SampleMeasurementTime = temp
 	endif
@@ -3281,7 +3281,7 @@ Function NI1A_LoadParamsUsingFncts(SelectedFileToLoad)
 	if(UseEmptyMeasTime && UseEmptyTimeFnct)
 		Execute("root:Packages:Convert2Dto1D:temp =" + EmptyTimeFnct + "(\"" + SelectedFileToLoad + "\")")
 		if(numtype(temp) != 0 || temp <= 0)
-			Abort "Empty beam measurement time factor function returned NaN or value <=0"
+			IN2G_Abort("Empty beam measurement time factor function returned NaN or value <=0")
 		endif
 		EmptyMeasurementTime = temp
 	endif
@@ -3293,7 +3293,7 @@ Function NI1A_LoadParamsUsingFncts(SelectedFileToLoad)
 	if(UseDarkMeasTime && UseBackgTimeFnct)
 		Execute("root:Packages:Convert2Dto1D:temp =" + BackgTimeFnct + "(\"" + SelectedFileToLoad + "\")")
 		if(numtype(temp) != 0 || temp <= 0)
-			Abort "Dark field measurement time factor function returned NaN or value <=0"
+			IN2G_Abort("Dark field measurement time factor function returned NaN or value <=0")
 		endif
 		BackgroundMeasTime = temp
 	endif
@@ -3305,7 +3305,7 @@ Function NI1A_LoadParamsUsingFncts(SelectedFileToLoad)
 	if(UseI0ToCalibrate && UseSampleMonitorFnct)
 		Execute("root:Packages:Convert2Dto1D:temp =" + SampleMonitorFnct + "(\"" + SelectedFileToLoad + "\")")
 		if(numtype(temp) != 0 || temp <= 0)
-			Abort "Sample monitor count function returned NaN or value <=0"
+			IN2G_Abort("Sample monitor count function returned NaN or value <=0")
 		endif
 		SampleI0 = temp
 	endif
@@ -3317,7 +3317,7 @@ Function NI1A_LoadParamsUsingFncts(SelectedFileToLoad)
 	if(UseMonitorForEF && UseEmptyMonitorFnct)
 		Execute("root:Packages:Convert2Dto1D:temp =" + EmptyMonitorFnct + "(\"" + SelectedFileToLoad + "\")")
 		if(numtype(temp) != 0 || temp <= 0)
-			Abort "Empty beam monitor count function returned NaN or value <=0"
+			IN2G_Abort("Empty beam monitor count function returned NaN or value <=0")
 		endif
 		EmptyI0 = temp
 	endif
@@ -3336,7 +3336,7 @@ Function NI1A_ExportDisplayedImage()
 	WAVE/Z ww                     = root:Packages:Convert2Dto1D:CCDImageToConvert_dis
 	NVAR   DisplayProcessed2DData = root:Packages:Convert2Dto1D:DisplayProcessed2DData
 	if(WaveExists(ww) == 0)
-		Abort "Something is wrong here"
+		IN2G_Abort("Something is wrong here")
 	endif
 	SVAR FileNameToLoad = root:Packages:Convert2Dto1D:FileNameToLoad
 	//string  SaveFileName=FileNameToLoad[0,25]+"_mod.tif"
@@ -3347,7 +3347,7 @@ Function NI1A_ExportDisplayedImage()
 		abort
 	endif
 	if(strlen(SaveFileName) == 0)
-		abort "No name specified"
+		IN2G_Abort("No name specified")
 	endif
 	//print SaveFileName[strlen(SaveFileName)-4,inf]
 	if(cmpstr(SaveFileName[strlen(SaveFileName) - 4, Inf], ".tif") != 0)
@@ -3356,7 +3356,7 @@ Function NI1A_ExportDisplayedImage()
 	string ListOfFilesThere
 	ListOfFilesThere = IndexedFile(Convert2Dto1DDataPath, -1, ".tif")
 	if(stringMatch(ListOfFilesThere, "*" + SaveFileName + "*"))
-		DoAlert 1, "File with this name exists, overwrite?"
+		V_flag = IN2G_Alert(1, "File with this name exists, overwrite?")
 		if(V_Flag != 1)
 			abort
 		endif
@@ -3384,7 +3384,7 @@ Function NI1A_SaveDisplayedImage()
 	WAVE/Z ww                     = root:Packages:Convert2Dto1D:CCDImageToConvert_dis
 	NVAR   DisplayProcessed2DData = root:Packages:Convert2Dto1D:DisplayProcessed2DData
 	if(WaveExists(ww) == 0)
-		Abort "Image does not exist"
+		IN2G_Abort("Image does not exist")
 	endif
 	SVAR   FileNameToLoad = root:Packages:Convert2Dto1D:FileNameToLoad
 	string SaveFileName   = FileNameToLoad[0, 30]
@@ -3402,7 +3402,7 @@ Function NI1A_SaveDisplayedImage()
 		abort
 	endif
 	if(strlen(SaveFileName) == 0)
-		abort "No name specified"
+		IN2G_Abort("No name specified")
 	endif
 	//print SaveFileName[strlen(SaveFileName)-4,inf]
 	string ListOfFilesThere
@@ -3410,7 +3410,7 @@ Function NI1A_SaveDisplayedImage()
 	NewDataFolder/O/S SavedImages
 	WAVE/Z testme = $(SaveFileName)
 	if(WaveExists(testme))
-		DoAlert 1, "Image of this name already exists, overwrite?"
+		V_flag = IN2G_Alert(1, "Image of this name already exists, overwrite?")
 		if(V_Flag == 2)
 			abort
 		endif
@@ -3620,7 +3620,7 @@ Function NI1A_LoadMask()
 	WAVE/Z M_ROIMask = root:Packages:Convert2Dto1D:M_ROIMask
 	if(!WaveExists(M_ROIMask))
 		setDataFolder OldDf
-		Abort "Mask load failed - wave not created"
+		IN2G_Abort("Mask load failed - wave not created")
 	endif
 	Redimension/B/U M_ROIMask
 	M_ROIMask = M_ROIMask > 0.5 ? 1 : 0
@@ -4622,98 +4622,98 @@ Function NI1A_SetVarProcMainPanel(sva) : SetVariableControl
 	if(cmpstr("SampleThicknFnct", ctrlName) == 0)
 		testFunctInfo = FunctionInfo(varStr)
 		if(strlen(testFunctInfo) < 1)
-			Abort "This is not existing user function"
+			IN2G_Abort("This is not existing user function")
 		endif
 		if(NumberByKey("RETURNTYPE", testFunctInfo, ":", ";") != 4)
-			Abort "This function does not return single variable value"
+			IN2G_Abort("This function does not return single variable value")
 		endif
 		if(NumberByKey("N_PARAMS", testFunctInfo, ":", ";") != 1 || NumberByKey("PARAM_0_TYPE", testFunctInfo, ":", ";") != 8192)
-			Abort "This function does not use ONE string input parameter"
+			IN2G_Abort("This function does not use ONE string input parameter")
 		endif
 	endif
 
 	if(cmpstr("SampleTransmFnct", ctrlName) == 0)
 		testFunctInfo = FunctionInfo(varStr)
 		if(strlen(testFunctInfo) < 1)
-			Abort "This is not existing user function"
+			IN2G_Abort("This is not existing user function")
 		endif
 		if(NumberByKey("RETURNTYPE", testFunctInfo, ":", ";") != 4)
-			Abort "This function does not return single variable value"
+			IN2G_Abort("This function does not return single variable value")
 		endif
 		if(NumberByKey("N_PARAMS", testFunctInfo, ":", ";") != 1 || NumberByKey("PARAM_0_TYPE", testFunctInfo, ":", ";") != 8192)
-			Abort "This function does not use ONE string input parameter"
+			IN2G_Abort("This function does not use ONE string input parameter")
 		endif
 	endif
 	if(cmpstr("SampleMonitorFnct", ctrlName) == 0)
 		testFunctInfo = FunctionInfo(varStr)
 		if(strlen(testFunctInfo) < 1)
-			Abort "This is not existing user function"
+			IN2G_Abort("This is not existing user function")
 		endif
 		if(NumberByKey("RETURNTYPE", testFunctInfo, ":", ";") != 4)
-			Abort "This function does not return single variable value"
+			IN2G_Abort("This function does not return single variable value")
 		endif
 		if(NumberByKey("N_PARAMS", testFunctInfo, ":", ";") != 1 || NumberByKey("PARAM_0_TYPE", testFunctInfo, ":", ";") != 8192)
-			Abort "This function does not use ONE string input parameter"
+			IN2G_Abort("This function does not use ONE string input parameter")
 		endif
 	endif
 	if(cmpstr("SampleMeasTimeFnct", ctrlName) == 0)
 		testFunctInfo = FunctionInfo(varStr)
 		if(strlen(testFunctInfo) < 1)
-			Abort "This is not existing user function"
+			IN2G_Abort("This is not existing user function")
 		endif
 		if(NumberByKey("RETURNTYPE", testFunctInfo, ":", ";") != 4)
-			Abort "This function does not return single variable value"
+			IN2G_Abort("This function does not return single variable value")
 		endif
 		if(NumberByKey("N_PARAMS", testFunctInfo, ":", ";") != 1 || NumberByKey("PARAM_0_TYPE", testFunctInfo, ":", ";") != 8192)
-			Abort "This function does not use ONE string input parameter"
+			IN2G_Abort("This function does not use ONE string input parameter")
 		endif
 	endif
 	if(cmpstr("EmptyTimeFnct", ctrlName) == 0)
 		testFunctInfo = FunctionInfo(varStr)
 		if(strlen(testFunctInfo) < 1)
-			Abort "This is not existing user function"
+			IN2G_Abort("This is not existing user function")
 		endif
 		if(NumberByKey("RETURNTYPE", testFunctInfo, ":", ";") != 4)
-			Abort "This function does not return single variable value"
+			IN2G_Abort("This function does not return single variable value")
 		endif
 		if(NumberByKey("N_PARAMS", testFunctInfo, ":", ";") != 1 || NumberByKey("PARAM_0_TYPE", testFunctInfo, ":", ";") != 8192)
-			Abort "This function does not use ONE string input parameter"
+			IN2G_Abort("This function does not use ONE string input parameter")
 		endif
 	endif
 	if(cmpstr("BackgTimeFnct", ctrlName) == 0)
 		testFunctInfo = FunctionInfo(varStr)
 		if(strlen(testFunctInfo) < 1)
-			Abort "This is not existing user function"
+			IN2G_Abort("This is not existing user function")
 		endif
 		if(NumberByKey("RETURNTYPE", testFunctInfo, ":", ";") != 4)
-			Abort "This function does not return single variable value"
+			IN2G_Abort("This function does not return single variable value")
 		endif
 		if(NumberByKey("N_PARAMS", testFunctInfo, ":", ";") != 1 || NumberByKey("PARAM_0_TYPE", testFunctInfo, ":", ";") != 8192)
-			Abort "This function does not use ONE string input parameter"
+			IN2G_Abort("This function does not use ONE string input parameter")
 		endif
 	endif
 	if(cmpstr("EmptyMonitorFnct", ctrlName) == 0)
 		testFunctInfo = FunctionInfo(varStr)
 		if(strlen(testFunctInfo) < 1)
-			Abort "This is not existing user function"
+			IN2G_Abort("This is not existing user function")
 		endif
 		if(NumberByKey("RETURNTYPE", testFunctInfo, ":", ";") != 4)
-			Abort "This function does not return single variable value"
+			IN2G_Abort("This function does not return single variable value")
 		endif
 		if(NumberByKey("N_PARAMS", testFunctInfo, ":", ";") != 1 || NumberByKey("PARAM_0_TYPE", testFunctInfo, ":", ";") != 8192)
-			Abort "This function does not use ONE string input parameter"
+			IN2G_Abort("This function does not use ONE string input parameter")
 		endif
 	endif
 	if(cmpstr("SampleCorrectFnct", ctrlName) == 0)
 		testFunctInfo = FunctionInfo(varStr)
 		if(strlen(testFunctInfo) < 1)
-			Abort "This is not existing user function"
+			IN2G_Abort("This is not existing user function")
 		endif
 		if(NumberByKey("RETURNTYPE", testFunctInfo, ":", ";") != 4)
-			Abort "This function does not return single variable value"
+			IN2G_Abort("This function does not return single variable value")
 		endif
 		if(NumberByKey("N_PARAMS", testFunctInfo, ":", ";") != 1 || NumberByKey("PARAM_0_TYPE", testFunctInfo, ":", ";") != 8192)
-			Abort "This function does not use ONE string input parameter"
+			IN2G_Abort("This function does not use ONE string input parameter")
 		endif
 	endif
 
@@ -5469,7 +5469,7 @@ Function NI1A_CheckProc(cba) : CheckBoxControl
 	if(StringMatch(ctrlName, "InclMaskCalib2DData"))
 		if(!UseMask)
 			InclMaskCalib2DData = 0
-			DoAlert 0, "Mask is not used, cannot include it in the export file"
+			IN2G_Alert(0, "Mask is not used, cannot include it in the export file")
 		endif
 	endif
 
@@ -5571,7 +5571,7 @@ Function NI1A_CheckProc(cba) : CheckBoxControl
 
 	if(stringmatch("ExpCalib2DData", ctrlName))
 		if(ExpCalib2DData && UseCalib2DData)
-			DoALert/T="Careful on this" 0, "Loading 2D Calibrated data and exporting them at the same time. You can overwrite your 2D data. Make sure you use different output formats or paths!"
+			IN2G_Alert(0, "Loading 2D Calibrated data and exporting them at the same time. You can overwrite your 2D data. Make sure you use different output formats or paths!", title="Careful on this")
 		endif
 		NI1A_TabProc("", 7)
 	endif
@@ -6045,7 +6045,7 @@ Function NI1A_SetupTransparentBeamstop()
 	NVAR   BCX               = root:Packages:Convert2Dto1D:BeamCenterX
 	WAVE/Z Sample            = root:Packages:Convert2Dto1D:CCDImageToConvert
 	if(!WaveExists(Sample))
-		abort "Samples 2D image does not exist, load image in first and then setup this."
+		IN2G_Abort("Samples 2D image does not exist, load image in first and then setup this.")
 	endif
 	//get redius in pixels from user through missing parameter dialog
 	variable BeamstopRadius = TranspBSRadius
@@ -6074,7 +6074,7 @@ Function NI1A_CalcTransUsingTranspBS(FileNameToLoad)
 	WAVE/Z Sample            = root:Packages:Convert2Dto1D:CCDImageToConvert
 	WAVE/Z TranspBeamstopROI = root:Packages:Convert2Dto1D:TranspBeamstopROI
 	if(!WaveExists(Empty) || !WaveExists(Sample))
-		abort "Sample or Empty image does not exist, load images first"
+		IN2G_Abort("Sample or Empty image does not exist, load images first")
 	endif
 	if(!WaveExists(TranspBeamstopROI))
 		//needed ROI wave does not exist, create it
@@ -7579,7 +7579,7 @@ Function NI2T_ReadOrientationFromGlobals(d) // sets d to the reference orientati
 		NumPixX = dimsize(CCDImageToConvert, 0)
 		NumPixY = dimsize(CCDImageToConvert, 1)
 	else
-		abort "Need image to grab the dimensions from"
+		IN2G_Abort("Need image to grab the dimensions from")
 	endif
 	NVAR SDD            = root:Packages:Convert2Dto1D:SampleToCCDDistance
 	NVAR BeamCntrX      = root:Packages:Convert2Dto1D:BeamCenterX
@@ -7631,7 +7631,7 @@ Function NI2T_SaveOrientationToGlobals(d) // sets d to the reference orientation
 		NumPixX = dimsize(CCDImageToConvert, 0)
 		NumPixY = dimsize(CCDImageToConvert, 1)
 	else
-		abort "Need image to grab the dimensions from"
+		IN2G_Abort("Need image to grab the dimensions from")
 	endif
 	NVAR SDD            = root:Packages:Convert2Dto1D:SampleToCCDDistance
 	NVAR BeamCntrX      = root:Packages:Convert2Dto1D:BeamCenterX
@@ -7719,7 +7719,7 @@ Function NI2T_LoadStructure(d) //here we load structure from saved structure in 
 	//IN2G_PrintDebugStatement(IrenaDebugLevel, 5,"")
 	SVAR/Z strStruct = root:Packages:NikaTiltCorrections:NikaDetectorGeometryStr
 	if(!SVAR_Exists(strStruct))
-		ABort "Structure does not exist. Create it first with Beam center & Calibration tool"
+		IN2G_Abort("Structure does not exist. Create it first with Beam center & Calibration tool")
 	endif
 	StructGet/S/B=2 d, strStruct // found structure information, load into geo
 	//NI2T_SaveOrientationToGlobals(d)						// set structure to the values in the geo panel globals

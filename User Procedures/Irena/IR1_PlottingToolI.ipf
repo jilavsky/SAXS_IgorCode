@@ -89,7 +89,7 @@ Function IR1P_MainCheckVersion()
 	DoWindow IR1P_ControlPanel
 	if(V_Flag)
 		if(!IR1_CheckPanelVersionNumber("IR1P_ControlPanel", IR1PversionNumber))
-			DoAlert /T="The plotting tool I panel was created by incorrect version of Irena " 1, "Plotting tool may need to be restarted to work properly. Restart now?"
+			V_flag = IN2G_Alert(1, "Plotting tool may need to be restarted to work properly. Restart now?", title="The plotting tool I panel was created by incorrect version of Irena ")
 			if(V_flag==1)
 				//Execute/P("IR1P_GeneralPlotTool()")
 				IR1P_GeneralPlotTool()
@@ -420,7 +420,7 @@ Function IR1P_InputPanelButtonProc(ctrlName) : ButtonControl
 			IR1P_RecordDataForGraph()
 			//print "Added "+DFloc+" to plotting tool"
 		else
-			Abort "Data not selected properly"
+			IN2G_Abort("Data not selected properly")
 		endif
 		//print GetRTStackInfo(2)
 		if(!stringmatch(GetRTStackInfo(2),"IR2S_CallWithPlottingToolII"))	//calling from Scripting tool...
@@ -435,7 +435,7 @@ Function IR1P_InputPanelButtonProc(ctrlName) : ButtonControl
 		if (IsAllAllRight)
 			IR1P_CreateGraph()
 		else
-			Abort "Data not selected properly"
+			IN2G_Abort("Data not selected properly")
 		endif
 		DoWIndow/F IR1P_ControlPanel
 	endif
@@ -446,7 +446,7 @@ Function IR1P_InputPanelButtonProc(ctrlName) : ButtonControl
 		if (IsAllAllRight)
 			IR1P_Create3DGraph()
 		else
-			Abort "Data not selected properly"
+			IN2G_Abort("Data not selected properly")
 		endif
 		DoWIndow/F IR1P_ControlPanel
 	endif
@@ -456,7 +456,7 @@ Function IR1P_InputPanelButtonProc(ctrlName) : ButtonControl
 		if (IsAllAllRight)
 			IR1P_CreateCountourGraph()
 		else
-			Abort "Data not selected properly"
+			IN2G_Abort("Data not selected properly")
 		endif
 		DoWIndow/F IR1P_ControlPanel
 	endif
@@ -469,7 +469,7 @@ Function IR1P_InputPanelButtonProc(ctrlName) : ButtonControl
 		if (IsAllAllRight)
 			IR1P_GizmoCreate3DGizmoGraph()
 		else
-			Abort "Data not selected properly"
+			IN2G_Abort("Data not selected properly")
 		endif
 		DoWIndow/F IR1P_ControlPanel
 	endif
@@ -764,7 +764,7 @@ Function IR1P_GuessFitParam()
 	Wave/Z CursorAWave = CsrWaveRef(A, "GeneralGraph")
 	Wave/Z CursorBWave = CsrWaveRef(B, "GeneralGraph")
 	if(!WaveExists(CursorAWave) || !WaveExists(CursorBWave) || cmpstr(NameOfWave(CursorAWave),NameOfWave(CursorBWave))!=0)
-		Abort "The cursors are not set properly - they are not in the graph or not on the same wave"
+		IN2G_Abort("The cursors are not set properly - they are not in the graph or not on the same wave")
 	endif
 	Wave CursorAXWave= CsrXWaveRef(A, "GeneralGraph")
 
@@ -814,7 +814,7 @@ Function IR1P_DoFitting()
 	Wave/Z CursorAWave = CsrWaveRef(A, "GeneralGraph")
 	Wave/Z CursorBWave = CsrWaveRef(B, "GeneralGraph")
 	if(!WaveExists(CursorAWave) || !WaveExists(CursorBWave) || cmpstr(NameOfWave(CursorAWave),NameOfWave(CursorBWave))!=0)
-		Abort "The cursors are not set properly - they are not in the graph or not on the same wave"
+		IN2G_Abort("The cursors are not set properly - they are not in the graph or not on the same wave")
 	endif
 	Wave CursorAXWave= CsrXWaveRef(A, "GeneralGraph")
 	string TagName= UniqueName("IR1P_TagName",14,0,"GeneralGraph")
@@ -847,10 +847,10 @@ Function IR1P_DoFitting()
 	endif
 	if(cmpstr(FittingSelectedFitFunction,"Area under curve")==0)	
 		if(!(strlen(CsrWave(A,"GeneralGraph"))>0) || !(strlen(CsrWave(B,"GeneralGraph"))>0) )
-			abort "Cursors not set"
+			IN2G_Abort("Cursors not set")
 		endif		
 		if(cmpstr(CsrWave(A,"GeneralGraph"),CsrWave(B,"GeneralGraph"))!=0) 
-			abort "Cursors not set on the same waves"
+			IN2G_Abort("Cursors not set on the same waves")
 		endif		
 		//print CsrWaveRef(A,"GeneralGraph")
 		wave MyXWave=CsrXWaveRef(A,"GeneralGraph")
@@ -874,7 +874,7 @@ Function IR1P_DoFitting()
 		if (V_FitError!=0)	//there was error in fitting
 			RemoveFromGraph $("fit_"+NameOfWave(CursorAWave))
 			beep
-			Abort "Fitting error, check starting parameters and fitting limits" 
+			IN2G_Abort("Fitting error, check starting parameters and fitting limits") 
 		endif
 		Wave W_sigma
 		TagText = "Fitted Porod  "+FittingFunctionDescription+" \r PC = "+num2str(W_coef[0])+"\r Background = "+num2str(W_coef[1])
@@ -908,7 +908,7 @@ Function IR1P_DoFitting()
 		if (V_FitError!=0)	//there was error in fitting
 			RemoveFromGraph $("fit_"+NameOfWave(CursorAWave))
 			beep
-			Abort "Fitting error, check starting parameters and fitting limits" 
+			IN2G_Abort("Fitting error, check starting parameters and fitting limits") 
 		endif
 		Wave W_sigma
 		TagText = "Fitted Guinier  "+FittingFunctionDescription+" \r G = "+num2str(W_coef[0])+"\r Rg = "+num2str(W_coef[1])
@@ -2244,7 +2244,7 @@ Function IR1P_SaveIrena1Macro()
 	SVAR ListOfDataFormating=root:Packages:GeneralplottingTool:ListOfDataFormating
 	SVAR NewStoredGraphName=root:Packages:GeneralplottingTool:NewStoredGraphName
 	if(strlen(NewStoredGraphName)<=0)
-		Abort "Input name first, please"
+		IN2G_Abort("Input name first, please")
 	endif
 
 	string StringToSave=""
@@ -2327,7 +2327,7 @@ EndMacro
 Function IR1P_GizmoCreate3DGizmoGraph()
 
 	if(!IR1P_GizmoFunctionality())
-		Abort "The graphic card of your system is insufficient for Gizmo functionality. You need to get better graphic card before using Gizmo."
+		IN2G_Abort("The graphic card of your system is insufficient for Gizmo functionality. You need to get better graphic card before using Gizmo.")
 	endif
 
 	IR1P_GizmoCreatePanel()
@@ -2606,7 +2606,7 @@ Function IR1P_genGraphCreateDataGizmo()
       print "the calculations needed for Gizmo just take too long time. Wait (it can take 10 minutes on my test case!)" 		
 	NumberOfWaves=ItemsInList(ListOfDataFolderNames)
 	if(NumberOfWaves<2)
-		abort "Not enough data in the tool, need at least 3 data sets"
+		IN2G_Abort("Not enough data in the tool, need at least 3 data sets")
 	endif
 	variable NumberOfQPoints=0
 	For(i=0;i<NumberOfWaves;i+=1)

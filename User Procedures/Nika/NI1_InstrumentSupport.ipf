@@ -103,7 +103,7 @@ Function NI1_RSoXSLoadI0()
 	variable PolarizationLocal
 	NVAR PolarizationValue = root:Packages:Nika_RSoXS:PolarizationValue
 	if(!WaveExists(EPU_Polarization))
-		abort "Loaded waves seem incorrect"
+		IN2G_Abort("Loaded waves seem incorrect")
 	else
 		if(PolarizationValue < 0)
 			PolarizationLocal = EPU_Polarization[0]
@@ -145,7 +145,7 @@ Function NI1_RSoXSLoadI0()
 		Label left, "CorrectionGraph"
 		Label bottom, "Beamline energy [eV]"
 	else
-		DoAlert/T="Did not find data" 0, "Please check wave names selections"
+		IN2G_Alert(0, "Please check wave names selections", title="Did not find data")
 	endif
 
 	setDataFolder OldDf
@@ -157,7 +157,7 @@ Function NI1_RSoXSFindCorrectionFactor(SampleName)
 
  	WAVE/Z w2D = root:Packages:Convert2Dto1D:CCDImageToConvert
 	if(!WaveExists(w2D))
-		Abort "Image file not found "
+		IN2G_Abort("Image file not found ")
 	endif
 	string OldNOte = note(w2D)
 	//Mono Energy
@@ -176,7 +176,7 @@ Function NI1_RSoXSFindNormalFactor(SampleName)
 
  	WAVE/Z w2D = root:Packages:Convert2Dto1D:CCDImageToConvert
 	if(!WaveExists(w2D))
-		Abort "Image file not found "
+		IN2G_Abort("Image file not found ")
 	endif
 	string OldNOte = note(w2D)
 	//Mono Energy
@@ -190,7 +190,7 @@ Function NI1_RSoXSFindNormalFactor(SampleName)
 	WAVE/Z CorrectionFactor = $("root:Packages:Nika_RSoXS:CorrectionFactor_pol" + num2str(PolarizationLocal))
 	WAVE/Z Beamline_Energy  = $("root:Packages:Nika_RSoXS:Beamline_Energy_pol" + num2str(PolarizationLocal))
 	if(!WaveExists(Beamline_Energy) || !WaveExists(CorrectionFactor))
-		abort "Did not find Correction factor values, cannot continue"
+		IN2G_Abort("Did not find Correction factor values, cannot continue")
 	endif
 	variable result = SampleExposure * SampleI0 * CorrectionFactor[BinarySearchInterp(Beamline_Energy, Energy)]
 	print "Read Exposure time and I0 from image and Correction factor from file : CorrectionFactor_pol" + num2str(PolarizationLocal) + "  and got value = " + num2str(result)
@@ -548,7 +548,7 @@ Function NI1_RSoXSCopyDarkOnImport()
 		Duplicate/O DarkFieldData, $("DarkFieldData_" + ReplaceString(".", num2str(ExposureTime), "p"))
 		print "Imported Dark field and stored as :" + ("DarkFieldData_" + ReplaceString(".", num2str(ExposureTime), "p"))
 	else
-		abort "Dark data to store do not exist"
+		IN2G_Abort("Dark data to store do not exist")
 	endif
 
 End
@@ -569,7 +569,7 @@ Function NI1_RSoXSRestoreDarkOnImport()
 		//Duplicate/O DarkFieldData, $("DarkFieldData_"+ReplaceString(".", num2str(ExposureTime),"p"))
 		print "Restored Dark field from file : " + ExpectedDarkname
 	else
-		abort "Dark data with needed Exposure time : " + num2str(SampleTime) + " do not exist"
+		IN2G_Abort("Dark data with needed Exposure time : " + num2str(SampleTime) + " do not exist")
 	endif
 
 End
@@ -745,12 +745,12 @@ Function NI1A_CorrectDataPerUserReqA(orientation)
 	//little checking here...
 	if(UseMask)
 		if(!WaveExists(MaskWave) || DimSize(MaskWave, 0) != DimSize(DataWave, 0) || DimSize(MaskWave, 1) != DimSize(DataWave, 1))
-			abort "Mask problem - either does not exist or has differnet dimensions that data "
+			IN2G_Abort("Mask problem - either does not exist or has differnet dimensions that data ")
 		endif
 	endif
 	if(UseDarkField && !UseCalib2DData)
 		if(!WaveExists(DarkCurrentWave) || DimSize(DarkCurrentWave, 0) != DimSize(DataWave, 0) || DimSize(DarkCurrentWave, 1) != DimSize(DataWave, 1))
-			abort "Dark field problem - either does not exist or has differnet dimensions that data "
+			IN2G_Abort("Dark field problem - either does not exist or has differnet dimensions that data ")
 		endif
 	endif
 
@@ -1121,25 +1121,25 @@ Function NI1_TPASetup() //this will setup support for data with TPA/XML file for
 		string sampleNote = note(image)
 		string ImageType  = StringByKey("DataFileType", sampleNote, "=", ";")
 		if(stringmatch(ImageType, "TPA/XML"))
-			DoAlert 1, "Found TPA Image loaded, do you want to read information from the header to Nika?"
+			V_flag = IN2G_Alert(1, "Found TPA Image loaded, do you want to read information from the header to Nika?")
 			if(V_FLag == 1) //yes...
 				Wavelength          = NumberByKey("Lambda", sampleNote, "=", ";")
 				XrayEnergy          = 12.39842 / Wavelength
 				SampleToCCDdistance = NumberByKey("Detector_Distance", sampleNote, "=", ";")
 				BeamCenterX         = NumberByKey("X0", sampleNote, "=", ";")
 				BeamCenterY         = NumberByKey("Y", sampleNote, "=", ";") - NumberByKey("Y0", sampleNote, "=", ";")
-				DoALert 0, "Parameters, paths and lookup functions for TPA/XML have been loaded"
+				IN2G_Alert(0, "Parameters, paths and lookup functions for TPA/XML have been loaded")
 			endif
 		else
 			NI1A_ButtonProc("Select2DDataPath")
 			NI1A_ButtonProc("SelectMaskDarkPath")
-			DoAlert 0, "Please load TPA type image and rerun the same macro to load instrument parameters from the header"
+			IN2G_Alert(0, "Please load TPA type image and rerun the same macro to load instrument parameters from the header")
 		endif
 	endif
 	if(!WaveExists(image))
 		NI1A_ButtonProc("Select2DDataPath")
 		NI1A_ButtonProc("SelectMaskDarkPath")
-		DoAlert 0, "Please load TPA type image and rerun the same macro to load instrument parameters from the header"
+		IN2G_Alert(0, "Please load TPA type image and rerun the same macro to load instrument parameters from the header")
 	endif
 
 End
@@ -1153,7 +1153,7 @@ Function NI1_TPAGetTranmsission(fileName)
 	WAVE/Z CCDImageToConvert = root:Packages:Convert2Dto1D:CCDImageToConvert
 	//wave/Z EmptyData = root:Packages:Convert2Dto1D:EmptyData
 	if(!WaveExists(CCDImageToConvert)) // || !WaveExists(EmptyData))
-		abort "Needed area data do not exist. Load Sample data before going further"
+		IN2G_Abort("Needed area data do not exist. Load Sample data before going further")
 	endif
 	string sampleNote = note(CCDImageToConvert)
 	//string emptyNote=note(EmptyData)
@@ -1170,7 +1170,7 @@ Function NI1_TPAGetThickness(fileName)
 	WAVE/Z CCDImageToConvert = root:Packages:Convert2Dto1D:CCDImageToConvert
 	//wave/Z EmptyData = root:Packages:Convert2Dto1D:EmptyData
 	if(!WaveExists(CCDImageToConvert)) // || !WaveExists(EmptyData))
-		abort "Needed area data do not exist. Load Sample data before going further"
+		IN2G_Abort("Needed area data do not exist. Load Sample data before going further")
 	endif
 	string sampleNote = note(CCDImageToConvert)
 	//string emptyNote=note(EmptyData)
@@ -1236,7 +1236,7 @@ Function NI1_SSRLSetup() //this will setup support for SSRLMatSAXS
 	NI1A_ButtonProc("Select2DDataPath")
 	NI1A_ButtonProc("SelectMaskDarkPath")
 
-	DoALert 0, "Parameters, paths and lookup functions for SSRL Mat SAXS have been loaded"
+	IN2G_Alert(0, "Parameters, paths and lookup functions for SSRL Mat SAXS have been loaded")
 End
 
 //*******************************************************************************************************************************************
@@ -1248,7 +1248,7 @@ Function NI1_SSRLGetTranmsission(fileName)
 	WAVE/Z CCDImageToConvert = root:Packages:Convert2Dto1D:CCDImageToConvert
 	WAVE/Z EmptyData         = root:Packages:Convert2Dto1D:EmptyData
 	if(!WaveExists(CCDImageToConvert) || !WaveExists(EmptyData))
-		abort "Needed area data do not exist. Load Sample2D and Empty2D before going further"
+		IN2G_Abort("Needed area data do not exist. Load Sample2D and Empty2D before going further")
 	endif
 	string   sampleNote  = note(CCDImageToConvert)
 	string   emptyNote   = note(EmptyData)
@@ -1268,7 +1268,7 @@ Function NI1_SSRLGetSampleI0(fileName)
 	string fileName
 	WAVE/Z CCDImageToConvert = root:Packages:Convert2Dto1D:CCDImageToConvert
 	if(!WaveExists(CCDImageToConvert))
-		abort "Needed area data do not exist. Load Sample2D before going further"
+		IN2G_Abort("Needed area data do not exist. Load Sample2D before going further")
 	endif
 	string   sampleNote  = note(CCDImageToConvert)
 	variable ICpresampSa = NumberByKey("ICpresamp", sampleNote, "=", ";")
@@ -1284,7 +1284,7 @@ Function NI1_SSRLGetEmptyI0(fileName)
 	string fileName
 	WAVE/Z EmptyData = root:Packages:Convert2Dto1D:EmptyData
 	if(!WaveExists(EmptyData))
-		abort "Needed area data do not exist. Load Empty2D before going further"
+		IN2G_Abort("Needed area data do not exist. Load Empty2D before going further")
 	endif
 	string   sampleNote  = note(EmptyData)
 	variable ICpresampEm = NumberByKey("ICpresamp", sampleNote, "=", ";")
@@ -1490,7 +1490,7 @@ Function NI1_12IDC_ParsegoldMask(CommandLine, MakeMask)
 		SetDataFolder root:Packages:Convert2Dto1D:
 		WAVE/Z CCDImage = root:Packages:Convert2Dto1D:CCDImageToConvert
 		if(!WaveExists(CCDImage))
-			DoAlert/T="CCD image not found, we need one to create mask" 0, "In next dialog select any one from tiff files you will be reducing. All we need is correct image size."
+			IN2G_Alert(0, "In next dialog select any one from tiff files you will be reducing. All we need is correct image size.", title="CCD image not found, we need one to create mask")
 			//print "Mask was not created, first load image and then try again"
 			ImageLoad/P=Convert2Dto1DDataPath/T=tiff/Q/O/N=M_ROIMask
 			//Make/O/B/U/N=(1024,1024) root:Packages:Convert2Dto1D:M_ROIMask
@@ -2524,7 +2524,7 @@ Function NI1_12IDBGetUserInput() //todo: some error handling...
 	elseif(StringMatch(UsingWhat, "WAXS"))
 		APS12IDBGeometry = "WAXS"
 	else
-		abort "Wrong folder with data selected, this folder is not called SAXS or WAXS"
+		IN2G_Abort("Wrong folder with data selected, this folder is not called SAXS or WAXS")
 	endif
 	//now what type of files are we using?
 	string ListOfTifFiles  = IndexedFile(Convert2Dto1DDataPath, -1, ".tif")
@@ -2534,7 +2534,7 @@ Function NI1_12IDBGetUserInput() //todo: some error handling...
 	elseif(itemsInList(ListOfHDF5Files) > 0)
 		APS12IDBDataType = "Nexus"
 	else
-		abort "Unknown image data file type. Can read tif or hdf (Nexus) only."
+		IN2G_Abort("Unknown image data file type. Can read tif or hdf (Nexus) only.")
 	endif
 
 	string ListOfBMPFiles
@@ -2591,7 +2591,7 @@ Function NI1_12IDBGetUserInput() //todo: some error handling...
 				if(V_Flag)
 					print ":Loaded succesfully mask file from " + MaskPathStr + SelectedMaskFile
 				else
-					DoALert/T="Could not load Mask file" 0, "Could not load selected file with mask, you need to create mask manually"
+					IN2G_Alert(0, "Could not load selected file with mask, you need to create mask manually", title="Could not load Mask file")
 					UseMask = 0
 				endif
 				WAVE LoadedmaskImage = TMPBMPMask
@@ -2659,7 +2659,7 @@ Function NI1_12IDBGetUserInput() //todo: some error handling...
 				if(V_Flag)
 					print ":Loaded succesfully mask file from " + MaskPathStr + SelectedMaskFile
 				else
-					DoALert/T="Could not load Mask file" 0, "Could not load selected file with mask, you need to create mask manually"
+					IN2G_Alert(0, "Could not load selected file with mask, you need to create mask manually", title="Could not load Mask file")
 					UseMask = 0
 				endif
 				WAVE LoadedmaskImage = TMPBMPMask
@@ -2710,7 +2710,7 @@ Function/S NI1_12IDBLoadTXTMetadata(PathStr, FileNameToLoad)
 	open/R/T="????"/P=LogFilesPath/Z refNum as FileNameToLoad
 	if(V_flag != 0)
 		close refNum
-		Abort "Metadata import failed"
+		IN2G_Abort("Metadata import failed")
 	else //open succesful
 		do
 			FreadLine refNum, OneLineStr
@@ -2825,7 +2825,7 @@ Function NI1_12IDBGetTranmsission(fileName)
 	WAVE/Z CCDImageToConvert = root:Packages:Convert2Dto1D:CCDImageToConvert
 	WAVE/Z EmptyData         = root:Packages:Convert2Dto1D:EmptyData
 	if(!WaveExists(CCDImageToConvert) || !WaveExists(EmptyData))
-		abort "Needed Images do not exist. Load Sample and Emty data before going further"
+		IN2G_Abort("Needed Images do not exist. Load Sample and Emty data before going further")
 	endif
 	string sampleNote = note(CCDImageToConvert)
 	sampleNote = ReplaceString(" ", sampleNote, "")
@@ -2847,7 +2847,7 @@ Function NI1_12IDBNexGetTranmsission(fileName)
 	WAVE/Z CCDImageToConvert = root:Packages:Convert2Dto1D:CCDImageToConvert
 	WAVE/Z EmptyData         = root:Packages:Convert2Dto1D:EmptyData
 	if(!WaveExists(CCDImageToConvert) || !WaveExists(EmptyData))
-		abort "Needed Images do not exist. Load Sample and Emty data before going further"
+		IN2G_Abort("Needed Images do not exist. Load Sample and Emty data before going further")
 	endif
 	string sampleNote = note(CCDImageToConvert)
 	sampleNote = ReplaceString(" ", sampleNote, "")
@@ -2868,7 +2868,7 @@ Function NI1_12IDBGetSampleBS(fileName)
 	WAVE/Z CCDImageToConvert = root:Packages:Convert2Dto1D:CCDImageToConvert
 	//wave/Z EmptyData = root:Packages:Convert2Dto1D:EmptyData
 	if(!WaveExists(CCDImageToConvert)) // || !WaveExists(EmptyData))
-		abort "Needed Image do not exist. Load Sample data before going further"
+		IN2G_Abort("Needed Image do not exist. Load Sample data before going further")
 	endif
 	string sampleNote = note(CCDImageToConvert)
 	sampleNote = ReplaceString(" ", sampleNote, "")
@@ -2889,7 +2889,7 @@ Function NI1_12IDBGetSampleI0(fileName)
 	WAVE/Z CCDImageToConvert = root:Packages:Convert2Dto1D:CCDImageToConvert
 	//wave/Z EmptyData = root:Packages:Convert2Dto1D:EmptyData
 	if(!WaveExists(CCDImageToConvert)) // || !WaveExists(EmptyData))
-		abort "Needed Image do not exist. Load Sample data before going further"
+		IN2G_Abort("Needed Image do not exist. Load Sample data before going further")
 	endif
 	string sampleNote = note(CCDImageToConvert)
 	sampleNote = ReplaceString(" ", sampleNote, "")
@@ -2909,7 +2909,7 @@ Function NI1_12IDBNexGetSampleI0(fileName)
 	WAVE/Z CCDImageToConvert = root:Packages:Convert2Dto1D:CCDImageToConvert
 	//wave/Z EmptyData = root:Packages:Convert2Dto1D:EmptyData
 	if(!WaveExists(CCDImageToConvert)) // || !WaveExists(EmptyData))
-		abort "Needed Image do not exist. Load Sample data before going further"
+		IN2G_Abort("Needed Image do not exist. Load Sample data before going further")
 	endif
 	string sampleNote = note(CCDImageToConvert)
 	sampleNote = ReplaceString(" ", sampleNote, "")
@@ -2930,7 +2930,7 @@ Function NI1_12IDBGetEmptyI0(fileName)
 	//wave/Z CCDImageToConvert = root:Packages:Convert2Dto1D:CCDImageToConvert
 	WAVE/Z EmptyData = root:Packages:Convert2Dto1D:EmptyData
 	if(!WaveExists(EmptyData)) // || !WaveExists(EmptyData))
-		abort "Needed Image do not exist. Load Empty data before going further"
+		IN2G_Abort("Needed Image do not exist. Load Empty data before going further")
 	endif
 	//string sampleNote=note(CCDImageToConvert)
 	//sampleNote = ReplaceString(" ", sampleNote, "")
@@ -2951,7 +2951,7 @@ Function NI1_12IDBNexGetEmptyI0(fileName)
 	//wave/Z CCDImageToConvert = root:Packages:Convert2Dto1D:CCDImageToConvert
 	WAVE/Z EmptyData = root:Packages:Convert2Dto1D:EmptyData
 	if(!WaveExists(EmptyData)) // || !WaveExists(EmptyData))
-		abort "Needed Image do not exist. Load Empty data before going further"
+		IN2G_Abort("Needed Image do not exist. Load Empty data before going further")
 	endif
 	//string sampleNote=note(CCDImageToConvert)
 	//sampleNote = ReplaceString(" ", sampleNote, "")
@@ -2989,16 +2989,16 @@ Function/S NI1_12IDBLoadMetadata(FileNameToLoad, LoadedWvHere)
 		usingWhat = "WAXS"
 	elseif(StringMatch(FileNameToLoad[0], "P"))
 		usingWhat = "PE"
-		abort "Do not know what to do with PE detectors yet. Fix me"
+		IN2G_Abort("Do not know what to do with PE detectors yet. Fix me")
 	else
-		abort "Unknown type of data used, fix me first"
+		IN2G_Abort("Unknown type of data used, fix me first")
 	endif
 	variable refNum, err
 	string OneLineStr, MetadataString = "", newWaveNOte = ""
 	open/R/T="????"/P=LogFilesPath/Z refNum as LogFileName
 	if(V_flag != 0)
 		close refNum
-		Abort "Metadata import failed"
+		IN2G_Abort("Metadata import failed")
 	else //open succesful
 		do
 			FreadLine refNum, OneLineStr
@@ -3035,13 +3035,13 @@ Function/S NI1_12IDBProcessMetadata(which, MetadataString, LoadedWvHere)
 	//check that needed metadata are actually there or bail out on users...
 	if(StringMatch(which, "SAXS")) //require SAXS data
 		if(!stringmatch(MetadataString, "*SAXS Detector*"))
-			DoAlert 0, "Metadata do not contain SAXS part"
+			IN2G_Alert(0, "Metadata do not contain SAXS part")
 			return ""
 		endif
 	endif
 	if(StringMatch(which, "WAXS")) //require SAXS data
 		if(!stringmatch(MetadataString, "*WAXS Detector*"))
-			DoAlert 0, "Metadata do not contain WAXS part"
+			IN2G_Alert(0, "Metadata do not contain WAXS part")
 			return ""
 		endif
 	endif

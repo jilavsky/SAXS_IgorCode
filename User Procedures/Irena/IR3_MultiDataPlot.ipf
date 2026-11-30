@@ -48,7 +48,7 @@ Function IR3L_MainCheckVersion()
 	DoWindow IR3L_MultiSamplePlotPanel
 	if(V_Flag)
 		if(!IR1_CheckPanelVersionNumber("IR3L_MultiSamplePlotPanel", IR3LversionNumber))
-			DoAlert/T="The Multi Data Plots panel was created by incorrect version of Irena " 1, "Multi Data Plots may need to be restarted to work properly. Restart now?"
+			V_flag = IN2G_Alert(1, "Multi Data Plots may need to be restarted to work properly. Restart now?", title="The Multi Data Plots panel was created by incorrect version of Irena ")
 			if(V_flag == 1)
 				KillWIndow/Z IR3L_MultiSamplePlotPanel
 				IR3L_MultiSamplePlot()
@@ -815,13 +815,13 @@ static Function IR3L_AppendData(FolderNameStr)
 			WAVE/Z   GuinierRg  = root:GuinierFitResults:GuinierRg
 			if(!WaveExists(SampleName) || !WaveExists(GuinierI0) || !WaveExists(GuinierRg))
 				SetDataFolder OldDf
-				Abort "Guinier results not found. In order to use this data type, you need to save results from Guinier fit using Simple Fits tool for all data you want to plot"
+				IN2G_Abort("Guinier results not found. In order to use this data type, you need to save results from Guinier fit using Simple Fits tool for all data you want to plot")
 			endif
 			variable I0 = IR3L_LookUpValueForWaveName(DataFolderName, SampleName, GuinierI0)
 			variable Rg = IR3L_LookUpValueForWaveName(DataFolderName, SampleName, GuinierRg)
 			if(numtype(I0) || numtype(Rg))
 				SetDataFolder OldDf
-				Abort "Could not find Guinier results for " + DataFolderName + " in the Guinier fit results from Simple fit."
+				IN2G_Abort("Could not find Guinier results for " + DataFolderName + " in the Guinier fit results from Simple fit.")
 			endif
 			Duplicate/O SourceIntWv, $(DataFolderName + possiblyQUoteName("DLKratky_" + IntensityWaveName))
 			Duplicate/O SourceQWv, $(DataFolderName + possiblyQUoteName("DLKratky_" + QWavename))
@@ -1536,7 +1536,7 @@ static Function IR3L_SetPlotLegends() //this function will set axis legends and 
 	endswitch
 
 	if(!CanDoLinearization && !StringMatch(SelectedDataPlot, "X-Y (q-Int, etc.)")) //abort and warn user, if linearization plots are nto possible...
-		Abort "Selected input data type is not compatible with selected plot type. Cannot create " + SelectedDataPlot + " for " + InputDataType + "  Linearization plots are only for QRS and USAXS desmeared data"
+		IN2G_Abort("Selected input data type is not compatible with selected plot type. Cannot create " + SelectedDataPlot + " for " + InputDataType + "  Linearization plots are only for QRS and USAXS desmeared data")
 	endif
 End
 
@@ -1834,7 +1834,7 @@ Function IR3L_ConvertXYto3DPlot(string WindowName, string WhichGraph)
 		AutoPositionWindow/M=0/R=IR3L_MultiSamplePlotPanel $(NewGraphName)
 		IR3L_OpenLabelCOntrols(NewGraphName)
 	elseif(StringMatch(WhichGraph, "Gizmo"))
-		DoAlert/T="Unfinished feature" 0, "This is unfinished feature. If you really need to use it, contact author of the software."
+		IN2G_Alert(0, "This is unfinished feature. If you really need to use it, contact author of the software.", title="Unfinished feature")
 		//		if(!IR1P_GizmoFunctionality())
 		//			Abort "The graphic card of your system is insufficient for Gizmo functionality. You need to get better graphic card before using Gizmo."
 		//		endif

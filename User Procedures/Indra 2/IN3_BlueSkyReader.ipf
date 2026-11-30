@@ -146,11 +146,11 @@ Function IR3BS_InitServer()
 	ListOfCatalogs = ""
 	URLRequest/Z url=TempAddress
 	if(V_Flag != 0)
-		abort "Server not available"
+		IN2G_Abort("Server not available")
 	endif
 	JSONXOP_Parse/Z (S_serverResponse)
 	if(V_Flag != 0)
-		abort "Cannot parse server response"
+		IN2G_Abort("Cannot parse server response")
 	endif
 	jsonId = V_Value
 	//print jsonID
@@ -425,12 +425,12 @@ Function IN3BS_ImportDataAndPlot(variable selRow, variable saveTheData, variable
 	print TempAddress
 	URLRequest/Z url=TempAddress
 	if(V_Flag != 0)
-		abort "Server not available"
+		IN2G_Abort("Server not available")
 	endif
 	JSONXOP_Parse/Z (S_serverResponse)
 	if(V_Flag != 0)
 		print S_serverResponse
-		abort "Cannot parse server response"
+		IN2G_Abort("Cannot parse server response")
 	endif
 	variable jsonId = V_Value
 	//if we need to check how the json looks like, this will dump the json to history as formatted string
@@ -452,7 +452,7 @@ Function IN3BS_ImportDataAndPlot(variable selRow, variable saveTheData, variable
 	WAVE/T Keys = JSON_GetKeys(jsonID, "") //if we use /node/full, we get back only the data, no metadata...
 	if(numpnts(Keys) < 2)
 		JSONXOP_Release jsonId
-		abort "Cannot parse response, server not returning meanigful data yet"
+		IN2G_Abort("Cannot parse response, server not returning meanigful data yet")
 	endif
 	//print keys		gives   '_free_'[0]= {"PD_USAXS","a_stage_r","a_stage_r_user_setpoint","scaler0_time"}
 	SVAR XaxisStr    = root:Packages:Irena:BlueSkySamplePlot:XaxisStr
@@ -719,11 +719,11 @@ Function IR3BS_InitCatalog()
 	//print TempAddress
 	URLRequest/Z url=TempAddress
 	if(V_Flag != 0)
-		abort "Server not available"
+		IN2G_Abort("Server not available")
 	endif
 	JSONXOP_Parse/Z (S_serverResponse)
 	if(V_Flag != 0)
-		abort "Cannot parse server response"
+		IN2G_Abort("Cannot parse server response")
 	endif
 	variable jsonId = V_Value
 	//debug commands:
@@ -743,14 +743,14 @@ Function IR3BS_InitCatalog()
 	timerRefNum = StartMSTimer
 	URLRequest/Z url=TempAddress
 	if(V_Flag != 0)
-		abort "Server not available"
+		IN2G_Abort("Server not available")
 	endif
 	microSeconds = StopMSTimer(timerRefNum)
 	Print microSeconds / 1e6, "secs to get 100 record from " + TempAddress
 
 	JSONXOP_Parse/Z (S_serverResponse)
 	if(V_Flag != 0)
-		abort "Cannot parse server response"
+		IN2G_Abort("Cannot parse server response")
 	endif
 	jsonId = V_Value
 	//JSONXOP_Dump/IND=3 jsonId
@@ -1124,12 +1124,12 @@ Function IR3BS_GetJSONScanData()
 		print TempAddress
 		URLRequest/Z url=TempAddress
 		if(V_Flag != 0)
-			abort "Server not available"
+			IN2G_Abort("Server not available")
 		endif
 		//print S_serverResponse
 		JSONXOP_Parse/Z (S_serverResponse)
 		if(V_Flag != 0)
-			abort "Cannot parse server response"
+			IN2G_Abort("Cannot parse server response")
 		endif
 		variable jsonId = V_Value
 		//debug commands:

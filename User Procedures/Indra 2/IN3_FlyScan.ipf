@@ -114,7 +114,7 @@ Function IN3_FlyScanCheckVersion()
 	DoWindow USAXSDataReduction
 	if(V_Flag)
 		if(!IN3_CheckPanelVersionNumber("IN3_FlyScanImportPanel", IN3_FlyImportVersionNumber))
-			DoAlert/T="The Fly Scan Import panel was created by incorrect version of Indra " 1, "FlyScan Import needs to be restarted to work properly. Restart now?"
+			V_flag = IN2G_Alert(1, "FlyScan Import needs to be restarted to work properly. Restart now?", title="The Fly Scan Import panel was created by incorrect version of Indra ")
 			if(V_flag == 1)
 				KillWIndow/Z USAXSDataReduction
 				//IN3_NewMain()
@@ -564,7 +564,7 @@ Function/S IN3_FSConvertToUSAXS(string RawFolderWithData, string origFileName)
 		ListOfExistingFolders = DataFolderDir(1)
 		NVAR OverWriteExistingData = root:Packages:Indra3:OverWriteExistingData
 		if(StringMatch(IN2G_ConvertDataDirToList(ListOfExistingFolders), "*" + IN2G_RemoveExtraQuote(FileName, 1, 1) + ";*") && (OverWriteExistingData == 0))
-			DoAlert/T="Non unique name alert..." 1, "USAXS Folder with " + FileName + " name already found, Overwrite?"
+			Variable V_flag = IN2G_Alert(1, "USAXS Folder with " + FileName + " name already found, Overwrite?", title="Non unique name alert...")
 			if(V_Flag != 1)
 				return ""
 			endif
@@ -590,7 +590,7 @@ Function/S IN3_FSConvertToUSAXS(string RawFolderWithData, string origFileName)
 			Redimension/D/N=(AR_pulses[0]) ArValues
 			ArValues[1, numpnts(ArValues) - 1] = (ArValues[p] + ArValues[p - 1]) / 2 // shift to have mean AR value for each point and not the end of the AR value, when the system advanced to next point.
 			if(numpnts(MeasTime) < (numpnts(ArValues) - 2))
-				Abort "Failed scan"
+				IN2G_Abort("Failed scan")
 			elseif(numpnts(MeasTime) == (numpnts(ArValues) - 1))
 				DeletePoints 0, 1, ArValues
 			elseif(numpnts(MeasTime) == (numpnts(ArValues) - 2))
@@ -806,7 +806,7 @@ Function/S IN3_FSConvertToUSAXS(string RawFolderWithData, string origFileName)
 		ListOfExistingFolders = DataFolderDir(1)
 		NVAR OverWriteExistingData = root:Packages:Indra3:OverWriteExistingData
 		if(StringMatch(IN2G_ConvertDataDirToList(ListOfExistingFolders), "*" + IN2G_RemoveExtraQuote(FileName, 1, 1) + ";*") && (OverWriteExistingData == 0))
-			DoAlert/T="Non unique name alert..." 1, "USAXS Folder with " + FileName + " name already found, Overwrite?"
+			V_flag = IN2G_Alert(1, "USAXS Folder with " + FileName + " name already found, Overwrite?", title="Non unique name alert...")
 			if(V_Flag != 1)
 				return ""
 			endif
@@ -816,7 +816,7 @@ Function/S IN3_FSConvertToUSAXS(string RawFolderWithData, string origFileName)
 		//reading Time failed?
 		if(WaveType(TimeWv, 1) != 1)
 			SetDataFolder saveDF
-			Abort "Struk data read failure found in the file for sample :" + UserSampleName + ", these data are unusable, aborting"
+			IN2G_Abort("Struk data read failure found in the file for sample :" + UserSampleName + ", these data are unusable, aborting")
 		endif
 		Duplicate/O TimeWv, MeasTime
 		Duplicate/O I0Wv, Monitor
@@ -862,7 +862,7 @@ Function/S IN3_FSConvertToUSAXS(string RawFolderWithData, string origFileName)
 				endif
 			else
 				SetDataFolder saveDF
-				Abort "Unknown data collection method"
+				IN2G_Abort("Unknown data collection method")
 			endif
 		endif
 		Duplicate/O ArValues, Ar_encoder
@@ -1177,7 +1177,7 @@ Function/S IN3_StepScanConvertToUSAXS(string RawFolderWithData, string origFileN
 	ListOfExistingFolders = DataFolderDir(1)
 	NVAR OverWriteExistingData = root:Packages:Indra3:OverWriteExistingData
 	if(StringMatch(IN2G_ConvertDataDirToList(ListOfExistingFolders), "*" + IN2G_RemoveExtraQuote(FileName, 1, 1) + ";*") && (OverWriteExistingData == 0))
-		DoAlert/T="Non unique name alert..." 1, "USAXS Folder with " + FileName + " name already found, Overwrite?"
+		Variable V_flag = IN2G_Alert(1, "USAXS Folder with " + FileName + " name already found, Overwrite?", title="Non unique name alert...")
 		if(V_Flag != 1)
 			return ""
 		endif
@@ -1316,7 +1316,7 @@ Function IN3_CleanUpStaleMCAChannel(WAVE PSO_Wave, WAVE AnglesWave)
 
 	variable i, j, jstart, NumNANsRemoved, NumPointsFixed
 	if(numpnts(PSO_Wave) < 5)
-		abort "Missing PSO aux record, cannot salvage this data"
+		IN2G_Abort("Missing PSO aux record, cannot salvage this data")
 	endif
 	//first remove all points which have 0 chan in them (except the last one). Any motion here is before we start moving.
 	for(i = 0; i < numpnts(PSO_Wave); i += 1)

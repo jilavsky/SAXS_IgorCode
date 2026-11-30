@@ -78,7 +78,7 @@ Function IR2Pr_MainCheckVersion()
 	DoWindow IR2Pr_ControlPanel
 	if(V_Flag)
 		if(!IR1_CheckPanelVersionNumber("IR2Pr_ControlPanel", IR2PrversionNumber))
-			DoAlert /T="The Pair distance dist. panel was created by incorrect version of Irena " 1, "Pair distance dist. may need to be restarted to work properly. Restart now?"
+			V_flag = IN2G_Alert(1, "Pair distance dist. may need to be restarted to work properly. Restart now?", title="The Pair distance dist. panel was created by incorrect version of Irena ")
 			if(V_flag==1)
 				IR2Pr_MainPDDF()
 			else		//at least reinitialize the variables so we avoid major crashes...
@@ -339,7 +339,7 @@ Function IR2Pr_EstimateDmax()
 	FuncFit IR2Pr_IntensityFit W_coef OriginalIntensity /X=OriginalQvector /C=T_Constraints //W=OriginalError //I=1//E=LocalEwave 
 	if (V_FitError!=0)	//there was error in fitting
 		beep
-		Abort "Fitting error, Cannot fit Rg" 
+		IN2G_Abort("Fitting error, Cannot fit Rg") 
 	endif
 	Duplicate/O OriginalIntensity, QstarVector, GuessFitScattProfile
 	QstarVector = OriginalQvector / (erf(OriginalQvector*w_coef[1]/sqrt(6)))^3
@@ -653,7 +653,7 @@ Function IR2Pr_InputPanelButtonProc(ctrlName) : ButtonControl
 //			IR2D_RecoverOldParameters()
 		else
 			setDataFolder OldDf
-			Abort "Data not selected properly"
+			IN2G_Abort("Data not selected properly")
 		endif
 	endif
 
@@ -826,7 +826,7 @@ static Function IR2Pr_GraphIfAllowed(ctrlName)
 				IR2Pr_RecoverOldParameters()							//this function recovers fitting parameters, if sizes were run already on the data
 			endif
 		else
-			DoAlert 0, "The data DO NOT have same number of points. This indicates problem with data. Please fix the data to same length and try again..." 
+			IN2G_Alert(0, "The data DO NOT have same number of points. This indicates problem with data. Please fix the data to same length and try again...") 
 		endif
 	
 	endif
@@ -1682,10 +1682,10 @@ Function IR2Pr_PdfFitting(ctrlName) : ButtonControl			//this function is called 
 	NVAR UseMoore=root:Packages:Irena_PDDF:UseMoore
 	NVAR SlitSmearedData=root:Packages:Irena_PDDF:UseSMRData	
 	if(UseMoore+UseRegularization !=1)
-		abort "Bad use variables in the IR2Pr_PdfFitting function"
+		IN2G_Abort("Bad use variables in the IR2Pr_PdfFitting function")
 	endif
 	if(UseMoore && SlitSmearedData)
-		abort "Moore cannot use slit smeared data"
+		IN2G_Abort("Moore cannot use slit smeared data")
 	endif 
 
 	if(UseRegularization)
@@ -2225,7 +2225,7 @@ Function IR2Pr_ExportGNOMoutFile()
 	Do
 		Open/Z=1/R/P=GNOMOutputPath refnum as FlNm
 		if(V_Flag==0)
-			DoAlert 2, "The file with this name: "+FlNm+ " in this location already exists, overwrite (Yes) or rename (No) or Cancel?"
+			V_flag = IN2G_Alert(2, "The file with this name: "+FlNm+ " in this location already exists, overwrite (Yes) or rename (No) or Cancel?")
 			if(V_Flag==1)
 				close/A
 				//user wants to delete the file

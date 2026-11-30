@@ -133,7 +133,7 @@ Function IR1A_MainCheckVersion()
 	DoWindow IR1A_ControlPanel
 	if(V_Flag)
 		if(!IR1_CheckPanelVersionNumber("IR1A_ControlPanel", IR1AversionNumber))
-			DoAlert/T="The Unified fit panel was created by incorrect version of Irena " 1, "Unified fit may need to be restarted to work properly. Restart now?"
+			V_flag = IN2G_Alert(1, "Unified fit may need to be restarted to work properly. Restart now?", title="The Unified fit panel was created by incorrect version of Irena ")
 			if(V_flag == 1)
 				IR1A_UnifiedModel()
 			else //at least reinitialize the variables so we avoid major crashes...
@@ -2769,17 +2769,17 @@ Function IR1A_GraphMeasuredData(Package)
 
 	WAVE/Z test = $(DataFolderName + IntensityWaveName)
 	if(!WaveExists(test))
-		abort "Error in IntensityWaveName wave selection"
+		IN2G_Abort("Error in IntensityWaveName wave selection")
 	endif
 	cursorAposition = 0
 	cursorBposition = numpnts(test) - 1
 	WAVE/Z test = $(DataFolderName + QWavename)
 	if(!WaveExists(test))
-		abort "Error in QWavename wave selection"
+		IN2G_Abort("Error in QWavename wave selection")
 	endif
 	WAVE/Z test = $(DataFolderName + ErrorWaveName)
 	if(!WaveExists(test))
-		abort "Error in ErrorWaveName wave selection"
+		IN2G_Abort("Error in ErrorWaveName wave selection")
 	endif
 	Duplicate/O $(DataFolderName + IntensityWaveName), OriginalIntensity
 	Duplicate/O $(DataFolderName + QWavename), OriginalQvector
@@ -2950,7 +2950,7 @@ Function IR1A_InputPanelButtonProc(ctrlName) : ButtonControl
 				IR1A_GraphModelData() //graph the data here, all parameters should be defined
 			endif
 		else
-			Abort "Data not selected properly"
+			IN2G_Abort("Data not selected properly")
 		endif
 	endif
 

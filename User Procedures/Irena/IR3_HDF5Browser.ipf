@@ -70,7 +70,7 @@ Function IR3HB_HDF5Browser()
 	DoWindow $IR3HB_PanelName
 	if (V_Flag)
 		if (!IR1_CheckPanelVersionNumber(IR3HB_PanelName, IR3HB_PanelVersion))
-			DoAlert /T="HDF5 Browser version mismatch" 1, "Panel was created by a different version. Restart now?"
+			V_flag = IN2G_Alert(1, "Panel was created by a different version. Restart now?", title="HDF5 Browser version mismatch")
 			if (V_Flag == 1)
 				KillWindow /Z $IR3HB_PanelName
 			else
@@ -1195,16 +1195,16 @@ Function IR3HB_CopyItem(srcSide, dstSide)
 	SVAR srcType = srcDfr:SourceType
 	SVAR dstType = dstDfr:SourceType
 	if (strlen(srcType) == 0)
-		DoAlert /T="HDF5 Browser" 0, "Source pane (" + srcSide + ") has no source loaded. Open an HDF5 file or click 'Igor' first."
+		IN2G_Alert(0, "Source pane (" + srcSide + ") has no source loaded. Open an HDF5 file or click 'Igor' first.", title="HDF5 Browser")
 		return 0
 	endif
 	if (strlen(dstType) == 0)
-		DoAlert /T="HDF5 Browser" 0, "Destination pane (" + dstSide + ") has no source loaded. Open an HDF5 file or click 'Igor' first."
+		IN2G_Alert(0, "Destination pane (" + dstSide + ") has no source loaded. Open an HDF5 file or click 'Igor' first.", title="HDF5 Browser")
 		return 0
 	endif
 	variable srcIdx = IR3HB_GetSelectedFullTreeIdx(srcSide)
 	if (srcIdx < 0)
-		DoAlert /T="HDF5 Browser" 0, "Select an item to copy in the " + srcSide + " pane first."
+		IN2G_Alert(0, "Select an item to copy in the " + srcSide + " pane first.", title="HDF5 Browser")
 		return 0
 	endif
 	WAVE/T srcText = srcDfr:FullTreeText
@@ -1275,7 +1275,7 @@ static Function IR3HB_CopyHDF5toHDF5(srcDfr, srcPath, srcKind, srcName, dstDfr, 
 		return 0
 	endif
 	if (dstReadOnly)
-		DoAlert /T="HDF5 Browser" 0, "Destination HDF5 file is open READ-ONLY (locked or write access denied). Close it and reopen with write access to copy into it."
+		IN2G_Alert(0, "Destination HDF5 file is open READ-ONLY (locked or write access denied). Close it and reopen with write access to copy into it.", title="HDF5 Browser")
 		return 0
 	endif
 	DFREF saveDF = GetDataFolderDFR()
@@ -1394,7 +1394,7 @@ static Function IR3HB_CopyIgorToHDF5(srcPath, srcKind, srcName, dstDfr, dstParen
 		return 0
 	endif
 	if (dstReadOnly)
-		DoAlert /T="HDF5 Browser" 0, "Destination HDF5 file is open READ-ONLY (locked or write access denied). Close it and reopen with write access to copy into it."
+		IN2G_Alert(0, "Destination HDF5 file is open READ-ONLY (locked or write access denied). Close it and reopen with write access to copy into it.", title="HDF5 Browser")
 		return 0
 	endif
 	string dstFullPath = IR3HB_HDF5JoinPath(dstParentPath, srcName)
@@ -1824,7 +1824,7 @@ static Function IR3HB_ShowMetadataDialog(side)
 				break
 		endswitch
 	endif
-	DoAlert /T="HDF5 Browser - selected item" 0, msg
+	IN2G_Alert(0, msg, title="HDF5 Browser - selected item")
 	return 0
 End
 
@@ -1840,7 +1840,7 @@ static Function IR3HB_PlotSelected(side)
 	string srcPath = srcText[srcIdx][0]
 	string srcKind = srcText[srcIdx][2]
 	if (cmpstr(srcKind, "D") != 0)
-		DoAlert /T="HDF5 Browser" 0, "Plot is only supported for 1D numeric datasets / waves."
+		IN2G_Alert(0, "Plot is only supported for 1D numeric datasets / waves.", title="HDF5 Browser")
 		return 0
 	endif
 	WAVE /Z plotWv
@@ -1857,7 +1857,7 @@ static Function IR3HB_PlotSelected(side)
 		variable err = V_Flag
 		SetDataFolder saveDF
 		if (err != 0)
-			DoAlert /T="HDF5 Browser" 0, "Could not load dataset for plotting."
+			IN2G_Alert(0, "Could not load dataset for plotting.", title="HDF5 Browser")
 			return 0
 		endif
 		WAVE /Z plotWv = $(previewFolder + ":plot_wave")
@@ -1865,11 +1865,11 @@ static Function IR3HB_PlotSelected(side)
 		WAVE /Z plotWv = $srcPath
 	endif
 	if (!WaveExists(plotWv))
-		DoAlert /T="HDF5 Browser" 0, "Wave for plotting not found."
+		IN2G_Alert(0, "Wave for plotting not found.", title="HDF5 Browser")
 		return 0
 	endif
 	if (WaveType(plotWv) == 0 || WaveDims(plotWv) != 1)
-		DoAlert /T="HDF5 Browser" 0, "Plot supports 1D numeric data only."
+		IN2G_Alert(0, "Plot supports 1D numeric data only.", title="HDF5 Browser")
 		return 0
 	endif
 	Display /K=1 plotWv as "HDF5 Browser - " + srcPath
@@ -1885,13 +1885,13 @@ static Function IR3HB_NewObjectAtSelected(side)
 	DFREF dfr = $IR3HB_SidePath(side)
 	SVAR srcType = dfr:SourceType
 	if (strlen(srcType) == 0)
-		DoAlert /T="HDF5 Browser" 0, "Pane has no source loaded."
+		IN2G_Alert(0, "Pane has no source loaded.", title="HDF5 Browser")
 		return 0
 	endif
 	if (cmpstr(srcType, "HDF5") == 0)
 		NVAR isReadOnly = dfr:IsReadOnly
 		if (isReadOnly)
-			DoAlert /T="HDF5 Browser" 0, "HDF5 file is open READ-ONLY. Reopen with write access to create new groups."
+			IN2G_Alert(0, "HDF5 file is open READ-ONLY. Reopen with write access to create new groups.", title="HDF5 Browser")
 			return 0
 		endif
 	endif
@@ -1904,7 +1904,7 @@ static Function IR3HB_NewObjectAtSelected(side)
 		return 0
 	endif
 	if (strlen(newName) == 0)
-		DoAlert /T="HDF5 Browser" 0, "Name cannot be empty."
+		IN2G_Alert(0, "Name cannot be empty.", title="HDF5 Browser")
 		return 0
 	endif
 	string cleanName
@@ -1914,7 +1914,7 @@ static Function IR3HB_NewObjectAtSelected(side)
 		cleanName = CleanupName(newName, 0)
 	endif
 	if (strlen(cleanName) == 0)
-		DoAlert /T="HDF5 Browser" 0, "Could not derive a valid name from '" + newName + "'."
+		IN2G_Alert(0, "Could not derive a valid name from '" + newName + "'.", title="HDF5 Browser")
 		return 0
 	endif
 	if (cmpstr(cleanName, newName) != 0)
@@ -1971,13 +1971,13 @@ static Function IR3HB_DeleteSelected(side)
 	if (cmpstr(srcType, "HDF5") == 0)
 		NVAR isReadOnly = dfr:IsReadOnly
 		if (isReadOnly)
-			DoAlert /T="HDF5 Browser" 0, "HDF5 file is open READ-ONLY. Reopen with write access to delete."
+			IN2G_Alert(0, "HDF5 file is open READ-ONLY. Reopen with write access to delete.", title="HDF5 Browser")
 			return 0
 		endif
 	endif
 	variable idx = IR3HB_GetSelectedFullTreeIdx(side)
 	if (idx < 0)
-		DoAlert /T="HDF5 Browser" 0, "Select an item to delete first."
+		IN2G_Alert(0, "Select an item to delete first.", title="HDF5 Browser")
 		return 0
 	endif
 	WAVE/T fullTreeText = dfr:FullTreeText
@@ -1985,14 +1985,14 @@ static Function IR3HB_DeleteSelected(side)
 	string itemKind = fullTreeText[idx][2]
 	// Refuse to delete root
 	if (cmpstr(srcType, "HDF5") == 0 && cmpstr(itemPath, "/") == 0)
-		DoAlert /T="HDF5 Browser" 0, "Cannot delete the root group."
+		IN2G_Alert(0, "Cannot delete the root group.", title="HDF5 Browser")
 		return 0
 	endif
 	if (cmpstr(srcType, "Igor") == 0 && cmpstr(itemPath, "root:") == 0)
-		DoAlert /T="HDF5 Browser" 0, "Cannot delete the root data folder."
+		IN2G_Alert(0, "Cannot delete the root data folder.", title="HDF5 Browser")
 		return 0
 	endif
-	DoAlert /T="Confirm Delete" 1, "Permanently delete this item from the " + side + " pane?\r\r" + itemPath + "\r\rThis cannot be undone."
+	Variable V_flag = IN2G_Alert(1, "Permanently delete this item from the " + side + " pane?\r\r" + itemPath + "\r\rThis cannot be undone.", title="Confirm Delete")
 	if (V_Flag != 1)
 		return 0
 	endif
@@ -2797,7 +2797,7 @@ static Function IR3HB_HandleDrop(srcSide, lba, dropPoint)
 		endif
 		// Refuse drop into own descendant
 		if (IR3HB_PathIsDescendant(srcPath, dstParentPath, sep))
-			DoAlert /T="HDF5 Browser" 0, "Cannot move an item into one of its own descendants."
+			IN2G_Alert(0, "Cannot move an item into one of its own descendants.", title="HDF5 Browser")
 			return 0
 		endif
 	endif
@@ -2805,7 +2805,7 @@ static Function IR3HB_HandleDrop(srcSide, lba, dropPoint)
 	if (cmpstr(dstType, "HDF5") == 0)
 		NVAR dstReadOnly = dstDfr:IsReadOnly
 		if (dstReadOnly)
-			DoAlert /T="HDF5 Browser" 0, "Destination HDF5 file is open READ-ONLY. Reopen with write access to copy/move into it."
+			IN2G_Alert(0, "Destination HDF5 file is open READ-ONLY. Reopen with write access to copy/move into it.", title="HDF5 Browser")
 			return 0
 		endif
 	endif

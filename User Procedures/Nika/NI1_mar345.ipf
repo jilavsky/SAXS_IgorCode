@@ -45,7 +45,7 @@ Function DoReadMAR345(theFilename, inWaveName)
 			// Cancel
 			return 0
 		default:
-			Abort "Error opening file " + theFilename + ": " + num2str(V_flag) + ".\rCheck the file name."
+			IN2G_Abort("Error opening file " + theFilename + ": " + num2str(V_flag) + ".\rCheck the file name.")
 	endswitch
 
 	Make/O/N=9 headerData
@@ -91,7 +91,7 @@ Function ReadMAR345_Header(marFile, headerData)
 
 	if(rawHeader[%BOM] != 1234)
 		// byte-order marker
-		Abort "Badly formatted file."
+		IN2G_Abort("Badly formatted file.")
 	endif
 
 	// nx = ny
@@ -154,7 +154,7 @@ Function ReadMAR345_Data(marFile, theFilename, headerData, inDF, inWaveName)
 		if(headerData[%overflows] > 0)
 			KillWaves mar345overflow
 		endif
-		Abort "Bad image format"
+		IN2G_Abort("Bad image format")
 	endif
 
 	FStatus marFile
@@ -168,7 +168,7 @@ Function ReadMAR345_Data(marFile, theFilename, headerData, inDF, inWaveName)
 		//Execute("ccp4unpack/O /V=mar345overflow nx, ny, raw as $(inDF + inWaveName)")
 		Execute("ccp4unpack/O /V=mar345overflow nx, ny, raw as " + inDF + inWaveName)
 	else
-		Abort "XOP to read Mar data does not exist"
+		IN2G_Abort("XOP to read Mar data does not exist")
 	endif
 	//ccp4unpack/O /V=mar345overflow nx, ny, raw as $(inDF + inWaveName)
 
@@ -213,7 +213,7 @@ Function ReadMAR345_Data_NEWER(marFile, theFilename, headerData)
 		if(headerData[%overflows] > 0)
 			KillWaves mar345_over
 		endif
-		Abort "Bad image format"
+		IN2G_Abort("Bad image format")
 	endif
 
 	Make/I/U/O/N=2 register
@@ -362,7 +362,7 @@ Function ReadMAR345_Data_NEW(marFile, theFilename, headerData)
 		if(headerData[%overflows] > 0)
 			KillWaves mar345_over
 		endif
-		Abort "Bad image format"
+		IN2G_Abort("Bad image format")
 	endif
 
 	nx = headerData[%nx]
@@ -541,7 +541,7 @@ Function ReadMAR345UsingFit2D(FileNameToLoad, NewWaveName, FileType, PathName)
 			endif
 			timePassed = (ticks - timeStart) / 60
 			if(timePassed > 60)
-				abort "Fit2D data file not delivered in 60 seconds, something is wrong"
+				IN2G_Abort("Fit2D data file not delivered in 60 seconds, something is wrong")
 			endif
 			testLength = V_logEOF
 			sleep/S 0.2
@@ -763,7 +763,7 @@ Function NI1_GetFit2DLocation()
 			Open/R/Z refnum as Fit2Dlocation
 			close/A
 			if(V_Flag != 0)
-				Abort "Fit2d program not found, try again and pass valid Fit2D file!!!"
+				IN2G_Abort("Fit2d program not found, try again and pass valid Fit2D file!!!")
 			endif
 		else //Mac
 			Open/R/D/M="Find Fit2D program"/T="????" refnum
@@ -774,7 +774,7 @@ Function NI1_GetFit2DLocation()
 			Open/R/Z refnum as Fit2Dlocation
 			close/A
 			if(V_Flag != 0)
-				Abort "Fit2d program not found, try again and pass valid Fit2D file!!!"
+				IN2G_Abort("Fit2d program not found, try again and pass valid Fit2D file!!!")
 			endif
 
 		endif

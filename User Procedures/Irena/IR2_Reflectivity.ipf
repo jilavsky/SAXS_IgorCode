@@ -69,7 +69,7 @@ Function IR2R_MainCheckVersion()
 	DoWindow IR2R_ReflSimpleToolMainPanel
 	if(V_Flag)
 		if(!IR1_CheckPanelVersionNumber("IR2R_ReflSimpleToolMainPanel", IR2RversionNumber))
-			DoAlert /T="The Reflectivity panel was created by incorrect version of Irena " 1, "Reflectivity may need to be restarted to work properly. Restart now?"
+			V_flag = IN2G_Alert(1, "Reflectivity may need to be restarted to work properly. Restart now?", title="The Reflectivity panel was created by incorrect version of Irena ")
 			if(V_flag==1)
 				IR2R_ReflectivitySimpleToolMain()
 			else		//at least reinitialize the variables so we avoid major crashes...
@@ -371,14 +371,14 @@ static Function IR2R_GraphMeasuredData()
 	
 	WAVE/Z test=$(DataFolderName+IntensityWaveName)
 	if (!WaveExists(test))
-		abort "Error in IntensityWaveName wave selection"
+		IN2G_Abort("Error in IntensityWaveName wave selection")
 	endif
 	Duplicate/O $(DataFolderName+IntensityWaveName), OriginalIntensity
 	Wave OriginalIntensity
 
 	WAVE/Z test=$(DataFolderName+QWavename)
 	if (!WaveExists(test))
-		abort "Error in QWavename wave selection"
+		IN2G_Abort("Error in QWavename wave selection")
 	endif
 	Duplicate/O $(DataFolderName+QWavename), OriginalQvector
 	WAVE/Z test=$(DataFolderName+ErrorWaveName)
@@ -980,7 +980,7 @@ static Function IR2R_CalculateReflectivityNewRW(w, RR, qq, dq)
 	elseif(UseResolutionWave==3)		//dq^2 input
 		xtemp[][1] = sqrt(dq[p])			
 	else
-		Abort "Error in IR2R_CalculateReflectivityNewRW, unknown resolution type"
+		IN2G_Abort("Error in IR2R_CalculateReflectivityNewRW, unknown resolution type")
 	endif
 	
 	//let's try to check if we need _imag or not... 
@@ -1027,7 +1027,7 @@ static Function IR2R_CalculateReflectivityNewRW(w, RR, qq, dq)
 		fastop RR = (bkg) + RR
 	endif
 #else
-		Abort "Reflectivity (Abeles) xop not installed, this feature is not available. Use one of the installers and install the xop support before using this feature."
+		IN2G_Abort("Reflectivity (Abeles) xop not installed, this feature is not available. Use one of the installers and install the xop support before using this feature.")
 #endif	
 	
 End
@@ -1117,7 +1117,7 @@ static Function IR2R_CalculateReflectivityNew(w,RR,qq, resolution)
 	w[6] = bkg
 	fastop RR = (bkg) + RR
 #else
-		Abort "Reflectivity (Abeles) xop not installed, this feature is not available. Use one of the installers and install the xop support before using this feature."
+		IN2G_Abort("Reflectivity (Abeles) xop not installed, this feature is not available. Use one of the installers and install the xop support before using this feature.")
 #endif		
 
 End
@@ -1859,7 +1859,7 @@ Function IR2R_InputPanelButtonProc(ctrlName) : ButtonControl
 				IR2R_FixLimits()
 			endif
 		else
-			Abort "Data not selected properly"
+			IN2G_Abort("Data not selected properly")
 		endif
 	endif
 
@@ -2075,7 +2075,7 @@ static Function IR2R_SaveASCII()
 	NVAR  NumberOfLayers
 	if(NumberOfLayers<1)
 	//	abort "Save data errors, Number of Layers <1, nothing to save.."
-		DoALert 0, "Note: No layers used, stored only substrate and top layer values"
+		IN2G_Alert(0, "Note: No layers used, stored only substrate and top layer values")
 	endif
 	for(j=1;j<=NumberOfLayers;j+=1)	
 		for(i=0;i<itemsInList(ListOfVariables);i+=1)	
@@ -2087,12 +2087,12 @@ static Function IR2R_SaveASCII()
 	wave/Z Reflectivity=root:Packages:Refl_SimpleTool:ModelIntensity
 	wave/Z Qvec=root:Packages:Refl_SimpleTool:ModelQvector
 	if(!WaveExists(Reflectivity) || !WaveExists(Qvec))
-		abort "Save error, Reflectivity and Q wave do not exist"
+		IN2G_Abort("Save error, Reflectivity and Q wave do not exist")
 	endif 
 	
 	SVAR DataFolderName
 	if(strlen(DataFolderName)<1)
-		abort "Save data error, DataFolderName is not correct"
+		IN2G_Abort("Save data error, DataFolderName is not correct")
 	endif
 	variable TextWvLength=ItemsInList(DataRecordStr,";")
 	make/O/T/N=(TextWvLength) Record_Of_All_Model_Parameters
@@ -2172,7 +2172,7 @@ static Function IR2R_SaveDataToFolder()
 	NVAR/Z  NumberOfLayers
 	if(NumberOfLayers<1)
 	//	abort "Save data error, Number of Layers <1 nothing to save..."
-		DoAlert 0, "Note: No layers used, stored only top and substrate values"
+		IN2G_Alert(0, "Note: No layers used, stored only top and substrate values")
 	endif
 	for(j=1;j<=NumberOfLayers;j+=1)	
 		for(i=0;i<itemsInList(ListOfVariables);i+=1)	
@@ -2184,17 +2184,17 @@ static Function IR2R_SaveDataToFolder()
 	wave/Z Reflectivity=root:Packages:Refl_SimpleTool:ModelIntensity
 	wave/Z Qvec=root:Packages:Refl_SimpleTool:ModelQvector
 	if(!WaveExists(Reflectivity) || !WaveExists(Qvec))
-		abort "Save error, Reflectivity and Q wave do not exist"
+		IN2G_Abort("Save error, Reflectivity and Q wave do not exist")
 	endif 
 	
 	wave/Z SLDProfile=root:Packages:Refl_SimpleTool:SLDProfile
 	if(!WaveExists(SLDProfile))
-		abort "Save error, SLDProfile wave does not exist"
+		IN2G_Abort("Save error, SLDProfile wave does not exist")
 	endif 
 
 	SVAR DataFolderName
 	if(strlen(DataFolderName)<1)
-		abort "Save data error, DataFolderName is not correct"
+		IN2G_Abort("Save data error, DataFolderName is not correct")
 	endif
 	if(stringmatch(DataFolderName, "*root:Packages:*"))		//using Modeling tool
 		string NewFldrName
@@ -2319,7 +2319,7 @@ static Function IR2R_CalculateModelResults()
 
 	if(UseResolutionWave)	
 		if(!WaveExists(ResolutionWave))
-			abort "Resolution wave does not exist"
+			IN2G_Abort("Resolution wave does not exist")
 		endif
 		//ModelIntensity=IR2R_CalculateReflectivity(ParametersIn,ModelQvector,ResolutionWave)
 		//ModelIntensity=Abeles_imagALl(ParametersIn,ModelQvector,ResolutionWave)
@@ -2437,7 +2437,7 @@ static Function IR2R_SimpleToolFit()
 		curLenConst=numpnts(T_Constraints)
 		if(FitMe)
 			if(LLVal>CurVal || ULVal<CurVal)
-				abort "Limits for "+ StringFromList(i,ListOfVariables)+"  set incorrectly"
+				IN2G_Abort("Limits for "+ StringFromList(i,ListOfVariables)+"  set incorrectly")
 			endif
 			redimension/N=(curlen+1) CoefNames, W_coef
 			Redimension /N=((curlen+1),2) Gen_Constraints
@@ -2470,7 +2470,7 @@ static Function IR2R_SimpleToolFit()
 			curLenConst=numpnts(T_Constraints)
 			if(FitMe)
 				if(LLVal>CurVal || ULVal<CurVal)
-					abort "Limits for "+ StringFromList(i,ListOfVariables)+num2str(j)+"  set incorrectly"
+					IN2G_Abort("Limits for "+ StringFromList(i,ListOfVariables)+num2str(j)+"  set incorrectly")
 				endif
 				redimension/N=(curlen+1) CoefNames, W_coef
 				Redimension /N=((curlen+1),2) Gen_Constraints
@@ -2500,7 +2500,7 @@ static Function IR2R_SimpleToolFit()
 	//Now let's check if we have what to fit at all...
 	if (numpnts(CoefNames)==0)
 		beep
-		Abort "Select parameters to fit and set their fitting limits"
+		IN2G_Abort("Select parameters to fit and set their fitting limits")
 	endif
 	IR2R_SetErrorsToZero()
 	
@@ -2550,7 +2550,7 @@ static Function IR2R_SimpleToolFit()
 	SVAR DataFolderName=root:Packages:Refl_SimpleTool:DataFolderName
 	Wave/Z ResolutionWave=$(DataFolderName+ResolutionWaveName)
 		if(!WaveExists(ResolutionWave) && UseResolutionWave)
-			abort "Resolution wave does not exist"
+			IN2G_Abort("Resolution wave does not exist")
 		endif
 	//remember, to allow user not to have errors, if they are not provided we create them and set them to 0... 
 	//and now the fit...
@@ -2602,7 +2602,7 @@ static Function IR2R_SimpleToolFit()
 #if Exists("gencurvefit")==4
 	  	gencurvefit  /M=GenMaskWv/MAT=0/N/D=tempFitWv /TOL=0.05 /K={50,20,0.7,0.5} /X=FitQvectorWave IR2R_ST_FitFunction, FitIntensityWave  , W_Coef, HoldStr, Gen_Constraints  	
 #else
-		Abort  "Genetic Optimization xop NOT installed. Install xop support and then try again"
+		IN2G_Abort("Genetic Optimization xop NOT installed. Install xop support and then try again")
 #endif
 			endif
 		else		//have errorrs
@@ -2615,7 +2615,7 @@ static Function IR2R_SimpleToolFit()
 	  	//gencurvefit  /I=1 /W=FitErrorWave /M=GenMaskWv /N /TOL=0.001 /K={50,20,0.7,0.5} /X=FitQvectorWave IR2R_ST_FitFunction, FitIntensityWave  , W_Coef, HoldStr, Gen_Constraints  	
 	  	gencurvefit  /I=1/MAT=0/N /W=FitErrorWave/D=tempFitWv /M=GenMaskWv /TOL=0.05 /K={50,20,0.7,0.5} /X=FitQvectorWave IR2R_ST_FitFunction, FitIntensityWave  , W_Coef, HoldStr, Gen_Constraints  	
 #else
-		Abort "Genetic Optimization xop NOT installed. Install xop support and then try again"
+		IN2G_Abort("Genetic Optimization xop NOT installed. Install xop support and then try again")
 #endif
 			endif
 		endif
@@ -2645,7 +2645,7 @@ static Function IR2R_SimpleToolFit()
 #if Exists("gencurvefit")==4
 	  	gencurvefit  /M=GenMaskWv/MAT=0/N/D=tempFitWv /TOL=0.05 /K={50,20,0.7,0.5} /X=FitQvectorWave IR2R_ST_FitFunction, FitIntensityWave  , W_Coef, HoldStr, Gen_Constraints  	
 #else
-		Abort  "Genetic Optimization xop NOT installed. Install xop support and then try again"
+		IN2G_Abort("Genetic Optimization xop NOT installed. Install xop support and then try again")
 #endif
 			endif
 		else		//have errors
@@ -2657,7 +2657,7 @@ static Function IR2R_SimpleToolFit()
 #if Exists("gencurvefit")==4
 	  	gencurvefit  /I=1 /W=FitErrorWave/MAT=0/Q/N/D=tempFitWv /M=GenMaskWv /TOL=0.05 /K={50,20,0.7,0.5} /X=FitQvectorWave IR2R_ST_FitFunction, FitIntensityWave  , W_Coef, HoldStr, Gen_Constraints  	
 #else
-		Abort  "Genetic Optimization xop NOT installed. Install xop support and then try again"
+		IN2G_Abort("Genetic Optimization xop NOT installed. Install xop support and then try again")
 #endif
 			endif
 		endif
@@ -2667,7 +2667,7 @@ static Function IR2R_SimpleToolFit()
  	if (V_FitError!=0)	//there was error in fitting
 		IR2R_ResetParamsAfterBadFit()
 		beep
-		Abort "Fitting error, check starting parameters and fitting limits" 
+		IN2G_Abort("Fitting error, check starting parameters and fitting limits") 
 	else
 		Wave W_sigma = root:Packages:Refl_SimpleTool:W_sigma
 		SVAR Dataname=root:Packages:Refl_SimpleTool:DataFolderName
@@ -2760,7 +2760,7 @@ static Function IR2R_CheckFittingParamsFnct()
 	WAVE/Z/T CoefNames
 	if(!WaveExists(Gen_Constraints) || !WaveExists(W_coef) || !WaveExists(CoefNames))
 		SetDataFolder saveDF
-		Abort "Reflectivity fitting waves not found — run the tool first to initialize"
+		IN2G_Abort("Reflectivity fitting waves not found — run the tool first to initialize")
 	endif
 	SetDimLabel 1,0,Min,Gen_Constraints
 	SetDimLabel 1,1,Max,Gen_Constraints
@@ -2831,7 +2831,7 @@ static Function IR2R_ResetParamsAfterBadFit()
 
 	if ((!WaveExists(w)) || (!WaveExists(CoefNames)))
 		Beep
-		abort "Record of old parameters does not exist, this is BUG, please report it..."
+		IN2G_Abort("Record of old parameters does not exist, this is BUG, please report it...")
 	endif
 
 	variable i
@@ -3241,7 +3241,7 @@ static Function IR2R_RemoveLayer(WhichLayer)
 	setDataFolder  root:Packages:Refl_SimpleTool
 	NVAR NumberOfLayers=root:Packages:Refl_SimpleTool:NumberOfLayers
 	if(NumberOfLayers<=1)
-		Abort "Cannot remove last layer, makes no sense..." 
+		IN2G_Abort("Cannot remove last layer, makes no sense...") 
 	endif
 	String ListOfVariables
 	ListOfVariables="SLD_Real_Layer;SLD_Imag_Layer;ThicknessLayer;RoughnessLayer;"
@@ -3295,7 +3295,7 @@ static Function IR2R_RemoveLayer(WhichLayer)
 	TabControl DistTabs, win= IR2R_ReflSimpleToolMainPanel, value=(WhichLayer-1)
 	PopupMenu NumberOfLevels, win=IR2R_ReflSimpleToolMainPanel, popmatch = num2str(NumberOfLayers)
 	setDataFolder OldDf	
-	DoAlert 0, "Layer "+num2str(WhichLayer)+" was removed, layers were shifted lower as needed. "
+	IN2G_Alert(0, "Layer "+num2str(WhichLayer)+" was removed, layers were shifted lower as needed. ")
 end
 
 ///******************************************************************************************
@@ -3310,7 +3310,7 @@ static Function IR2R_InsertLayer(WhichLayer)
 	setDataFolder  root:Packages:Refl_SimpleTool
 	NVAR NumberOfLayers=root:Packages:Refl_SimpleTool:NumberOfLayers
 	if(NumberOfLayers>=8)
-		Abort "Cannot insert new layer, all layers are already used" 
+		IN2G_Abort("Cannot insert new layer, all layers are already used") 
 	endif
 	String ListOfVariables
 	ListOfVariables="SLD_Real_Layer;SLD_Imag_Layer;ThicknessLayer;RoughnessLayer;"
@@ -3366,7 +3366,7 @@ static Function IR2R_InsertLayer(WhichLayer)
 	TabControl DistTabs, win= IR2R_ReflSimpleToolMainPanel, value= (WhichLayer-1)
 	PopupMenu NumberOfLevels, win=IR2R_ReflSimpleToolMainPanel, popmatch = num2str(NumberOfLayers)	
 	setDataFolder OldDf	
-	DoAlert 0, "Layer "+num2str(WhichLayer)+" was inserted, layers were shifted higher as needed. All parameters of inserted layer are set to 0. Fix before continuing"
+	IN2G_Alert(0, "Layer "+num2str(WhichLayer)+" was inserted, layers were shifted higher as needed. All parameters of inserted layer are set to 0. Fix before continuing")
 end
 
 ///******************************************************************************************

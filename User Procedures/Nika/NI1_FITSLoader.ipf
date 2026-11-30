@@ -93,7 +93,7 @@ Function/S NI1_ReadFITSFIleFormat3(PathName, FileName)
 		endif
 	endfor
 	if(!DataFound)
-		DoAlert/T="Data not located" 0, "2D data were not located on this FITS file, please send example to ilavsky@aps.anl.gov so I can fit the loader"
+		IN2G_Alert(0, "2D data were not located on this FITS file, please send example to ilavsky@aps.anl.gov so I can fit the loader", title="Data not located")
 		SetDataFolder saveDF
 		abort
 	endif
@@ -224,7 +224,7 @@ static Function NI1_LoadOneFITS(refnum, dfName, doHeader, doHistory, doComment, 
 		endif
 		if(mod(V_logEOF, 2880) != 0)
 			errstr = "file size is not a multiple of 2880 bytes"
-			DoAlert 1, "WARNING: " + errstr + "; Continue anyway?"
+			V_flag = IN2G_Alert(1, "WARNING: " + errstr + "; Continue anyway?")
 			if(V_Flag == 2)
 				err = 2
 			endif
@@ -233,7 +233,7 @@ static Function NI1_LoadOneFITS(refnum, dfName, doHeader, doHistory, doComment, 
 	while(0)
 	if(err)
 		if(err == 1)
-			Abort "Not a FITS file: " + errstr
+			IN2G_Abort("Not a FITS file: " + errstr)
 		endif
 		return err
 	endif
@@ -445,7 +445,7 @@ static Function NI1_LoadOneFITS(refnum, dfName, doHeader, doHistory, doComment, 
 	endif
 
 	if(err)
-		DoAlert 0, errstr
+		IN2G_Alert(0, errstr)
 	endif
 
 	SetDataFolder saveDF
@@ -681,7 +681,7 @@ static Function NI1_GetRequired(refnum, nb, doHeader, bigBytes, noWave)
 		if(gDataBytes > bigBytes)
 			string s1
 			sprintf s1, "load big data (%d)?", gDataBytes
-			DoAlert 1, s1
+			Variable V_flag = IN2G_Alert(1, s1)
 			gSkipData = V_Flag != 1
 		endif
 		if(!gSkipData)

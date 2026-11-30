@@ -163,7 +163,7 @@ Function IN3_SmoothRData()
 					StartPoints = ceil(tmpTime/tmpMeasTime[i])+1
 					EndPoints = StartPoints
 					if((i-StartPoints)<1)
-						abort "Bad data, cannot fix this. Likely Flyscan parameters were wrong" 
+						IN2G_Abort("Bad data, cannot fix this. Likely Flyscan parameters were wrong") 
 					endif
 					if(i+EndPoints > numpnts(Intensity)-1)		//do not run out of end of data set
 						EndPoints = numpnts(Intensity)- 1 - i
@@ -223,7 +223,7 @@ Function IN3_SmoothRData()
 					StartPoints = ceil(tmpTime/tmpMeasTime[i])+1
 					EndPoints = StartPoints
 					if((i-StartPoints)<1)
-						abort "Bad data, cannot fix this. Likely Flyscan parameters were wrong" 
+						IN2G_Abort("Bad data, cannot fix this. Likely Flyscan parameters were wrong") 
 					endif
 					if(i+EndPoints > numpnts(Intensity)-1)		//do not run out of end of data set
 						EndPoints = numpnts(Intensity)- 1 - i

@@ -440,7 +440,7 @@ Function IN2_RAWtoUSAXSParametersSetup(here)							//This offerss user panel to 
 	SVAR param=root:Packages:Indra3:PanelSpecScanSelected
 	SVAR/Z USAXSLastFolder=root:Packages:Indra3:USAXSRawDataFolder	//This is pointer to last USAXS used subfolder
 	if (!SVAR_Exists(USAXSLastFolder))
-		abort "Wrong call, needed parameter does not exist. Get help..."
+		IN2G_Abort("Wrong call, needed parameter does not exist. Get help...")
 	endif
 	string ListOfSubfolders=IN2G_CreateListOfItemsInFolder(USAXSLastFolder,1)		//this is list of subfolders in the last USAXS folder
 	variable i, imax=ItemsInList(ListOfSubfolders)
@@ -1166,7 +1166,7 @@ Function IN2_CheckScanIntegrity()		//checks if the scan has proper number of poi
 	
 	variable WantedPoints=str2num(StringFromList(ItemsInList(specCommand," ")-2, specCommand ," ") )
 	if (numpnts(Monitor)<(WantedPoints-5))			//assumption, differenc ein more than 3 points mean canceled scan
-		DoAlert 1, "Number of points for "+GetDataFolder(1)+" is significantly smaller than should be, probably canceled scan. Do you want to skip the scan?"
+		Variable V_flag = IN2G_Alert(1, "Number of points for "+GetDataFolder(1)+" is significantly smaller than should be, probably canceled scan. Do you want to skip the scan?")
 	endif
 	if (V_flag==1)
 		Valid = 0
@@ -1177,7 +1177,7 @@ Function IN2_CheckScanIntegrity()		//checks if the scan has proper number of poi
 	endif
 	wavestats/Q/R=[numpnts(Monitor)/4,numpnts(Monitor)-5] Monitor
 	if (V_min<LimitValForMoniToAssumeBeamDump)			//assumption - the monitor count below 5000 is beam dump
-		DoAlert 1, "Monitor counts for "+GetDataFolder(1)+" is very low, probably beam dump. Do you want to skip the scan?"
+		V_flag = IN2G_Alert(1, "Monitor counts for "+GetDataFolder(1)+" is very low, probably beam dump. Do you want to skip the scan?")
 	endif
 	if (V_flag==1)
 		Valid = 0
@@ -1388,7 +1388,7 @@ Function IN2_CovertRaw_To_USAXSAutoF(Automat)
 			endif
 		endfor
 		if (strlen(ListOfNoNUSAXS1)!=0)
-				DoAlert 0, "Following non-USAXS scans were not converted:   "+ListOfNonUSAXS1		//return to user the list of non usaxs folders
+				IN2G_Alert(0, "Following non-USAXS scans were not converted:   "+ListOfNonUSAXS1)		//return to user the list of non usaxs folders
 		endif
 	endif
 end
@@ -2114,7 +2114,7 @@ Function IN2_CreateDialogForRangeSel()
 	SVAR ScanTypeMatchString = root:Packages:Indra3:ScanTypeMatchString
 	string TempListOfPositions=""
 	if(ItemsInList(scanList)!=ItemsInList(posList))
-		abort "Problem in IN2_CreateDialogForRangeSel()"
+		IN2G_Abort("Problem in IN2_CreateDialogForRangeSel()")
 	endif
 	DialogListForRangeSelection = ""
 	for(i=0;i<ItemsInList(scanList);i+=1)	
@@ -2311,7 +2311,7 @@ Function IN2_SpecLoadButtonProc(ctrlName) : ButtonControl
 		NVAR LoadSpec_Selected=root:Packages:Indra3:LoadSpec_Selected
 		NVAR LoadSpec_Range=root:Packages:Indra3:LoadSpec_Range
 		if (LoadSpec_All+LoadSpec_Selected+LoadSpec_Range!=1)
-			Abort "First select data to load"
+			IN2G_Abort("First select data to load")
 		endif
 		IN2_DoTheSpecFileConversion()
 	endif
@@ -2410,7 +2410,7 @@ Function IN2_FinishSPecLoad(ListOfSpecDataToLoad)
 	variable success=IN2_LoadDataFromTheSpec(ListOfSpecDataToLoad)			//this loads data from the spec, returns 0 if OK 		
 	
 	if (success==1)													//success=0 if no problems otherwise do allert so we know...
-		DoAlert 0, "There were problems with loading data" 
+		IN2G_Alert(0, "There were problems with loading data") 
 	endif
 	
 	

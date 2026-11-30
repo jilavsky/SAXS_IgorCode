@@ -60,7 +60,7 @@ Function IR3F_MainCheckVersion()
 	DoWindow IR3F_CylinderModelsPanel
 	if(V_Flag)
 		if(!IR1_CheckPanelVersionNumber("IR3F_CylinderModelsPanel", IR3FversionNumber))
-			DoAlert /T="The CylinderModels panel was created by incorrect version of Irena " 1, "CylinderModels needs to be restarted to work properly. Restart now?"
+			V_flag = IN2G_Alert(1, "CylinderModels needs to be restarted to work properly. Restart now?", title="The CylinderModels panel was created by incorrect version of Irena ")
 			if(V_flag==1)
 				KillWIndow/Z IR3F_CylinderModelsPanel
 				//KillWindow/Z IR3F_LogLogDataDisplay
@@ -731,7 +731,7 @@ Function IR3F_ButtonProc(ba) : ButtonControl
 				NVAR SaveToWaves=root:Packages:Irena:CylinderModels:SaveToWaves
 				NVAR SaveToFolder=root:Packages:Irena:CylinderModels:SaveToFolder
 				if(SaveToNotebook+SaveToWaves+SaveToFolder<1)
-					Abort "Nothing is selected to Record, check at least on checkbox above" 
+					IN2G_Abort("Nothing is selected to Record, check at least on checkbox above") 
 				endif	
 				IR3F_SaveResultsToNotebook()
 				//IR3F_SaveResultsToWaves()
@@ -771,7 +771,7 @@ Function IR3F_ButtonProc(ba) : ButtonControl
 
 			if(stringmatch(ba.ctrlName,"GetHelp"))
 			//	IN2G_OpenWebManual("Irena/CylinderModels.html")				//fix me!!	
-			DoAlert /T="Unifinshed" 0, "Write manual page as CylinderModels.html and link it here"		
+			IN2G_Alert(0, "Write manual page as CylinderModels.html and link it here", title="Unifinshed")		
 			endif			
 			break
 		case -1: // control being killed
@@ -944,7 +944,7 @@ Function IR3F_CopyAndAppendData(FolderNameStr)
 			Wave/Z SourcedQWv=$(DataFolderName+possiblyQUoteName("M_"+dQWavename))
 		endif
 		if(!WaveExists(SourceIntWv)||	!WaveExists(SourceQWv))//||!WaveExists(SourceErrorWv))
-			Abort "Data selection failed for System Specific Models routine IR3F_CopyAndAppendData"
+			IN2G_Abort("Data selection failed for System Specific Models routine IR3F_CopyAndAppendData")
 		endif
 		Duplicate/O SourceIntWv, OriginalDataIntWave
 		Duplicate/O SourceQWv, OriginalDataQWave
@@ -1275,7 +1275,7 @@ static Function IR3F_FitCSCylinderModel()
 						Gen_Constraints[curLen][0] = CylPar[i][2]
 						Gen_Constraints[curLen][1] = CylPar[i][3]
 					else
-						Abort "Wrong limits for parameter "+"CylPar;"+num2str(i)
+						IN2G_Abort("Wrong limits for parameter "+"CylPar;"+num2str(i))
 					endif
 				endif
 			endfor
@@ -1298,7 +1298,7 @@ static Function IR3F_FitCSCylinderModel()
 						Gen_Constraints[curLen][0] = CSCylPar[i][2]
 						Gen_Constraints[curLen][1] = CSCylPar[i][3]
 					else
-						Abort "Wrong limits for parameter "+"CSCylPar;"+num2str(i)
+						IN2G_Abort("Wrong limits for parameter "+"CSCylPar;"+num2str(i))
 					endif
 				endif
 			endfor
@@ -1321,7 +1321,7 @@ static Function IR3F_FitCSCylinderModel()
 						Gen_Constraints[curLen][0] = ElCylPar[i][2]
 						Gen_Constraints[curLen][1] = ElCylPar[i][3]
 					else
-						Abort "Wrong limits for parameter "+"ElCylPar;"+num2str(i)
+						IN2G_Abort("Wrong limits for parameter "+"ElCylPar;"+num2str(i))
 					endif
 				endif
 			endfor
@@ -1344,7 +1344,7 @@ static Function IR3F_FitCSCylinderModel()
 						Gen_Constraints[curLen][0] = CSElCylPar[i][2]
 						Gen_Constraints[curLen][1] = CSElCylPar[i][3]
 					else
-						Abort "Wrong limits for parameter "+"CSElCylPar;"+num2str(i)
+						IN2G_Abort("Wrong limits for parameter "+"CSElCylPar;"+num2str(i))
 					endif
 				endif
 			endfor
@@ -1367,7 +1367,7 @@ static Function IR3F_FitCSCylinderModel()
 						Gen_Constraints[curLen][0] = ProfCSElCylPar[i][2]
 						Gen_Constraints[curLen][1] = ProfCSElCylPar[i][3]
 					else
-						Abort "Wrong limits for parameter "+"ProfCSElCylPar;"+num2str(i)
+						IN2G_Abort("Wrong limits for parameter "+"ProfCSElCylPar;"+num2str(i))
 					endif
 				endif
 			endfor
@@ -1390,7 +1390,7 @@ static Function IR3F_FitCSCylinderModel()
 						Gen_Constraints[curLen][0] = ProfCSElCylPar2[i][2]
 						Gen_Constraints[curLen][1] = ProfCSElCylPar2[i][3]
 					else
-						Abort "Wrong limits for parameter "+"ProfCSElCylPar2;"+num2str(i)
+						IN2G_Abort("Wrong limits for parameter "+"ProfCSElCylPar2;"+num2str(i))
 					endif
 				endif
 			endfor
@@ -1420,7 +1420,7 @@ static Function IR3F_FitCSCylinderModel()
 //		ValError = 0	
 //	endfor
 	if(numpnts(W_Coef)<1)
-		Abort "Nothing to fit" 
+		IN2G_Abort("Nothing to fit") 
 	endif
 	
 	DoWindow /F IR3F_LogLogDataDisplay
@@ -1491,7 +1491,7 @@ static Function IR3F_FitCSCylinderModel()
 			  	//gencurvefit  /I=1 /W=EWvForFit /M=MaskWaveGenOpt /N /TOL=0.002 /K={50,20,0.7,0.5} /X=QWvForFit IR2L_FitFunction, IntWvForFit  , W_Coef, HoldStr, Gen_Constraints  	
 			  	gencurvefit  /I=1 /N /TOL=0.002 /K={50,20,0.7,0.5} /W=FitErrorWave /X=FitQvectorWave IR3F_FitFunction, FitIntensityWave  , W_Coef, HoldStr, Gen_Constraints  	
 #else
-				Abort  "Genetic Optimization xop NOT installed. Install xop support and then try again"
+				IN2G_Abort("Genetic Optimization xop NOT installed. Install xop support and then try again")
 #endif
 			else
 				FuncFit/W=1  IR3F_FitFunction W_coef FitIntensityWave /X=FitQvectorWave /W=FitErrorWave /I=1/E=E_wave /D /C=T_Constraints 
@@ -1527,7 +1527,7 @@ static Function IR3F_FitCSCylinderModel()
 			  	//gencurvefit  /I=1 /W=EWvForFit /M=MaskWaveGenOpt /N /TOL=0.002 /K={50,20,0.7,0.5} /X=QWvForFit IR2L_FitFunction, IntWvForFit  , W_Coef, HoldStr, Gen_Constraints  	
 			  	gencurvefit  /I=1 /N /TOL=0.002 /K={50,20,0.7,0.5} /W=FitErrorWave /X=FitQvectorWave IR3F_FitFunction, FitIntensityWave  , W_Coef, HoldStr, Gen_Constraints  	
 #else
-				Abort  "Genetic Optimization xop NOT installed. Install xop support and then try again"
+				IN2G_Abort("Genetic Optimization xop NOT installed. Install xop support and then try again")
 #endif
 			else
 				FuncFit/W=1  IR3F_FitFunction W_coef FitIntensityWave /X=FitQvectorWave /W=FitErrorWave /I=1 /E=E_wave/D /C=T_Constraints	

@@ -139,12 +139,12 @@ Function IR2L_InputGraphButtonProc(ctrlName) : ButtonControl
 	if(cmpstr(ctrlName,"SelectQRangeofData")==0)
 		//	NEED TO FIGURE OUT IF THE CURSORS ARE SET ON Intensity and same one, which data set it is and then pass it to the right function...
 		if(strlen(csrInfo(A))<1 || strlen(csrInfo(B))<1)
-			Abort "Cursors are not set correctly. Place cursors on Intensity data and try again"
+			IN2G_Abort("Cursors are not set correctly. Place cursors on Intensity data and try again")
 		endif
 		string TnameA=stringByKey("TNAME",csrinfo(A))
 		string TnameB=stringByKey("TNAME",csrinfo(B))
 		if(!stringmatch(TnameA,TnameB) || !stringmatch(TnameA,"Intensity_set*") || !stringmatch(TnameB,"Intensity_set*"))
-			abort "Cursors are not set correctly. Set cursors on SAME Intensity data and try again"
+			IN2G_Abort("Cursors are not set correctly. Set cursors on SAME Intensity data and try again")
 		endif
 		variable setValue=str2num(ReplaceString("Intensity_set", TnameA, ""))
 		print setValue
@@ -172,13 +172,13 @@ Function IR2L_RemovePntCsrA(DataTabNumber)
 	endif
 	if (strlen(csrInfo(A,"LSQF_MainGraph"))<1)
 		print "Cursor A is not set in the graph, set onto data point you want to remove"
-		DoAlert 0,  "Cursor A is not set in the graph, set onto data point you want to remove first"
+		IN2G_Alert(0, "Cursor A is not set in the graph, set onto data point you want to remove first")
 		return 0
 	else		//cursor A is set, now check if it is on the right wave
 		String IntWvName="Intensity_set"+num2str(DataSetNumber)
 		if(!stringMatch(IntWvName,StringByKey("TNAME", csrInfo(A,"LSQF_MainGraph") )))
 			print "Cursor A is not set on the right wave, expected to be set on : "+IntWvName
-			DoAlert 0,  "Cursor A is not set on the right wave, expected to be set on : "+IntWvName
+			IN2G_Alert(0, "Cursor A is not set on the right wave, expected to be set on : "+IntWvName)
 			return 0
 		else	//OK, it is on the right wave, need to remove the point from the three waves and return 1 to recalculate model...
 			Wave IntWv = $("root:Packages:IR2L_NLSQF:Intensity_set"+num2str(DataSetNumber))
@@ -216,11 +216,11 @@ Function IR2L_FitLocalGuinier(Level)
 	//check if the cursors are set...
 	if(strlen(CsrWave(A  , "LSQF_MainGraph" ))<1 || strlen(CsrWave(B  , "LSQF_MainGraph" ))<1)
 		beep
-		Abort "Set cursors for fitting first first. Both need to be on the same wave."
+		IN2G_Abort("Set cursors for fitting first first. Both need to be on the same wave.")
 	endif
 	if(!stringMatch(CsrWave(A  , "LSQF_MainGraph" ), CsrWave(B  , "LSQF_MainGraph" )))
 		beep
-		Abort "Set cursors on the same wave first"
+		IN2G_Abort("Set cursors on the same wave first")
 	endif
 	Wave/Z OriginalIntensity=CsrWaveRef(A  , "LSQF_MainGraph" )
 	Wave/Z OriginalQvector=CsrXWaveRef(A , "LSQF_MainGraph" )
@@ -242,7 +242,7 @@ Function IR2L_FitLocalGuinier(Level)
 
 	if (!FitG && !FitRg)
 		beep
-		abort "No fitting parameter allowed to vary, select parameters to vary and set fitting limits"
+		IN2G_Abort("No fitting parameter allowed to vary, select parameters to vary and set fitting limits")
 	endif
 	DoWIndow/F LSQF_MainGraph
 	Make/D/O/N=2 New_FitCoefficients, CoefficientInput, LocalEwave
@@ -262,7 +262,7 @@ Function IR2L_FitLocalGuinier(Level)
 
 	if (V_FitError!=0)	//there was error in fitting
 		beep
-		Abort "Fitting error, check starting parameters and fitting limits" 
+		IN2G_Abort("Fitting error, check starting parameters and fitting limits") 
 	endif
 	IR2L_GuinierFitAllAtOnce(New_FitCoefficients,FitInt,OriginalQvector)
 	//terminate data outside user intensity range... 
@@ -309,11 +309,11 @@ Function IR2L_FitLocalPorod(Level)
 	//check if the cursors are set...
 	if(strlen(CsrWave(A  , "LSQF_MainGraph" ))<1 || strlen(CsrWave(B  , "LSQF_MainGraph" ))<1)
 		beep
-		Abort "Set cursors for fitting first first. Both need to be on the same wave."
+		IN2G_Abort("Set cursors for fitting first first. Both need to be on the same wave.")
 	endif
 	if(!stringMatch(CsrWave(A  , "LSQF_MainGraph" ), CsrWave(B  , "LSQF_MainGraph" )))
 		beep
-		Abort "Set cursors on the same wave first"
+		IN2G_Abort("Set cursors on the same wave first")
 	endif
 	Wave/Z OriginalIntensity=CsrWaveRef(A  , "LSQF_MainGraph" )
 	Wave/Z OriginalQvector=CsrXWaveRef(A , "LSQF_MainGraph" )
@@ -335,7 +335,7 @@ Function IR2L_FitLocalPorod(Level)
 
 	if (!FitP && !FitB)
 		beep
-		abort "No fitting parameter allowed to vary, select parameters to vary and set fitting limits"
+		IN2G_Abort("No fitting parameter allowed to vary, select parameters to vary and set fitting limits")
 	endif
 
 	Make/D/O/N=2 CoefficientInput, New_FitCoefficients, LocalEwave
@@ -361,7 +361,7 @@ Function IR2L_FitLocalPorod(Level)
 
 	if (V_FitError!=0)	//there was error in fitting
 		beep
-		Abort "Fitting error, check starting parameters and fitting limits" 
+		IN2G_Abort("Fitting error, check starting parameters and fitting limits") 
 	endif
 
 	IR2L_PowerLawFitAllATOnce(New_FitCoefficients,FitInt,OriginalQvector)
@@ -505,7 +505,7 @@ Function IR2L_RemoveAllDataSets()
 
 	setDataFolder root:Packages:IR2L_NLSQF
 	variable i
-	DoAlert 1, "All data sets will be removed. Do you really want to do it?"
+	Variable V_flag = IN2G_Alert(1, "All data sets will be removed. Do you really want to do it?")
 	if(V_Flag==1) 
 		
 		For(i=1;i<11;i+=1)
@@ -581,7 +581,7 @@ Function IR2L_CheckForTooManyUniflevels()
 		if(NVAR_Exists(LastChecked)&& (DateTime - LastChecked)<60*60*24)
 			print "NOTE: Only one Unified level should be used at once in Modeling. For more levels use Unified Fit tool"
 		else
-			DoAlert 0, "NOTE: Only one Unified level should be used at once in Modeling. For more levels use Unified Fit tool"
+			IN2G_Alert(0, "NOTE: Only one Unified level should be used at once in Modeling. For more levels use Unified Fit tool")
 		endif
 		variable/g LastChecked
 		LastChecked = DateTime
@@ -2062,7 +2062,7 @@ Function IR2L_ModelTabCheckboxProc(ctrlName,checked) : CheckBoxControl
 			if(G==0 || RG>9e9)
 				LinkB = 0
 				CheckBox UF_LinkB, win=LSQF2_MainPanel, value =0
-				Abort "Cannot use this feature when G/Rg are not real particle."
+				IN2G_Abort("Cannot use this feature when G/Rg are not real particle.")
 			endif
 			FitB=0
 		endif
@@ -4336,7 +4336,7 @@ static Function IR2L_ConfEvAnalyzeList()
 	endif
 	Wave/T/Z ConEvParamNameWv
 	if(!WaveExists(ConEvParamNameWv))
-		abort "List of parameters to process does not exist"
+		IN2G_Abort("List of parameters to process does not exist")
 	endif
 	Wave/T ConEvMethodWv
 	Wave ConEvMinValueWv
@@ -4516,7 +4516,7 @@ static Function IR2L_ConEvEvaluateParameter(ParamName,MinValue,MaxValue,NumSteps
 	NewDataFolder /S/O $(Samplename)
 	Wave/Z/T BackupParamNames	
 	if(checkName(LParamName,11)!=0 && !ConfEvAutoOverwrite)
-		DoALert /T="Folder Name Conflict" 1, "Folder with name "+LParamName+" found, do you want to overwrite prior Confidence Evaluation results?"
+		Variable V_flag = IN2G_Alert(1, "Folder with name "+LParamName+" found, do you want to overwrite prior Confidence Evaluation results?", title="Folder Name Conflict")
 		if(!V_Flag)
 			abort
 		endif
@@ -6030,7 +6030,7 @@ Function IR2L_PrepareSetsQvectors()
 			NVAR QMax=$("root:Packages:IR2L_NLSQF:Qmax_set"+num2str(i))
 			Wave/Z Qwave=$("root:Packages:IR2L_NLSQF:Q_set"+num2str(i))
 			if (!WaveExists (Qwave))
-				Abort "Select original data first"
+				IN2G_Abort("Select original data first")
 			endif
 			variable StartPoint, EndPoint
 			StartPoint = BinarySearch(Qwave, QMin)
@@ -6081,7 +6081,7 @@ Function IR2L_PrepareSetsQvectors()
 					else																				//this is wave. Need to find it and create it here...
 						Wave/Z UserSelResWv=$(DataFolder+possiblyquotename(SmearingWaveName))
 						if(!WaveExists(UserSelResWv) || (numpnts(Qwave)!=numpnts(UserSelResWv)))
-							Abort "Wrong Resolution wave selected, either does not exist or has wrong number of points"
+							IN2G_Abort("Wrong Resolution wave selected, either does not exist or has wrong number of points")
 						endif
 						Duplicate/O/R=[StartPoint,EndPoint] UserSelResWv, $("ResolutionsWave_set"+num2str(i))
 						Wave ResolutionsWave = $("root:Packages:IR2L_NLSQF:ResolutionsWave_set"+num2str(i))
@@ -6145,7 +6145,7 @@ Function IR2L_PrepareSetsQvectors()
 									Qstep = 2*2.355*dQval/(SmearingMaxNumPnts-1)					//this is Gauss with sigma defined, so step could be +/- 0.5*FHWM, but to get the edge ones we will widen the step to twice...  
 									QOffset = 2.355*dQval
 								else
-									Abort "Unknown smearing type" 
+									IN2G_Abort("Unknown smearing type") 
 								endif
 								For(j=0;j<=SmearingMaxNumPnts;j+=1)
 									curQ = Qval-QOffset+(j*Qstep)
@@ -6390,7 +6390,7 @@ Function IR2L_CalcMassFIntPopXDataSetY(pop,dataSet)
 	if(UseThePop && UseDatasw)
 		Wave/Z ModelQ = $("Qmodel_set"+num2str(DataSet))
 		if (!WaveExists (ModelQ))
-			Abort "Select original data first"
+			IN2G_Abort("Select original data first")
 		endif
 		Duplicate/O ModelQ, $("IntensityModel_set"+num2str(DataSet)+"_pop"+num2str(pop))
 		Wave ModelInt=$("IntensityModel_set"+num2str(DataSet)+"_pop"+num2str(pop))
@@ -6530,7 +6530,7 @@ Function IR2L_CalcSurfFIntPopXDataSetY(pop,dataSet)
 //		Wave ModelQ = $("Qmodel_set"+num2str(DataSet))
 		Wave/Z ModelQ = $("Qmodel_set"+num2str(DataSet))
 		if (!WaveExists (ModelQ))
-			Abort "Select original data first"
+			IN2G_Abort("Select original data first")
 		endif
 		Duplicate/O ModelQ, $("IntensityModel_set"+num2str(DataSet)+"_pop"+num2str(pop))
 		Wave ModelInt=$("IntensityModel_set"+num2str(DataSet)+"_pop"+num2str(pop))
@@ -6625,7 +6625,7 @@ Function IR2L_CalcDiffIntPopXDataSetY(pop,dataSet)
 //		Duplicate/O/R=[StartPoint,EndPoint] Qwave, $("Qmodel_set"+num2str(DataSet))
 		Wave/Z ModelQ = $("Qmodel_set"+num2str(DataSet))
 		if (!WaveExists (ModelQ))
-			Abort "Select original data first"
+			IN2G_Abort("Select original data first")
 		endif
 		Duplicate/O ModelQ, $("IntensityModel_set"+num2str(DataSet)+"_pop"+num2str(pop))
 		Wave ModelInt=$("IntensityModel_set"+num2str(DataSet)+"_pop"+num2str(pop))
@@ -6771,7 +6771,7 @@ Function IR2L_CalcUnifiedIntPopXDataSetY(pop,dataSet)
 //		Wave ModelQ = $("Qmodel_set"+num2str(DataSet))
 		Wave/Z ModelQ = $("Qmodel_set"+num2str(DataSet))
 		if (!WaveExists (ModelQ))
-			Abort "Select original data first"
+			IN2G_Abort("Select original data first")
 		endif
 
 		Duplicate/O ModelQ, $("IntensityModel_set"+num2str(DataSet)+"_pop"+num2str(pop))
@@ -7212,7 +7212,7 @@ Function IR2L_CalcIntPopXDataSetY(pop,dataSet)
 //		Duplicate/O/R=[StartPoint,EndPoint] Qwave, $("Qmodel_set"+num2str(DataSet))
 		Wave/Z ModelQ = $("Qmodel_set"+num2str(DataSet))
 		if (!WaveExists (ModelQ))
-			Abort "Select original data first"
+			IN2G_Abort("Select original data first")
 		endif
 		Duplicate/O ModelQ, $("IntensityModel_set"+num2str(DataSet)+"_pop"+num2str(pop))
 		Wave ModelInt=$("IntensityModel_set"+num2str(DataSet)+"_pop"+num2str(pop))
@@ -7640,7 +7640,7 @@ Function IR2L_GraphIQ4vsQ()
 					Wave/Z DataIQ4=$("IntensityQ4_set"+num2str(j))
 					DataIQ4 = DataI * DataQ^4
 				else
-					Abort "Data are missing, report bug"
+					IN2G_Abort("Data are missing, report bug")
 				endif
 				Wave/Z ModelQ = $("Qmodel_set"+num2str(j))
 				Wave/Z ModelI=$("IntensityModel_set"+num2str(j))

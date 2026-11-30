@@ -61,7 +61,7 @@ Function IR3DM_MainCheckVersion()
 	DoWindow IR3DM_DataManIIIPanel
 	if(V_Flag)
 		if(!IR1_CheckPanelVersionNumber("IR3DM_DataManIIIPanel", IR3DMversionNumber))
-			DoAlert/T="The Data manipulation 3 panel was created by incorrect version of Irena " 1, "Data manipulation needs to be restarted to work properly. Restart now?"
+			V_flag = IN2G_Alert(1, "Data manipulation needs to be restarted to work properly. Restart now?", title="The Data manipulation 3 panel was created by incorrect version of Irena ")
 			if(V_flag == 1)
 				KillWIndow/Z IR3DM_DataManIIIPanel
 				KillWindow/Z IR3DM_DataManIIIDataDisplay
@@ -263,7 +263,7 @@ Function IR3DM_ButtonProc(STRUCT WMButtonAction &ba) : ButtonControl
 				NVAR ProcessTrim = root:Packages:Irena:DataManIII:ProcessTrim
 				NVAR AverageData = root:Packages:Irena:DataManIII:AverageData
 				if(DeleteData) //this is Delete data button now
-					DoAlert/T="This will REALLY delete data, are you sure?" 1, "Choose \"Yes\" to delete selected data type for ALL selected folders in the table. Are you sure you want to delete the data?"
+					Variable V_flag = IN2G_Alert(1, "Choose \"Yes\" to delete selected data type for ALL selected folders in the table. Are you sure you want to delete the data?", title="This will REALLY delete data, are you sure?")
 					if(V_Flag == 1)
 						IR3DM_ProcessSequenceOfData("DeleteData")
 					endif
@@ -427,7 +427,7 @@ Function IR3DM_DeleteData(string FolderNameStr)
 	CheckDisplayed/A SourceIntWv, SourceQWv, SourceErrorWv, SourcedQWv
 	if(V_Flag > 0)
 		SetDataFolder oldDf
-		Abort "Data from " + DataFolderName + " are in use in graph or table. Close all tables and graphs using it and try again."
+		IN2G_Abort("Data from " + DataFolderName + " are in use in graph or table. Close all tables and graphs using it and try again.")
 	endif
 
 	print "Deleted Data from folder : " + DataFolderName
@@ -555,7 +555,7 @@ Function IR3DM_CopyAndAppendDataToSubtract(string FolderNameStr)
 	endif
 	if(!WaveExists(SourceIntWv) || !WaveExists(SourceQWv)) //||!WaveExists(SourceErrorWv))
 		SetDataFolder oldDf
-		Abort "Data selection failed for Data in routine IR3DM_CopyAndAppendDataToSubtract"
+		IN2G_Abort("Data selection failed for Data in routine IR3DM_CopyAndAppendDataToSubtract")
 	endif
 	Duplicate/O SourceIntWv, OrigIntToSubtractWave
 	Duplicate/O SourceQWv, OrigQToSubtractWave
@@ -591,7 +591,7 @@ Function IR3DM_CopyAndAppendData(string FolderNameStr)
 	if(DeleteData)
 		NVAR WarnUserDeleteData = root:Packages:Irena:DataManIII:WarnUserDeleteData
 		if(WarnUserDeleteData < 0.5)
-			DoAlert/T="This will REALLY delete data, are you sure?" 1, "Choose \"Yes\" to delete selected data type for ALL selected folders in the table. Are you sure you want to delete the data?"
+			Variable V_flag = IN2G_Alert(1, "Choose \"Yes\" to delete selected data type for ALL selected folders in the table. Are you sure you want to delete the data?", title="This will REALLY delete data, are you sure?")
 			if(V_Flag == 1)
 				WarnUserDeleteData = 1
 			else
@@ -644,7 +644,7 @@ Function IR3DM_CopyAndAppendData(string FolderNameStr)
 		endif
 		if(!WaveExists(SourceIntWv) || !WaveExists(SourceQWv)) //||!WaveExists(SourceErrorWv))
 			SetDataFolder oldDf
-			Abort "Data selection failed for Data in routine IR3DM_CopyAndAppendData"
+			IN2G_Abort("Data selection failed for Data in routine IR3DM_CopyAndAppendData")
 		endif
 		string OutputWaveNameMain
 		OutputWaveNameMain = RemoveEnding(IN2G_removeExtraQuote(DataFolderName, 1, 1), ":") + AddExtension + ":"
@@ -710,7 +710,7 @@ Function IR3DM_CopyAndAppendData(string FolderNameStr)
 		endif
 		if(!WaveExists(SourceIntWv) || !WaveExists(SourceQWv)) //||!WaveExists(SourceErrorWv))
 			SetDataFolder oldDf
-			Abort "Data selection failed for Data in routine IR3DM_CopyAndAppendData"
+			IN2G_Abort("Data selection failed for Data in routine IR3DM_CopyAndAppendData")
 		endif
 		IR3DM_AppendAveDataToGraphLogLog()
 		IR3DM_AverageDataFunction()
@@ -942,7 +942,7 @@ Function IR3DM_AverageDataFunction()
 		Ytmplt = "DSM_Int"
 		Etmplt = "DSM_Error"
 	elseif(UseResults)
-		abort "No idea how to average results yet, fix IR3DM_AverageDataFunction"
+		IN2G_Abort("No idea how to average results yet, fix IR3DM_AverageDataFunction")
 	else
 		Xtmplt = ""
 		Ytmplt = ""
@@ -1020,7 +1020,7 @@ Function IR3DM_AverageSaveData()
 		OutYWvNm = "DSM_Int"
 		OutEWvNm = "DSM_Error"
 	elseif(UseResults)
-		abort "No idea how to average results yet, fix IR3DM_AverageDataFunction"
+		IN2G_Abort("No idea how to average results yet, fix IR3DM_AverageDataFunction")
 	else
 		Xtmplt = ""
 		Ytmplt = ""
@@ -1030,7 +1030,7 @@ Function IR3DM_AverageSaveData()
 	variable Overwrite = 0
 	OutFldrNm = SaveDataToFolderFull + possiblyQuoteName(SaveDataToFolder)
 	if(DataFolderExists(OutFldrNm) && !Overwrite)
-		DoAlert/T="Folder for Average data exists" 1, "Folder " + OutFldrNm + " exists, do you want to overwrite?"
+		Variable V_flag = IN2G_Alert(1, "Folder " + OutFldrNm + " exists, do you want to overwrite?", title="Folder for Average data exists")
 		if(V_Flag != 1)
 			abort
 		endif

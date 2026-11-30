@@ -351,7 +351,7 @@ Function DWS_LoaderButtonProc(ctrlName) : ButtonControl
 		wave ww=CsrWaveRef(B)
 		setdatafolder BKGfolder	
 		if ((!WaveExists(w))||(!WaveExists(ww)))
-			Doalert 0, "Cursor is not on graph"
+			IN2G_Alert(0, "Cursor is not on graph")
 			abort
 		endif			
 		WaveStats/r=[pcsr(A,"LoaderGraph"),pcsr(B,"LoaderGraph")]w

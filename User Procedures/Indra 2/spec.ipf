@@ -92,7 +92,7 @@ Function DisplayRangeOfSpecScans(range,fileName,path,overlay)
 		endif
 	endif
 	if (strlen(range)<1)
-		DoAlert 0, "no scan range given, nothing done"
+		IN2G_Alert(0, "no scan range given, nothing done")
 		return 0
 	endif
 
@@ -124,7 +124,7 @@ Function DisplayRangeOfSpecScans(range,fileName,path,overlay)
 			scan = StringFromList(i,range)
 			sn = str2num(scan)
 			if (strsearch(scanList,";"+scan+" ",0 )<0 && !cmpstr(Find_specDataFolder(sn),"bad dir"))	// not loaded or in file
-				DoAlert 0, "scan "+scan+" not found in file "+fileName+"   and not loaded"
+				IN2G_Alert(0, "scan "+scan+" not found in file "+fileName+"   and not loaded")
 				return 0
 			endif
 		endfor
@@ -388,16 +388,16 @@ Function DisplaySpecScan(scanNum,overlay)
 	if (DataFolderExists(folderName)==0)					// data is not there, ask to read it in
 		V_flag=1
 		if (interactive)
-			DoAlert 1, "data not found, read it in?"
+			V_flag = IN2G_Alert(1, "data not found, read it in?")
 		endif
 		if (V_Flag==1)
 			V_Flag = 0
 			specRead("",scanNum,"")
 			if (V_flag)
-				Abort "specRead failed"
+				IN2G_Abort("specRead failed")
 			endif
 		else
-			DoAlert 0, "data not found, nothing done"
+			IN2G_Alert(0, "data not found, nothing done")
 		endif
 	endif
 
@@ -538,7 +538,7 @@ Function LoadRangeOfSpecScans(range,fileName,path)
 		endif
 	endif
 	if (strlen(range)<1)
-		DoAlert 0, "no scan range given, nothing done"
+		IN2G_Alert(0, "no scan range given, nothing done")
 		return 0
 	endif
 
@@ -556,7 +556,7 @@ Function LoadRangeOfSpecScans(range,fileName,path)
 	for (i=0;i<N;i+=1)						// check each item in range, to see if it is also in scanList
 		scan = StringFromList(i,range)
 		if (strsearch(scanList,";"+scan+" ",0 )<0)
-			DoAlert 0, "scan "+scan+" not found in file "+fileName
+			IN2G_Alert(0, "scan "+scan+" not found in file "+fileName)
 			return 0
 		endif
 	endfor
@@ -1663,7 +1663,7 @@ Function/T ValidIgorWaveName(name)
 		name = name+"_1"
 	endif
 	if (CheckName(name, 1))
-		Abort "cannot form legal wave name from '"+name+"'"
+		IN2G_Abort("cannot form legal wave name from '"+name+"'")
 		return ""
 	endif
 
@@ -1689,7 +1689,7 @@ Function/T ValidIgorVarName(name)
 		name = name+"_1"
 	endif
 	if (CheckName(name, 3) || CheckName(name, 4))
-		Abort "cannot form legal variable name from '"+name+"'"
+		IN2G_Abort("cannot form legal variable name from '"+name+"'")
 		return ""
 	endif
 

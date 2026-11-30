@@ -543,10 +543,10 @@ static Function/C Cromer_Get_fp(AtomType, xK, ReturnWhat)
 		AtomName += AtomType[1]
 	endif
 	if(!stringmatch(ListOfElements, "*;" + AtomName + ";*")) //check that the element exists
-		Abort "This atom : " + AtomName + " ; does not exist"
+		IN2G_Abort("This atom : " + AtomName + " ; does not exist")
 	endif
 	if(nord < 0 || nord > 5)
-		Abort "nord must be between 0 and 3"
+		IN2G_Abort("nord must be between 0 and 3")
 	endif
 	//get atomic number
 	SVAR ListOfElNumbers = root:Packages:CromerCalculations:ListOfElNumbers
@@ -749,7 +749,7 @@ static Function Cromer_Get_f0(AtomName, Svector)
 		WAVE/Z Cnumber = $("root:Packages:CromerCalculations:" + possiblyQuoteName(AtomName + "_c"))
 		if(!WaveExists(Awave) || !WaveExists(Bwave) || !WaveExists(Cnumber))
 			setDataFolder oldDf
-			abort "Error in Get_f0 routine, database input for this atom (atom state) does not exist"
+			IN2G_Abort("Error in Get_f0 routine, database input for this atom (atom state) does not exist")
 		endif
 	endif
 

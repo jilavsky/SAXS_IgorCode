@@ -336,7 +336,7 @@ End
 //*****************************************************************************************************************
 //*****************************************************************************************************************
 Function NI1_SignUpForMailingList()
-	DoAlert 1, "Your web browser will open page with the page where you can control your maling list options. OK?"
+	Variable V_flag = IN2G_Alert(1, "Your web browser will open page with the page where you can control your maling list options. OK?")
 	if(V_flag == 1)
 		BrowseURL "https://mailman.aps.anl.gov/mailman/listinfo/nika_users"
 	endif
@@ -536,7 +536,7 @@ Function NI1_CheckNikaUpdate(CalledFromMenu)
 		IN2G_GetAndDisplayUpdateMessage()
 	endif
 	if(str2num(stringByKey("IGORVERS", IgorInfo(0))) < 7.05)
-		DoAlert/T="Igor update message :" 0, "Igor has been updated to version 7.05 or higher. Please, update your Igor to the latest version."
+		IN2G_Alert(0, "Igor has been updated to version 7.05 or higher. Please, update your Igor to the latest version.", title="Igor update message :")
 		BrowseURL "http://www.wavemetrics.com/support/versions.htm"
 	endif
 
@@ -684,7 +684,7 @@ Function NI1_GMLoadGeometries(LoadThisGeom)
 	SVAR CurrentGeomName  = root:Packages:NikaGeometries:CurrentGeomName
 	SVAR ListOfGeomsSaved = root:Packages:NikaGeometries:ListOfGeomsSaved
 
-	DoAlert/T="What do we do with current Geometries?" 2, "Current Geometries : " + CurrentGeomName + ". Do you want to save it?"
+	Variable V_flag = IN2G_Alert(2, "Current Geometries : " + CurrentGeomName + ". Do you want to save it?", title="What do we do with current Geometries?")
 	if(V_Flag == 3)
 		abort
 	elseif(V_Flag == 2)
@@ -732,7 +732,7 @@ Function NI1_GMDeleteGeom()
 		abort // User canceled
 	endif
 
-	DoAlert/T="Are you sure?" 2, "You are about to delete Geometries : " + DeleteThisGeom + ". Are you sure?"
+	V_flag = IN2G_Alert(2, "You are about to delete Geometries : " + DeleteThisGeom + ". Are you sure?", title="Are you sure?")
 	if(V_Flag == 3)
 		abort
 	elseif(V_Flag == 2)
@@ -754,7 +754,7 @@ Function NI1_GMCreateNewGeom()
 	SVAR CurrentGeomName  = root:Packages:NikaGeometries:CurrentGeomName
 	SVAR ListOfGeomsSaved = root:Packages:NikaGeometries:ListOfGeomsSaved
 
-	DoAlert/T="What do we do with current Configuration?" 2, "Last name for this Configuration was : " + CurrentGeomName + ". Do you want to save it?"
+	Variable V_flag = IN2G_Alert(2, "Last name for this Configuration was : " + CurrentGeomName + ". Do you want to save it?", title="What do we do with current Configuration?")
 	if(V_Flag == 3)
 		abort
 	elseif(V_Flag == 2)
@@ -802,7 +802,7 @@ Function NI1_GMSaveGeometries()
 	endif
 	NewSaveName = CleanupName(NewSaveName, 1)
 	if(DataFolderExists(NewSaveName))
-		DoAlert/T="New folder name conflict" 2, "The Configuration " + NewSaveName + " already exists, do you want to overwrite (Yes), create unique name (No), or cancel?"
+		V_flag = IN2G_Alert(2, "The Configuration " + NewSaveName + " already exists, do you want to overwrite (Yes), create unique name (No), or cancel?", title="New folder name conflict")
 		if(V_Flag == 3)
 			abort
 		elseif(V_Flag == 2)

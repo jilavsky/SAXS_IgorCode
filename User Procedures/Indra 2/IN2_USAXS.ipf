@@ -521,7 +521,7 @@ end
 //*****************************************************************************************************************
 //*****************************************************************************************************************
 Function IN2A_OpenIndraPage()
-	DoAlert 1,"Your web browser will Indra home page. OK?"
+	Variable V_flag = IN2G_Alert(1, "Your web browser will Indra home page. OK?")
 	if(V_flag==1)
 		BrowseURL "https://usaxs.xray.aps.anl.gov/software/indra"
 	endif

@@ -66,7 +66,7 @@ Function IN2N_CreateSummaryNotebook(AutoExport)
 	
 	    
 	if (strsearch(WinList("*",";","WIN:16"),nbL,0)==0) 		///Logbook exists
-		Abort "Notebook with this name exists, use another name please..."
+		IN2G_Abort("Notebook with this name exists, use another name please...")
 	endif
 	
 	NewNotebook/N=$nbL/F=1/V=1/W=(235.5,44.75,817.5,592.25) as nbL+": Summary of data parameters"

@@ -183,7 +183,7 @@ Function IR1R_MainCheckVersion()
 	DoWindow IR1R_SizesInputPanel
 	if(V_Flag)
 		if(!IR1_CheckPanelVersionNumber("IR1R_SizesInputPanel", IR1RSversionNumber))
-			DoAlert /T="The Size distribution panel was created by incorrect version of Irena " 1, "Size distribution may need to be restarted to work properly. Restart now?"
+			V_flag = IN2G_Alert(1, "Size distribution may need to be restarted to work properly. Restart now?", title="The Size distribution panel was created by incorrect version of Irena ")
 			if(V_flag==1)
 				IR1R_Sizes()
 			else		//at least reinitialize the variables so we avoid major crashes...
@@ -277,7 +277,7 @@ Function IR1R_SizesFitting(ctrlName) : ButtonControl			//this function is called
 	if ( ((strlen(CsrWave(A))!=0) && (strlen(CsrWave(B))!=0) ) && (pcsr (A)!=pcsr (B)) )	//this should make sure, that both cursors are in the graph and not on the same point
 		//make sure the cursors are on the right waves..
 		if (stringmatch(CsrWave(A, "IR1R_SizesInputGraph"),"CurrentResultSizeDistribution") || stringmatch(CsrWave(B, "IR1R_SizesInputGraph"),"CurrentResultSizeDistribution"))
-			Abort "Cursors are set on wrong data, please, set cursors on range of Intensity you want to fit before continuing" 
+			IN2G_Abort("Cursors are set on wrong data, please, set cursors on range of Intensity you want to fit before continuing") 
 		endif
 		Wave QvectorTmp=root:Packages:Sizes:Q_vecOriginal
 		if (!stringmatch(CsrWave(A, "IR1R_SizesInputGraph"),"IntensityOriginal"))
@@ -414,7 +414,7 @@ Function IR1R_SizesFitting(ctrlName) : ButtonControl			//this function is called
 	NVAR UseMaxEnt=root:Packages:Sizes:UseMaxEnt
 	NVAR UseTNNLS=root:Packages:Sizes:UseTNNLS
 	if(UseTNNLS+UseMaxEnt+UseRegularization !=1)
-		abort "Bad use variables in the IR1R_SizesFitting function"
+		IN2G_Abort("Bad use variables in the IR1R_SizesFitting function")
 	endif
 	SVAR MethodRun=root:Packages:Sizes:MethodRun
 	MethodRun = ""
@@ -1387,7 +1387,7 @@ Function IR1R_RecoverOldParameters()
 				TubeLength				=NumberbyKey("TubeLength", OldNote,"=")
 			NVAR TubeWallThickness=root:Packages:Sizes:TubeWallThickness		//WallThickness
 				TubeWallThickness		=NumberbyKey("TubeWallThickness", OldNote,"=")	
-				DoAlert 0, "Unifinished recovery for Tube in  IR1R_RecoverOldParameters() function"
+				IN2G_Alert(0, "Unifinished recovery for Tube in  IR1R_RecoverOldParameters() function")
 			NVAR TubeCoreContrastRatio=root:Packages:Sizes:TubeCoreContrastRatio		//CoreContrastRatio
 				TubeCoreContrastRatio	=NumberbyKey("TubeCoreContrastRatio", OldNote,"=")	
 		else												//the ones which require 1 parameter - aspect ratio or (Unif) thickness/length
@@ -3199,7 +3199,7 @@ Function IR1R_GraphIfAllowed(ctrlName)
 			if (((strlen(CsrWave(A))!=0) && (strlen(CsrWave(B))!=0) ) && (pcsr (A)!=pcsr (B)) )	//this should make sure, that both cursors are in the graph and not on the same point
 					//make sure the cursors are on the right waves..
 					if (stringmatch(CsrWave(A, "IR1R_SizesInputGraph"),"CurrentResultSizeDistribution") || stringmatch(CsrWave(B, "IR1R_SizesInputGraph"),"CurrentResultSizeDistribution"))
-						Abort "Cursors are set on wrong data, please, set cursors on range of Intensity you want to fit before continuing" 
+						IN2G_Abort("Cursors are set on wrong data, please, set cursors on range of Intensity you want to fit before continuing") 
 					endif
 					Wave QvectorTmp=root:Packages:Sizes:Q_vecOriginal
 					if (!stringmatch(CsrWave(A, "IR1R_SizesInputGraph"),"IntensityOriginal"))
@@ -3266,7 +3266,7 @@ Function IR1R_GraphIfAllowed(ctrlName)
 				IR1R_RecoverOldParameters()							//this function recovers fitting parameters, if sizes were run already on the data
 			endif
 		else
-			DoAlert 0, "The data DO NOT have same number of points. This indicates problem with data. Please fix the data to same length and try again..." 
+			IN2G_Alert(0, "The data DO NOT have same number of points. This indicates problem with data. Please fix the data to same length and try again...") 
 		endif
 	
 	endif
@@ -3620,7 +3620,7 @@ Function IR1R_FitPowerLawBackground(FixPowerlaw)
 	if (((strlen(CsrWave(A))!=0) && (strlen(CsrWave(B))!=0) ) && (pcsr (A)!=pcsr (B)) )	//this should make sure, that both cursors are in the graph and not on the same point
 		//make sure the cursors are on the right waves..
 		if (stringmatch(CsrWave(A, "IR1R_SizesInputGraph"),"CurrentResultSizeDistribution") || stringmatch(CsrWave(B, "IR1R_SizesInputGraph"),"CurrentResultSizeDistribution"))
-			Abort "Cursors are set on wrong data, please, set cursors on range of Intensity you want to fit before continuing" 
+			IN2G_Abort("Cursors are set on wrong data, please, set cursors on range of Intensity you want to fit before continuing") 
 		endif
 		Wave QvectorTmp=root:Packages:Sizes:Q_vecOriginal
 		if (!stringmatch(CsrWave(A, "IR1R_SizesInputGraph"),"IntensityOriginal"))
@@ -3671,7 +3671,7 @@ Function IR1R_FitFlatBackground()
 	if (((strlen(CsrWave(A))!=0) && (strlen(CsrWave(B))!=0) ) && (pcsr (A)!=pcsr (B)) )	//this should make sure, that both cursors are in the graph and not on the same point
 		//make sure the cursors are on the right waves..
 		if (stringmatch(CsrWave(A, "IR1R_SizesInputGraph"),"CurrentResultSizeDistribution") || stringmatch(CsrWave(B, "IR1R_SizesInputGraph"),"CurrentResultSizeDistribution"))
-			Abort "Cursors are set on wrong data, please, set cursors on range of Intensity you want to fit before continuing" 
+			IN2G_Abort("Cursors are set on wrong data, please, set cursors on range of Intensity you want to fit before continuing") 
 		endif
 		Wave QvectorTmp=root:Packages:Sizes:Q_vecOriginal
 		if (!stringmatch(CsrWave(A, "IR1R_SizesInputGraph"),"IntensityOriginal"))
@@ -3935,7 +3935,7 @@ static  Function IR1R_MeanOfDistribution(VolDist,Dia)
 	variable result=0, i, imax=numpnts(VolDist), VolTotal=0
 	
 	if (numpnts(VolDist)!=numpnts(Dia))
-		Abort "Error in IR1R_MeanOfDistribution, the waves do not have the length"
+		IN2G_Abort("Error in IR1R_MeanOfDistribution, the waves do not have the length")
 	endif
 	
 	for(i=0;i<imax;i+=1)					// initialize variables;continue test
@@ -4326,7 +4326,7 @@ static  Function IR1R_Move(m)
 //C  If the preceding loop finishes, then we do not seem to be converging.
 //C       Stop gracefully 
 		if (i>=MxLoop-1)
-			Abort "	No convergence in alpha chop (MOVE). Loop counter = "+num2str(MxLoop)
+			IN2G_Abort("	No convergence in alpha chop (MOVE). Loop counter = "+num2str(MxLoop))
 		endif
 		variable w = IR1R_Dist (m)
 		variable k
@@ -4374,7 +4374,7 @@ end
 Function IR1R_UpdateDataForGrph()
 
 	//This function is run to update data for graphing purposes
-	Abort "There is nothing here in IR1R_UpdateDataForGraph"
+	IN2G_Abort("There is nothing here in IR1R_UpdateDataForGraph")
 	
 end
 
@@ -4527,7 +4527,7 @@ static  Function IR1R_ChoSol(a, b, m, betaMX)
 //	blWv=0
 
 		IF (a[0][0] <= 0) 
-			Abort  "Fatal error in CHOSOL: a(0,0) = "+num2str(a[0][0])
+			IN2G_Abort("Fatal error in CHOSOL: a(0,0) = "+num2str(a[0][0]))
 		ENDIF
 		flWv[0][0] = SQRT(a[0][0])
 		variable i, j, z, k,i1
@@ -4972,7 +4972,7 @@ Function IR1R_ReadQsForBackFits(whichOnes)
 	if (((strlen(CsrWave(A))!=0) && (strlen(CsrWave(B))!=0) ) && (pcsr (A)!=pcsr (B)) )	//this should make sure, that both cursors are in the graph and not on the same point
 		//make sure the cursors are on the right waves..
 		if (stringmatch(CsrWave(A, "IR1R_SizesInputGraph"),"CurrentResultSizeDistribution") || stringmatch(CsrWave(B, "IR1R_SizesInputGraph"),"CurrentResultSizeDistribution"))
-			Abort "Cursors are set on wrong data, please, set cursors on range of Intensity you want to fit before continuing" 
+			IN2G_Abort("Cursors are set on wrong data, please, set cursors on range of Intensity you want to fit before continuing") 
 		endif
 		Wave QvectorTmp=root:Packages:Sizes:Q_vecOriginal
 		if (!stringmatch(CsrWave(A, "IR1R_SizesInputGraph"),"IntensityOriginal"))
@@ -5041,7 +5041,7 @@ Function IR1R_FitBPBackOnGraph()
 		if (((strlen(CsrWave(A))!=0) && (strlen(CsrWave(B))!=0) ) && (pcsr (A)!=pcsr (B)) )	//this should make sure, that both cursors are in the graph and not on the same point
 			//make sure the cursors are on the right waves..
 			if (stringmatch(CsrWave(A, "IR1R_SizesInputGraph"),"CurrentResultSizeDistribution") || stringmatch(CsrWave(B, "IR1R_SizesInputGraph"),"CurrentResultSizeDistribution"))
-				Abort "Cursors are set on wrong data, please, set cursors on range of Intensity you want to fit before continuing" 
+				IN2G_Abort("Cursors are set on wrong data, please, set cursors on range of Intensity you want to fit before continuing") 
 			endif
 			Wave QvectorTmp=root:Packages:Sizes:Q_vecOriginal
 			if (!stringmatch(CsrWave(A, "IR1R_SizesInputGraph"),"IntensityOriginal"))

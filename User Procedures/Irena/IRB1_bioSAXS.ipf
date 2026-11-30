@@ -68,7 +68,7 @@ Function IRB1_ImpASCIIMainCheckVer()
 	DoWindow IRB1_ImportBioSAXSASCIIData
 	if(V_Flag)
 		if(!IR1_CheckPanelVersionNumber("IRB1_ImportBioSAXSASCIIData", IRB1_ImpBioSAXSASCIIVer))
-			DoAlert /T="The Import ASCII panel was created by incorrect version of Irena " 1, "Import ASCII tool needa to be restarted to work properly. Restart now?"
+			V_flag = IN2G_Alert(1, "Import ASCII tool needa to be restarted to work properly. Restart now?", title="The Import ASCII panel was created by incorrect version of Irena ")
 			if(V_flag==1)
 				KillWIndow/Z IRB1_ImportBioSAXSASCIIData
 				IRB1_ImportASCII()
@@ -110,7 +110,7 @@ Function IRB1_DataManMainCheckVersion()
 	DoWindow IRB1_DataManipulationPanel
 	if(V_Flag)
 		if(!IR1_CheckPanelVersionNumber("IRB1_DataManipulationPanel", IRB1_DataManipulation))
-			DoAlert /T="The Data Manipulation panel was created by incorrect version of Irena " 1, "Data Manipulation tool needa to be restarted to work properly. Restart now?"
+			V_flag = IN2G_Alert(1, "Data Manipulation tool needa to be restarted to work properly. Restart now?", title="The Data Manipulation panel was created by incorrect version of Irena ")
 			if(V_flag==1)
 				KillWIndow/Z IRB1_DataManipulationPanel
 				IRB1_DataManipulation()
@@ -150,7 +150,7 @@ Function IRB1_PDDFMainCheckVersion()
 	DoWindow IRB1_PDDFInterfacePanel
 	if(V_Flag)
 		if(!IR1_CheckPanelVersionNumber("IRB1_PDDFInterfacePanel", IRB1_PDDFInterfaceVersion))
-			DoAlert /T="The ATSAS panel was created by incorrect version of Irena " 1, "ATSAS tool needa to be restarted to work properly. Restart now?"
+			V_flag = IN2G_Alert(1, "ATSAS tool needa to be restarted to work properly. Restart now?", title="The ATSAS panel was created by incorrect version of Irena ")
 			if(V_flag==1)
 				KillWIndow/Z IRB1_PDDFInterfacePanel
 				IRB1_PDDFInterfaceFunction()
@@ -876,7 +876,7 @@ static Function IRB1_DataManAverageDataSetsts()
 
 	//and now I need to save the data
 	if(DataFolderExists(OutFldrNm)&&!Overwrite)
-		DoAlert /T="Folder for Average data exists" 1, "Folder "+OutFldrNm+" exists, do you want to overwrite?"
+		Variable V_flag = IN2G_Alert(1, "Folder "+OutFldrNm+" exists, do you want to overwrite?", title="Folder for Average data exists")
 		if(V_Flag!=1)
 			abort
 		endif
@@ -991,7 +991,7 @@ Function IRB1_DataManAppendOneDataSet(FolderNameStr)
 	endif
 	if(!WaveExists(SourceIntWv)||	!WaveExists(SourceQWv)||!WaveExists(SourceErrorWv))
 		SetDataFolder OldDf
-		Abort "Data selection failed for Data"
+		IN2G_Abort("Data selection failed for Data")
 	endif
 	if(Subtracting)		//subtracting buffer from ave data or scaling data, in each case, must remove the existing files. 
 		//preset for user output name for merged data
@@ -1219,7 +1219,7 @@ static Function IRB1_DataManCopyAndScaleBuffer()
 	Wave/Z Ywave = $(YwaveNameStr)
 	Wave/Z Ewave = $(EwaveNameStr)
 	if(!WaveExists(XWave) || !WaveExists(YWave) || !WaveExists(EWave))
-		ABort "Buffer wave selection failed" 
+		IN2G_Abort("Buffer wave selection failed") 
 	endif
 	
 	Duplicate/O Xwave, q_BufferData
@@ -1317,7 +1317,7 @@ static Function IRB1_DataManSubtractBufferOne()
 	Wave/Z Ywave = $(YwaveNameStr)
 	Wave/Z Ewave = $(EwaveNameStr)
 	if(!WaveExists(XWave) || !WaveExists(YWave) || !WaveExists(EWave))
-		ABort "Source wave selection failed" 
+		IN2G_Abort("Source wave selection failed") 
 	endif
 
 	Duplicate/O Xwave, q_SampleData
@@ -1332,7 +1332,7 @@ static Function IRB1_DataManSubtractBufferOne()
 	Wave/Z r_BufferData = r_BufferData
 	Wave/Z s_BufferData = s_BufferData
 	if(!WaveExists(r_BufferData) || !WaveExists(q_BufferData) || !WaveExists(s_BufferData))
-		ABort "Buffer waves Do not exist, seelct buffer first, then run again" 
+		IN2G_Abort("Buffer waves Do not exist, seelct buffer first, then run again") 
 	endif
 	BufferDataNote=note(r_BufferData)
 	//and check the data are in the graph, else it willconfuse user. 
@@ -1388,7 +1388,7 @@ static Function IRB1_DataManSubtractBufferOne()
 	OutXWvNm = "q_"+OutputWaveNameMain
 	//and now I need to save the data
 	if(DataFolderExists(OutFldrNm)&&!Overwrite)
-		DoAlert /T="Folder for Subtracted data exists" 1, "Folder "+OutFldrNm+" exists, do you want to overwrite?"
+		V_flag = IN2G_Alert(1, "Folder "+OutFldrNm+" exists, do you want to overwrite?", title="Folder for Subtracted data exists")
 		if(V_Flag!=1)
 			abort
 		endif
@@ -1449,7 +1449,7 @@ static Function IRB1_DataManScaleDataOne()
 	Wave/Z Ywave = $(YwaveNameStr)
 	Wave/Z Ewave = $(EwaveNameStr)
 	if(!WaveExists(XWave) || !WaveExists(YWave) || !WaveExists(EWave))
-		ABort "Source wave selection failed" 
+		IN2G_Abort("Source wave selection failed") 
 	endif
 
 	Duplicate/O Xwave, q_SampleData
@@ -1487,7 +1487,7 @@ static Function IRB1_DataManScaleDataOne()
 	OutXWvNm = "q_"+OutputWaveNameMain
 	//and now I need to save the data
 	if(DataFolderExists(OutFldrNm)&&!Overwrite)
-		DoAlert /T="Folder for Scaled data exists" 1, "Folder "+OutFldrNm+" exists, do you want to overwrite?"
+		Variable V_flag = IN2G_Alert(1, "Folder "+OutFldrNm+" exists, do you want to overwrite?", title="Folder for Scaled data exists")
 		if(V_Flag!=1)
 			abort
 		endif
@@ -2358,7 +2358,7 @@ Function IRB1_PDDFFitRgAndG()
 	if (V_FitError!=0)	//there was error in fitting
 		beep
 		SetDataFolder oldDf
-		Abort "Fitting error, Cannot fit Rg or otehr parameters"
+		IN2G_Abort("Fitting error, Cannot fit Rg or otehr parameters")
 	endif
 	//Store Unified fit results. 
 	G = w_coef[0]
@@ -2407,7 +2407,7 @@ Function IRB1_PDDFFitRgAndG()
 	if (V_FitError!=0)	//there was error in fitting
 		beep
 		SetDataFolder oldDf
-		Abort "Fitting error in Rambo-Tainer method, Cannot fit Rg or other parameters"
+		IN2G_Abort("Fitting error in Rambo-Tainer method, Cannot fit Rg or other parameters")
 	endif
 	//Store Unified fit results. 
 	variable RTB, RTG, RTRg, RTP, RTBackground
@@ -2594,7 +2594,7 @@ Function IRB1_PDDFRunGNOM()
 		datgnomName="datgnom"
 	else
 		SetDataFolder OldDf
-		Abort "Unknown gnom executable selected"
+		IN2G_Abort("Unknown gnom executable selected")
 	endif
 	//On WIndows, to test for gnom, need gnom.exe, but to run, no extension. Make life difficutl...  
 	if(stringmatch(IgorInfo(2),"Windows"))
@@ -2604,7 +2604,7 @@ Function IRB1_PDDFRunGNOM()
 	endif
 	GetFileFolderInfo /Q/Z/P=DATGNOMPath datgnomNameTemp
 	if(V_Flag!=0)
-		DoAlert /T="GNOM/datGNOM executable not found" 0, "In next dialog locate FOLDER, where executable gnom (gnom.exe) and datgnom (datgnom.exe) files are located, please. Typically Windows: Program Files (x86)\ATSAS 3.01\bin and MacOS: Applications:ATSAS:bin"
+		IN2G_Alert(0, "In next dialog locate FOLDER, where executable gnom (gnom.exe) and datgnom (datgnom.exe) files are located, please. Typically Windows: Program Files (x86)\ATSAS 3.01\bin and MacOS: Applications:ATSAS:bin", title="GNOM/datGNOM executable not found")
 		GetFileFolderInfo/D/P=DATGNOMPath datgnomNameTemp
 		newPath/O/Q/Z DATGNOMPath, S_Path
 		DATGNOMLocation = S_Path
@@ -2613,7 +2613,7 @@ Function IRB1_PDDFRunGNOM()
 	GetFileFolderInfo /Q/Z/P=DATGNOMPath datgnomNameTemp
 	if(V_Flag!=0)
 		SetDataFolder OldDf
-		Abort "Cannot find properly datgnom executable, something is worng here. Report as bug to author, please"
+		IN2G_Abort("Cannot find properly datgnom executable, something is worng here. Report as bug to author, please")
 	endif
 	//now export the data file.
 	Wave/Z SourceIntWv=$(DataFolderName+possiblyQuoteName(IntensityWaveName))
@@ -2621,7 +2621,7 @@ Function IRB1_PDDFRunGNOM()
 	Wave/Z SourceErrorWv=$(DataFolderName+possiblyQuoteName(ErrorWaveName))
 	if(!WaveExists(SourceIntWv)||!WaveExists(SourceQWv)||!WaveExists(SourceErrorWv))
 		SetDataFolder OldDf
-		Abort "Cannot find QRS data to export"
+		IN2G_Abort("Cannot find QRS data to export")
 	endif
 	//trim data to user selected range
 	Duplicate/Free/R=[DataQstartPoint,DataQEndPoint] SourceQWv, ExportQ
@@ -2679,12 +2679,12 @@ Function IRB1_PDDFRunGNOM()
 			wincmd="cmd.exe /C  \"\""+GnomWInPath+datgnomName+".exe\" \""+InputFilePath+"\" -r "+Num2Str(DmaxEstimate)+" -o \""+OutputFilePath+"\"\""			
 			//print wincmd
 		else
-			ABort "Unknown gnom executable selected"
+			IN2G_Abort("Unknown gnom executable selected")
 		endif
 		ExecuteScriptText/Z  wincmd
 		if(V_Flag!=0)	//error happened
 			SetDataFolder OldDf
-			Abort "There was error scripting and running GNOM/DATGNOM"
+			IN2G_Abort("There was error scripting and running GNOM/DATGNOM")
 		endif
 		//Print S_value		// actually datgnom adn gnom do report anything contrary to datgnom4...
 		//FittingResults = S_value
@@ -2698,7 +2698,7 @@ Function IRB1_PDDFRunGNOM()
 		elseif(PDDFUseAutoGNOM)
 			unixCmd="cd "+ATSASPath+";./bin/"+datgnomName+" "+InputFilePath+" -r "+Num2Str(DmaxEstimate)+" -o "+OutputFilePath		
 		else
-			ABort "Unknown gnom executable selected"
+			IN2G_Abort("Unknown gnom executable selected")
 		endif
 		//unixCmd="cd "+ATSASPath+";./bin/"+datgnomName+" "+InputFilePath+" -r "+Num2Str(DmaxEstimate)+" -o "+OutputFilePath	
 		sprintf igorCmd, "do shell script \"%s\"", unixCmd
@@ -2706,7 +2706,7 @@ Function IRB1_PDDFRunGNOM()
 		ExecuteScriptText/UNQ/Z igorCmd
 		if(V_Flag!=0)	//error happened
 			SetDataFolder OldDf
-			Abort "There was error scripting and running GNOM/DATGNOM"
+			IN2G_Abort("There was error scripting and running GNOM/DATGNOM")
 		endif
 		//Print S_value		// actually datgnom adn gnom do report anything contrary to datgnom4... 
 		//FittingResults = S_value
@@ -2815,7 +2815,7 @@ Static Function IRB1_SaveToGnomOutFile()
 		PathInfo  home
 		string PathToStore=S_path
 		if(strlen(PathToStore)<1)	//Igor experiment not saved, no home path exists...
-			DoAlert 0, "You need to save this Igor experiment first, so we know where to put those GNOM out files" 
+			IN2G_Alert(0, "You need to save this Igor experiment first, so we know where to put those GNOM out files") 
 			SaveExperiment 
 		endif
 		//OK, now Igor experiment is saved. 
@@ -2830,7 +2830,7 @@ Static Function IRB1_SaveToGnomOutFile()
 		TempStrWave = ReplaceString("\r", TempStrWave[p], "")
 		GetFileFolderInfo /P=GNOMOutFiles /Q /Z (FileNameOut+".out")
 		if(V_Flag==0)
-			DoAlert 1, "The file : "+ FileNameOut+".out" +" already exists, do you want to overwrite it?"
+			V_flag = IN2G_Alert(1, "The file : "+ FileNameOut+".out" +" already exists, do you want to overwrite it?")
 			if(V_Flag!=1)
 				abort
 			endif
@@ -2970,7 +2970,7 @@ static Function IRB1_PDDFAppendPDDFModel()
 		ModifyGraph/W=IRB1_PDDFInterfacePanel#PDFDisplay mirror=1
 		SetAxis/W=IRB1_PDDFInterfacePanel#PDFDisplay/A/E=0 left
 	else
-		DoAlert /T="Did not find GNOM data" 0, "Something went wrong, did not find PDDF data" 
+		IN2G_Alert(0, "Something went wrong, did not find PDDF data", title="Did not find GNOM data") 
 	endif
 	Label/W=IRB1_PDDFInterfacePanel#PDFDisplay left "P(r)"
 	Label/W=IRB1_PDDFInterfacePanel#PDFDisplay bottom "Radius [A]"
@@ -3010,7 +3010,7 @@ Function IRB1_PDDFAppendOneDataSet(FolderNameStr)
 	endif
 	if(!WaveExists(SourceIntWv)||	!WaveExists(SourceQWv)||!WaveExists(SourceErrorWv))
 		SetDataFolder OldDf
-		Abort "Data selection failed for Data"
+		IN2G_Abort("Data selection failed for Data")
 	endif
 	//copy to working folder, so we can work with the data when needed..
 	Duplicate/O SourceIntWv, $("root:Packages:Irena:PDDFInterface:Intensity")
@@ -3532,7 +3532,7 @@ static Function IRB1_PDDFFitResultsTableFnct() : Table
 	PauseUpdate    		// building window...
  	DFref oldDf= GetDataFolderDFR()	
 	if(!DataFolderExists("root:PDDFFitResults:"))
-		Abort "No PDDF Fit data exist."
+		IN2G_Abort("No PDDF Fit data exist.")
 	endif
 	SetDataFolder root:PDDFFitResults:
 	Wave/T SampleName, MethodName

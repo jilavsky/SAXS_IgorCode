@@ -179,7 +179,7 @@ Function IN4_calculateR_Qvec(string FolderName) //this creates Q vector for R da
 	// returns NaN if fit fails, may be we need to stop here
 	if(numtype(beamCenter) != 0)
 		SetDataFolder oldDf
-		Abort "Failure in peak center fitting in IN4_calculateR_Qvec for :" + FolderName
+		IN2G_Abort("Failure in peak center fitting in IN4_calculateR_Qvec for :" + FolderName)
 	endif
 	//check that we are sufficnetly close and nothing else failed too much. Assume we need to be within 0.01 deg from estimate?
 	if(abs(beamcenter - ARcenterEst) > 0.02)
@@ -352,7 +352,7 @@ Function IN4_CopyBlankAndCorrectTransm(string SamplefolderName, string BlankFold
 	//we will calculate peak - peak transmission and correct sample data
 	WAVE/Z Blank_R_Int = $(BlankFolderName + ":R_Int")
 	if(!WaveExists(Blank_R_Int))
-		ABort "Blank Data do not exist"
+		IN2G_Abort("Blank Data do not exist")
 	endif
 	WAVE/Z Blank_R_Qvec  = $(BlankFolderName + ":R_Qvec")
 	WAVE/Z Blank_R_Error = $(BlankFolderName + ":R_Error")
@@ -401,7 +401,7 @@ Function IN4_SubtractSampleAndBlank(string Foldername)
 	WAVE/Z BL_R_Int
 	WAVE/Z R_Int
 	if(!WaveExists(R_Int) || !WaveExists(BL_R_Int))
-		abort "Subtract Sample and Blank is missing some data"
+		IN2G_Abort("Subtract Sample and Blank is missing some data")
 	endif
 	WAVE/Z     R_Qvec
 	WAVE/Z     R_Error
@@ -478,7 +478,7 @@ Function IN4_SubtractSampleAndBlank(string Foldername)
 		IN2G_AppendorReplaceWaveNote("SMR_Qvec", "units", "1/A")
 	else
 		SetDataFolder oldDf
-		Abort "step scan not done yet"
+		IN2G_Abort("step scan not done yet")
 	endif
 
 	SetDataFolder oldDf
@@ -737,10 +737,10 @@ Function IN4_ExtendData(Int_wave, Q_vct, Err_wave, slitLength, Qstart, SelectedF
 	string SelectedFunction
 
 	if(numtype(slitLength) != 0)
-		abort "Slit length error"
+		IN2G_Abort("Slit length error")
 	endif
 	if(slitLength < 0.0001 || slitLength > 1)
-		DoALert 0, "Weird value for Slit length, please check"
+		IN2G_Alert(0, "Weird value for Slit length, please check")
 	endif
 
 	DFREF saveDF = GetDataFolderDFR()
@@ -1084,7 +1084,7 @@ Function IN4_RebinDataIfNeeded(string Foldername)
 		variable InstrumentQresolution = 2 * pi * sin(BlankWidth / 3600 * pi / 180) / Wavelength
 		WAVE/Z SMR_Int
 		if(!WaveExists(SMR_Int))
-			abort "Bad data in IN4_RebinDataIfNeeded"
+			IN2G_Abort("Bad data in IN4_RebinDataIfNeeded")
 		endif
 		WAVE/Z SMR_Qvec
 		WAVE/Z SMR_Error
@@ -1245,7 +1245,7 @@ Function IN4_SmoothRData(string folderName)
 				StartPoints = ceil(tmpTime / tmpMeasTime[i]) + 1
 				EndPoints   = StartPoints
 				if((i - StartPoints) < 1)
-					abort "Bad data, cannot fix this. Likely Flyscan parameters were wrong"
+					IN2G_Abort("Bad data, cannot fix this. Likely Flyscan parameters were wrong")
 				endif
 				if((i + EndPoints) > (numpnts(Intensity) - 1)) //do not run out of end of data set
 					EndPoints = numpnts(Intensity) - 1 - i

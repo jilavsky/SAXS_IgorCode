@@ -197,7 +197,7 @@ Function IR1B_Trim(ctrlName) : ButtonControl
 	
 	KillWaves/Z SmoothIntwave, SmoothQwave, SmoothEwave, SmoothdQwave
 	if (strlen(CsrWave(B))==0 || strlen(CsrWave(A))==0)
-		DoAlert 0, "One of the cursors is not in the graph. Position both cursors and select the area which you want to desmear in the graph first before triming."
+		IN2G_Alert(0, "One of the cursors is not in the graph. Position both cursors and select the area which you want to desmear in the graph first before triming.")
 	else
 		variable AP=pcsr (A)
 		variable BP=pcsr (B)
@@ -1081,17 +1081,17 @@ Function IR1B_ExtendData(Int_wave, Q_vct, Err_wave, slitLength, Qstart, Selected
 	setDataFolder root:Packages:Irena_desmearing
 
 	if (numtype(slitLength)!=0)
-		abort "Slit length error"
+		IN2G_Abort("Slit length error")
 	endif
 	if (slitLength<0.0001 || slitLength>1)
 		NVAR/Z LastSlitLengthCheck
 	 	if(NVAR_Exists(LastSlitLengthCheck))
 	 		if((DateTime-LastSlitLengthCheck)>(15*60))		//15 minute check, repeat only every 15 minutes
-				DoALert 0, "Weird value for Slit length, please check"
+				IN2G_Alert(0, "Weird value for Slit length, please check")
 		 		LastSlitLengthCheck = DateTime
 	 		endif
 	 	else
-			DoALert 0, "Weird value for Slit length, please check"
+			IN2G_Alert(0, "Weird value for Slit length, please check")
 			variable /g LastSlitLengthCheck
 	 		NVAR LastSlitLengthCheck
 	 		LastSlitLengthCheck = DateTime
@@ -1354,7 +1354,7 @@ Function IR1B_ExtendData(Int_wave, Q_vct, Err_wave, slitLength, Qstart, Selected
 	DoWindow CheckTheBackgroundExtns
 	if (!V_flag)
 		If (strlen(ErrorMessages)!=0)
-			DoAlert 0,  ErrorMessages
+			IN2G_Alert(0, ErrorMessages)
 		endif
 	endif
 	Wave/Z W_sigma
@@ -1419,7 +1419,7 @@ Function IR1B_CopyDataLocally()
 	
 	if (!WaveExists(Intensity) || !WaveExists(Qvector) || !WaveExists(Error))
 		setDataFolder OldDf
-		Abort "Waves not correctly selected. Note this code NEEDS the errors in order to work at all"
+		IN2G_Abort("Waves not correctly selected. Note this code NEEDS the errors in order to work at all")
 	endif
 	Duplicate/O Intensity, OrgIntwave
 	Duplicate/O Qvector, OrgQwave
@@ -2348,7 +2348,7 @@ Function IR1B_InputPanelButtonProc(ctrlName) : ButtonControl
 			
 		else
 			setDataFolder OldDf
-			Abort "Data not selected properly"
+			IN2G_Abort("Data not selected properly")
 		endif
 		IR1B_CopyDataLocally()
 		IR1B_TrimTheData()
@@ -2513,7 +2513,7 @@ Function IR1B_SaveData()
 
 	if((strlen(ExportDataFolderName)==0) ||(strlen(ExportIntensityWaveName)==0) ||(strlen(ExportQWavename)==0) ||(strlen(ExportErrorWaveName)==0))
 		setDataFolder OldDf
-		Abort "Bad folder names or bad desmeared wave names"
+		IN2G_Abort("Bad folder names or bad desmeared wave names")
 	endif	
 
 	Wave/Z SMErrors=root:Packages:Irena_desmearing:SMErrors
@@ -2532,7 +2532,7 @@ Function IR1B_SaveData()
 	if(!WaveExists(SMErrors) || !WaveExists(OrgIntWave) || !WaveExists(SmoothDsmIntWave) || !WaveExists(SmoothDsmQWave) ||!WaveExists(SmoothDsmEWave))
 		if(!WaveExists(SMErrors) || !WaveExists(OrgIntWave) ||!WaveExists(DesmearedIntWave) ||!WaveExists(DesmearedEWave) ||!WaveExists(DesmearedQWave))
 			setDataFolder OldDf
-			Abort "Waves do not exist"
+			IN2G_Abort("Waves do not exist")
 		else
 			Duplicate DesmearedIntWave, SmoothDsmIntWave
 			Duplicate DesmearedQWave, SmoothDsmQWave
@@ -2566,7 +2566,7 @@ Function IR1B_SaveData()
 	Wave/Z TestE=$OutError	
 	
 	if (WaveExists(TestInt) || WaveExists(TestQ) ||WaveExists(TestE))
-		DoAlert 1, "Data exist, overwrite?"
+		Variable V_flag = IN2G_Alert(1, "Data exist, overwrite?")
 		if (V_Flag==1)
 			Duplicate/O SmoothDsmIntWave, $Outwave	
 			Duplicate/O SmoothDsmQWave, $OutQwave

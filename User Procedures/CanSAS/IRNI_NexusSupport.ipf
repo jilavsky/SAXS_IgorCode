@@ -148,7 +148,7 @@ Function Nexus_MainCheckVersion()
 	DoWindow NEXUS_ConfigurationPanel
 	if(V_Flag)
 		if(!NI1_CheckPanelVersionNumber("NEXUS_ConfigurationPanel", NexusVersionNumber))
-			DoAlert /T="The Nexus configuration panel was created by incorrect version of Nika " 1, "Nexus Config needs to be reopened to work properly. Restart now?"
+			V_flag = IN2G_Alert(1, "Nexus Config needs to be reopened to work properly. Restart now?", title="The Nexus configuration panel was created by incorrect version of Nika ")
 			if(V_flag==1)
 				NEXUS_NikaCall(2)
 			else		//at least reinitialize the variables so we avoid major crashes...
@@ -368,7 +368,7 @@ Function NEXUS_ConfigPanelCheckProc(cba) : CheckBoxControl
 				if(checked)
 					if(!StringMatch(DataFileExtension, "Nexus"))
 						NX_InputFileIsNexus = 0
-						Abort "Input file is NOT Nexus, first select Nexus as import file and then you can use this feature."
+						IN2G_Abort("Input file is NOT Nexus, first select Nexus as import file and then you can use this feature.")
 					endif
 				endif
 				NEXUS_InputTabProc("",0)
@@ -566,7 +566,7 @@ Function Nexus_NexusOpenHdf5File()
 		return 0
 	endif
 	if(NumSelFiles>1)
-		DoAlert /T="Choose what to do:" 2, "You have selected multiple files, do you want to open the first one [Yes], all [No], or cancel?" 
+		Variable V_flag = IN2G_Alert(2, "You have selected multiple files, do you want to open the first one [Yes], all [No], or cancel?", title="Choose what to do:") 
 		if(V_Flag==0)
 			return 0
 		elseif(V_Flag==2)
@@ -614,7 +614,7 @@ Function NEXUS_NexusNXsasDataReader(FilePathName,Filename)
 		if(!DataFolderExists(PathToOldData))
 		 	PathToNewData= NEXUS_ImportAFile(FilePathName,Filename)		//this will import data file. "" if failed
 			if(strlen(PathToNewData)<1)
-				Abort "Import of the data failed"
+				IN2G_Abort("Import of the data failed")
 			else
 				PathToNewData+=":"						//needs ending ":" and it is not there...
 			endif
@@ -636,7 +636,7 @@ Function NEXUS_NexusNXsasDataReader(FilePathName,Filename)
 			NX2Ddata+=NEXUS_IdentifyNxData(tmpPath, 4)
 		endfor
 		if(ItemsInList(NX2Ddata)>1 || ItemsInList(NX2Ddata)<1)
-			Abort "More or less than 1 2D data set found, cannot handle this for now, stopping"
+			IN2G_Abort("More or less than 1 2D data set found, cannot handle this for now, stopping")
 		endif
 		Wave DataWave = $(stringfromlist(0,NX2Ddata))			//just to make sure, pick the first one here (removes ending ;)
 		//now, 6-2017 this may be up to 4D wave, so now we need to handle this...
@@ -774,7 +774,7 @@ static Function NEXUS_ReadNXparameters(PathToNewData)
 					endif
 				endfor
 			else
-				Abort "Lookup table does not exist." 
+				IN2G_Abort("Lookup table does not exist.") 
 			endif
 		endif
 		SetDataFolder OldDF
@@ -1090,7 +1090,7 @@ static Function/T NEXUS_IdentifyNxData(PathToData, dimensions)
 			endif
 		endif
 	else
-		Abort "Cannot find necessary Igor___folder_attributes"
+		IN2G_Abort("Cannot find necessary Igor___folder_attributes")
 	endif
 	setDataFOlder OldDF
 	if(strlen(result)>1)
@@ -1357,7 +1357,7 @@ Function NEXUS_GuessParamXRef()
 	SVAR DataFolderName = root:Packages:Irena_Nexus:DataFolderName
 	Wave/T/Z HDF5___xref = $(DataFolderName+"HDF5___xref")					//list of parameters in the Nexus file
 	if(!WaveExists(HDF5___xref))
-		Abort "Load Nexus file first, did not ind loaded Nexus ile yet"
+		IN2G_Abort("Load Nexus file first, did not ind loaded Nexus ile yet")
 	endif
 	
 	Wave/T ListOfParamsAndPaths = root:Packages:Irena_Nexus:ListOfParamsAndPaths	//list of parameters in Nika
@@ -1866,7 +1866,7 @@ static Function NEXUS_WriteNx2DCanSASData(SampleName, Iwv, [dIwv, Qwv, Mask, Qx,
 		////IN2G_PrintDebugStatement(IrenaDebugLevel, 5,"")
 		use3Q = useQx*useQy
 		if(use3Q + useQwv != 1)
-			abort "Wrong Q data passed to WriteHdf5CanSASData"
+			IN2G_Abort("Wrong Q data passed to WriteHdf5CanSASData")
 		endif
 		NVAR NX_SaveToProcNexusFile=root:Packages:Irena_Nexus:NX_SaveToProcNexusFile
 		if(NX_SaveToProcNexusFile!=1)
@@ -2323,19 +2323,19 @@ Function NEXUS_NikaSave2DData()
 		//check the wave of interest exist...
 		wave/Z Calibrated2DDataSet = root:Packages:Convert2Dto1D:Calibrated2DDataSet
 		if(!WaveExists(Calibrated2DDataSet))
-				Abort "Error in NEXUS_NikaSave2DData. Calibrated data do not exist..."
+				IN2G_Abort("Error in NEXUS_NikaSave2DData. Calibrated data do not exist...")
 				return 0
 		endif
 		wave/Z Q2DWave = root:Packages:Convert2Dto1D:Q2DWave
 		if(!WaveExists(Q2DWave))
-				Abort "Error in NEXUS_NikaSave2DData. Q2DWave data do not exist..."
+				IN2G_Abort("Error in NEXUS_NikaSave2DData. Q2DWave data do not exist...")
 				return 0
 		endif
 		//check for Mask presence...
 		if(NX_AppendMaskToRawNexus)
 			Wave/Z Mask = root:Packages:Convert2Dto1D:M_ROIMask
 			if(!WaveExists(Mask))
-					Abort "Error in NEXUS_NikaSave2DData. Mask data do not exist..."
+					IN2G_Abort("Error in NEXUS_NikaSave2DData. Mask data do not exist...")
 					return 0
 			endif
 		endif
@@ -2362,7 +2362,7 @@ Function NEXUS_NikaSave2DData()
 			make/Free/N=(DimSize(QyExp2DData, 1)) UnbinnedQy
 			//did fail in any beam center index is negative (out of image)
 			//this code is wrong, this is wrongly indexed somehow. Needs fixing before use 
-			DoAlert 0, "This code in NEXUS_NikaSave2DData() is wrong, fix me before use" 
+			IN2G_Alert(0, "This code in NEXUS_NikaSave2DData() is wrong, fix me before use") 
 			if(BeamCenterX>0)
 				UnbinnedQx = QxExp2DData[BeamCenterX][p]
 			else
@@ -2705,12 +2705,12 @@ static Function/T NEXUS_NikaCreateOrLocNexusFile(RawOrProcessedFile)
 	SVAR ExportDataFolderName= root:Packages:Irena_Nexus:ExportDataFolderName		//  
 	PathInfo Nexus_OutputFilePath
 	if(!V_Flag)
-		Abort "Export Symbolic Path does not exist, please, set the Export path first"
+		IN2G_Abort("Export Symbolic Path does not exist, please, set the Export path first")
 	endif
 	ExportDataFolderName = S_Path
 	GetFileFolderInfo/Q ExportDataFolderName	
 	if(V_Flag!=0)
-		Abort "Export Path does not exist on the drive" 
+		IN2G_Abort("Export Path does not exist on the drive") 
 	endif
 	string MainFileNamePart
 	MainFileNamePart = RemoveListItem(ItemsInList(LoadedFile, ".")-1, LoadedFile, ".")
@@ -2770,7 +2770,7 @@ Function NEXUS_NXcanSASDataReader(FilePathName,Filename,Read1D, Read2D, UseFileN
 
 		string NewFileDataLocation = NEXUS_ImportAFile(FilePathName,Filename)			//import file as HFD5 in Igor 
 		if(strlen(NewFileDataLocation)<1)
-			Abort "Import of the data failed"
+			IN2G_Abort("Import of the data failed")
 		else
 			NewFileDataLocation+=":"						//needs ending ":" and it is not there...
 		endif
@@ -2905,21 +2905,21 @@ static Function/T NEXUS_ReadOne1DcanSASDataset(PathToDataSet, DataTitleStr, sour
 		if(strlen(QName)>0)
 			print "This looks like obsolete NXcanSAS file. Loading anyway..." 
 		else
-			abort "Missing correct definition of I_axes or axes, cannot load this file. Failed in : "+"NEXUS_ReadOne1DcanSASDataset function"
+			IN2G_Abort("Missing correct definition of I_axes or axes, cannot load this file. Failed in : "+"NEXUS_ReadOne1DcanSASDataset function")
 		endif
 	endif
 	Wave/Z Iwv = $(IName)
 	if(!WaveExists(Iwv))
 		Wave/Z Iwv = $(IName+"0")		//I cannot be used as name, so in Igor it shoudl be I0
 		if(!WaveExists(Iwv))
-			Abort "Could not find I wave in : "+"NEXUS_ReadOne1DcanSASDataset function"
+			IN2G_Abort("Could not find I wave in : "+"NEXUS_ReadOne1DcanSASDataset function")
 		endif	
 	endif
 	Wave/Z Qwv = $(QName)
 	if(!WaveExists(Qwv))
 		Wave/Z Qwv = $(QName+"0")		//I cannot be used as name, so in Igor it shoudl be I0
 		if(!WaveExists(Qwv))
-			Abort "Could not find Q wave in : "+"NEXUS_ReadOne1DcanSASDataset function"
+			IN2G_Abort("Could not find Q wave in : "+"NEXUS_ReadOne1DcanSASDataset function")
 		endif	
 	endif
 	IdevName	= NEXUS_GetNXAttributeInIgor(PathToDataSet, "I_uncertainties")	
@@ -2957,7 +2957,7 @@ static Function/T NEXUS_ReadOne1DcanSASDataset(PathToDataSet, DataTitleStr, sour
 				isSlitSmeared = 1
 			endif	
 		else
-			Abort "Cannot decipher resolutions for these data" 
+			IN2G_Abort("Cannot decipher resolutions for these data") 
 		endif
 	else
 		Wave/Z QdevWv=$(QdevName)
@@ -3360,7 +3360,7 @@ static Function/T NEXUS_GetNXAttributeInIgor(PathToFolder, AttributeStr)
 		tmpnote = note(Igor___folder_attributes)+"\r"		//uses + as key separators and \r as list separators
 		result = StringByKey(AttributeStr, tmpnote,"=","\r")
 	else
-		Abort "Cannot find necessary Igor___folder_attributes"
+		IN2G_Abort("Cannot find necessary Igor___folder_attributes")
 	endif
 	
 	SetDataFolder saveDFR		// and restore
@@ -3408,7 +3408,7 @@ static Function/T NEXUS_IdentifyNxclassFolder(PathToData, ClassList)	//find loca
 			endif
 		endfor
 	else
-		Abort "Cannot find necessary Igor___folder_attributes"
+		IN2G_Abort("Cannot find necessary Igor___folder_attributes")
 	endif
 	setDataFOlder OldDF
 	if(matches)

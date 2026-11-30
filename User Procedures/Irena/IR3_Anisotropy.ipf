@@ -37,7 +37,7 @@ Function IR3N_MainCheckVersion()
 	DoWindow TwoPhaseSystems
 	if(V_Flag)
 		if(!IR1_CheckPanelVersionNumber("AnisotropicSystemsPanel", IR3NAnisSystemVersionNumber))
-			DoAlert/T="The Anisotropy analysis panel was created by incorrect version of Irena " 1, "Anisotropic Systems tool may need to be restarted to work properly. Restart now?"
+			V_flag = IN2G_Alert(1, "Anisotropic Systems tool may need to be restarted to work properly. Restart now?", title="The Anisotropy analysis panel was created by incorrect version of Irena ")
 			if(V_flag == 1)
 				DoWindow/K AnisotropicSystemsPanel
 				IR3N_AnisotropicSystems()
@@ -178,7 +178,7 @@ Function IR3N_AniSysButtonProc(ba) : ButtonControl
 					AutoPositionWIndow/M=0/R=AnisotropicSystemsPanel AnisotropicSystemsPlot
 				else
 					setDataFolder oldDF
-					Abort "Data not selected properly"
+					IN2G_Abort("Data not selected properly")
 				endif
 			endif
 			if(StringMatch(ba.ctrlName, "FitPeak"))
@@ -300,7 +300,7 @@ static Function IR3N_FitPeakOnDataData()
 	endif
 	variable CursorAPos, CursorBPos
 	if(strlen(CsrInfo(A, "AnisotropicSystemsPlot")) < 1 || strlen(CsrInfo(B, "AnisotropicSystemsPlot")) < 1)
-		DoAlert/T="Cursors are not set" 0, "Set cursors A and B to select the peak to analyze."
+		IN2G_Alert(0, "Set cursors A and B to select the peak to analyze.", title="Cursors are not set")
 		setDataFolder oldDF
 		abort
 	endif
@@ -316,7 +316,7 @@ static Function IR3N_FitPeakOnDataData()
 	NVAR WidthDegrees      = root:Packages:AnisotropicSystems:WidthDegrees
 	DoWIndow AnisotropicSystemsPlot
 	if(!V_Flag)
-		abort "Graph does not exist..."
+		IN2G_Abort("Graph does not exist...")
 	endif
 	DoWIndow/F AnisotropicSystemsPlot
 	RemoveFromGraph/W=AnisotropicSystemsPlot/Z fit_OriginalIntensity
@@ -339,7 +339,7 @@ static Function IR3N_FitPeakOnDataData()
 	endif
 	if(WidthDegrees > 150)
 		setDataFolder oldDF
-		ABort "Too wide peak, it makes no sense to calcualte HOP"
+		IN2G_Abort("Too wide peak, it makes no sense to calcualte HOP")
 	endif
 	//	//now calculate HOP
 	//	//Calculates Hermans Orientation Parameter
@@ -432,7 +432,7 @@ static Function IR3N_FitHOPOnDataData()
 	NVAR WidthDegrees      = root:Packages:AnisotropicSystems:WidthDegrees
 	DoWIndow AnisotropicSystemsPlot
 	if(!V_Flag)
-		abort "Graph does not exist..."
+		IN2G_Abort("Graph does not exist...")
 	endif
 	DoWIndow/F AnisotropicSystemsPlot
 	//	RemoveFromGraph /W=AnisotropicSystemsPlot /Z fit_OriginalIntensity
@@ -530,17 +530,17 @@ static Function IR3N_CopyAndGraphInputData()
 
 	WAVE/Z test = $(DataFolderName + IntensityWaveName)
 	if(!WaveExists(test))
-		abort "Error in IntensityWaveName wave selection"
+		IN2G_Abort("Error in IntensityWaveName wave selection")
 	endif
 	cursorAposition = 0
 	cursorBposition = numpnts(test) - 1
 	WAVE/Z test = $(DataFolderName + AZWavename)
 	if(!WaveExists(test))
-		abort "Error in QWavename wave selection"
+		IN2G_Abort("Error in QWavename wave selection")
 	endif
 	WAVE/Z test = $(DataFolderName + ErrorWaveName)
 	if(!WaveExists(test))
-		abort "Error in ErrorWaveName wave selection"
+		IN2G_Abort("Error in ErrorWaveName wave selection")
 	endif
 	Duplicate/O $(DataFolderName + IntensityWaveName), OriginalIntensity
 	Duplicate/O $(DataFolderName + AZWavename), OriginalAZvector

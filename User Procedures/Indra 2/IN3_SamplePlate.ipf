@@ -126,7 +126,7 @@ Function IN3S_SaPlateCheckVersion()
 	DoWindow SamplePlateSetup
 	if(V_Flag)
 		if(!IN3_CheckPanelVersionNumber("SamplePlateSetup", IN3_SamplePlateSetupVersion))
-			DoAlert /T="The Sample Plate setup panel was created by incorrect version of Indra " 1, "Sample Plate setup needs to be restarted to work properly. Restart now?"
+			V_flag = IN2G_Alert(1, "Sample Plate setup needs to be restarted to work properly. Restart now?", title="The Sample Plate setup panel was created by incorrect version of Indra ")
 			if(V_flag==1)
  				KillWIndow/Z SamplePlateSetup
 				IN3S_SampleSetupMain()
@@ -484,11 +484,11 @@ Function IN3S_ListBoxMenuProc(lba) : ListBoxControl
 						Wave/T/Z TableClipboardWv = root:Packages:SamplePlateSetup:TableClipboardWv
 						//check we have clipboard...
 						if(!WaveExists(TableClipboardWv)||numpnts(TableClipboardWv)<1)
-							Abort "Nothing is stored in Clipboard"
+							IN2G_Abort("Nothing is stored in Clipboard")
 						endif
 						//check we have same number of lines selected. 
 						if(numpnts(TableClipboardWv)>1 && NoSelectedRows!=numpnts(TableClipboardWv))
-							Abort "Number of lines in Clipboard ("+num2str(numpnts(TableClipboardWv))+") does not match number of selected lines in table ("+num2str(NoSelectedRows)+")"
+							IN2G_Abort("Number of lines in Clipboard ("+num2str(numpnts(TableClipboardWv))+") does not match number of selected lines in table ("+num2str(NoSelectedRows)+")")
 						endif
 						//OK, now we should be able to do this... 
 						SVAR TableClipboard = root:Packages:SamplePlateSetup:TableClipboard
@@ -517,7 +517,7 @@ Function IN3S_ListBoxMenuProc(lba) : ListBoxControl
 						Wave/T/Z TableClipboardWv = root:Packages:SamplePlateSetup:TableClipboardWv
 						//check we have clipboard...
 						if(!WaveExists(TableClipboardWv)||numpnts(TableClipboardWv)<1)
-							Abort "Nothing is stored in Clipboard"
+							IN2G_Abort("Nothing is stored in Clipboard")
 						endif
 						SVAR TableClipboard = root:Packages:SamplePlateSetup:TableClipboard
 						For(j=0;j<numpnts(TableClipboardWv);j+=1)
@@ -912,7 +912,7 @@ Function IN3S_ListBoxMenuProc(lba) : ListBoxControl
 						endif
 					else
 						listWave[row][col] = ""
-						Abort "Input was not valid number, try again"
+						IN2G_Abort("Input was not valid number, try again")
 					endif
 				endif
 			endif
@@ -979,7 +979,7 @@ Function IN3S_ButtonProc(ba) : ButtonControl
 			NVAR TableIsSaved = root:Packages:SamplePlateSetup:TableIsSaved
 
 			if(StringMatch(ba.ctrlName, "CreateNewSet" ))
-				DoAlert/T="This will delete your existing data" 1,  "New Sample positions will be created and existing one deleted, Do you want to continue?"
+				Variable V_flag = IN2G_Alert(1, "New Sample positions will be created and existing one deleted, Do you want to continue?", title="This will delete your existing data")
 				if(V_Flag==1)	//yes...
 					NVAR NumberOfSamplesToCreate = root:Packages:SamplePlateSetup:NumberOfSamplesToCreate
 					IN3S_CreateTablesForPlates(NumberOfSamplesToCreate, 1)
@@ -1031,7 +1031,7 @@ Function IN3S_ButtonProc(ba) : ButtonControl
 
 			if(StringMatch(ba.ctrlName, "PopulateTable" ))
 				//populate table with positions
-				DoAlert/T="This will delete your existing data" 1,  "New Sample positions will be created and existing one deleted, Do you want to continue?"
+				V_flag = IN2G_Alert(1, "New Sample positions will be created and existing one deleted, Do you want to continue?", title="This will delete your existing data")
 				if(V_Flag==1)	//yes...
 					KillWindow/Z TrimCorrectImageDrawing
 					SVAR SelectedPlateName=root:Packages:SamplePlateSetup:SelectedPlateName
@@ -1224,7 +1224,7 @@ Function IN3S_ButtonProc(ba) : ButtonControl
 					return 0
 				endif
 				if(TableIsSaved<0.5)
-					DoAlert/T="This will overwrite your existing set of positions !!! " 1,  "Existing set is not saved! New set of Sample positions will be created and existing one deleted. Do you want to continue?"
+					V_flag = IN2G_Alert(1, "Existing set is not saved! New set of Sample positions will be created and existing one deleted. Do you want to continue?", title="This will overwrite your existing set of positions !!! ")
 					if(V_Flag==1)	//yes...
 						//KillWIndow/Z SamplePlateImageDrawing
 						IN3S_LoadSavedSampleSet()
@@ -1334,10 +1334,10 @@ Function IN3_FTPUSAXSMacFile()
 	else
 		GetfileFolderInfo/Q/Z "C:Users:usaxs:Desktop:usaxs.mac"
 		if(V_Flag!=0)
-			DoAlert /T="sftp error" 0, "usaxs.mac was not found on the desktop" 
+			IN2G_Alert(0, "usaxs.mac was not found on the desktop", title="sftp error") 
 		else
 			IN3S_BeramlineSurveyAbortIfNeeded("Cannot sftp usaxs.mac")				//this will abort if instrument is running. 
-			DoAlert /T="Sftp usaxs.mac to usaxscontrol?" 1, "Do you want to sftp new usaxs.mac to usaxscontrol? Existing one will be overwritten!"
+			V_flag = IN2G_Alert(1, "Do you want to sftp new usaxs.mac to usaxscontrol? Existing one will be overwritten!", title="Sftp usaxs.mac to usaxscontrol?")
 			if(V_Flag==1)
 				ExecuteScriptText /W=5 "\"C:\\Users\\usaxs\\Documents\\WinSCP\\putUSAXSMacFile.bat\""
 			endif
@@ -1756,7 +1756,7 @@ static Function IN3S_SaveCurrentSampleSet(Overwrite, AddToList)
 		newDatafolder/O/S root:SavedSampleSets
 		string newUniqueName
 		if(DataFolderExists(NewPlateName)&& !Overwrite)
-			DoAlert /T="This name is already used" 2, "Saved named set exists, Overwite(Yes) - Make Name unique (No) - Cancel"
+			Variable V_flag = IN2G_Alert(2, "Saved named set exists, Overwite(Yes) - Make Name unique (No) - Cancel", title="This name is already used")
 			if(V_Flag==3)
 				SetDataFolder OldDf
 				abort
@@ -1894,7 +1894,7 @@ static Function IN3S_CheckForSensibility()
    		MessageToUser+=" Blanks for WAXS "
    endif
    if(strlen(MessageToUser)>5 &&(NumWAXS>1 || NumSAXS>1 || NumUSAXS>1))
-   	DoAlert /T="Not enough blanks, check history area" 0, "Looks like there is not enough "+MessageToUser
+   	IN2G_Alert(0, "Looks like there is not enough "+MessageToUser, title="Not enough blanks, check history area")
    	Print "You need enough background = blanks/empty runs. Default is at least 1 blank per 15 samples, Suggested is 1 blank per 10 samples."
    	print "Code expects background measurements will have blank of empty in the name, but name can contain more. e.g.: TapeBlank is recognized as blank."
    	print "If your background names are different you can go ahead as is."
@@ -1943,12 +1943,12 @@ static Function IN3S_WriteCommandFile(show, AppendHeaders)
 			KillDataFolder/Z root:SavedSampleSets:TempExportSetStored:		//clean up the temp saved data set. 
 			CurNameStr = curFolder
 		else
-			abort "Nothing is on the list here"
+			IN2G_Abort("Nothing is on the list here")
 		endif
 	elseif(ExportCurrentPosSet)
 		IN3S_WriteCommandFileInternal(show, AppendHeaders,1)
 	else
-		Abort "SOmething wrong with the code in IN3S_WriteCommandFile"
+		IN2G_Abort("SOmething wrong with the code in IN3S_WriteCommandFile")
 	endif
 end
 //*****************************************************************************************************************
@@ -3046,7 +3046,7 @@ static Function IN3S_DrawImageOfPlate(WhichOne)
 		//here is code which loads image and deal with that. this will be different code and complciated.
 
 	else
-		Abort "This sample plate name does not have drawign available."
+		IN2G_Abort("This sample plate name does not have drawign available.")
 	endif
 	//create plate drawing. 	
 	DoWIndow SamplePlateImageDrawing
@@ -3798,7 +3798,7 @@ Function IN3S_BeamlineSurvey()
 
 	//abort if epics support does not exist...
 	if(exists("pvOpen")!=4 && IN3SBeamlineSurveyDevelopOn<1)
-		Abort "This is useful only at the beamline on usaxspc14 or usaxspc11" 
+		IN2G_Abort("This is useful only at the beamline on usaxspc14 or usaxspc11") 
 	endif
 	IN3S_InitPvs()
 	/// abort if instrument in use. 
@@ -4016,7 +4016,7 @@ Function IN3S_InitPvs()
 
 	pvWait 5
 #else
-	abort "No epics available"
+	IN2G_Abort("No epics available")
 
 #endif
 
@@ -4029,7 +4029,7 @@ static Function IN3S_BeramlineSurveyAbortIfNeeded(string WhyString)
 		NVAR InstrUsed = root:Packages:SamplePlateSetup:dataColInProgress
 		variable InstrumentUsed = IN3S_GetPVVariableValue(InstrUsed)	
 		if(InstrumentUsed)
-			abort "Instrument is collecting data, cannot "+WhyString
+			IN2G_Abort("Instrument is collecting data, cannot "+WhyString)
 		endif
 #endif
 end
@@ -4304,7 +4304,7 @@ Function IN3S_SurveySetVarProc(sva) : SetVariableControl
 			if(StringMatch(sva.ctrlName, "SampleThickness"))
 				NVAR SampleThickness = root:Packages:SamplePlateSetup:SampleThickness
 				if(dval<0 || dval>20)
-					DoAlert /T="Wrong thickness" 0, "Thickness must be between 0 and 20 [mm]"
+					IN2G_Alert(0, "Thickness must be between 0 and 20 [mm]", title="Wrong thickness")
 					SampleThickness = DefSaThick
 				endif
 			endif
@@ -4399,7 +4399,7 @@ Function IN3S_SurveyButtonProc(ba) : ButtonControl
 				NVAR InstrUsed = root:Packages:SamplePlateSetup:dataColInProgress
 				InstrumentUsed = IN3S_GetPVVariableValue(InstrUsed)	
 					if(InstrumentUsed)
-						abort "Instrument is collecting data, cannot move motors"
+						IN2G_Abort("Instrument is collecting data, cannot move motors")
 					else	
 						//"SX"
 						NVAR m8SSET=root:Packages:SamplePlateSetup:AEROm8sset
@@ -4425,7 +4425,7 @@ Function IN3S_SurveyButtonProc(ba) : ButtonControl
 				InstrumentUsed = IN3S_GetPVVariableValue(InstrUsed)						
 					//InstrumentUsed = IN3S_GetPVVariableValue("usxLAX:dataColInProgress")	
 					if(InstrumentUsed)
-						abort "Instrument is collecting data, cannot move motors"
+						IN2G_Abort("Instrument is collecting data, cannot move motors")
 					else	
 						//"SY"
 						NVAR m9SSET=root:Packages:SamplePlateSetup:AEROm9sset
@@ -4446,7 +4446,7 @@ Function IN3S_SurveyButtonProc(ba) : ButtonControl
 				InstrumentUsed = IN3S_GetPVVariableValue(InstrUsed)						
 					//InstrumentUsed = IN3S_GetPVVariableValue("usxLAX:dataColInProgress")	
 					if(InstrumentUsed)
-						abort "Instrument is collecting data, cannot move motors"
+						IN2G_Abort("Instrument is collecting data, cannot move motors")
 					else	
 						NVAR allSt= root:Packages:SamplePlateSetup:allstop
 						IN3S_PutEpicsPv(allSt, 1)
@@ -4460,7 +4460,7 @@ Function IN3S_SurveyButtonProc(ba) : ButtonControl
 					InstrumentUsed = IN3S_GetPVVariableValue(InstrUsed)				
 					//InstrumentUsed = IN3S_GetPVVariableValue("usxLAX:dataColInProgress")	
 					if(InstrumentUsed)
-						abort "Instrument is collecting data, cannot move motors"
+						IN2G_Abort("Instrument is collecting data, cannot move motors")
 					else	
 						//c1:m8 is Horizontal slit size
 						NVAR c1m8 = root:Packages:SamplePlateSetup:m58c1m8val
@@ -4482,7 +4482,7 @@ Function IN3S_SurveyButtonProc(ba) : ButtonControl
 					InstrumentUsed = IN3S_GetPVVariableValue(InstrUsed)				
 					//InstrumentUsed = IN3S_GetPVVariableValue("usxLAX:dataColInProgress")	
 					if(InstrumentUsed)
-						abort "Instrument is collecting data, cannot move motors"
+						IN2G_Abort("Instrument is collecting data, cannot move motors")
 					else	
 						NVAR USHap = root:Packages:SamplePlateSetup:USAXS_hslit_ap
 						NVAR USVap = root:Packages:SamplePlateSetup:USAXS_vslit_ap
@@ -4512,7 +4512,7 @@ Function IN3S_SurveyButtonProc(ba) : ButtonControl
 					InstrumentUsed = IN3S_GetPVVariableValue(InstrUsed)				
 					//InstrumentUsed = IN3S_GetPVVariableValue("usxLAX:dataColInProgress")	
 					if(InstrumentUsed)
-						abort "Instrument is collecting data, cannot move motors"
+						IN2G_Abort("Instrument is collecting data, cannot move motors")
 					else	
 						NVAR USHap = root:Packages:SamplePlateSetup:SAXS_hslit_ap
 						NVAR USVap = root:Packages:SamplePlateSetup:SAXS_vslit_ap
@@ -4679,7 +4679,7 @@ static Function IN3S_MoveMotorInEpics(WhichMotor,MovePosition)
 	NVAR InstrUsed = root:Packages:SamplePlateSetup:dataColInProgress
 	InstrumentUsed = IN3S_GetPVVariableValue(InstrUsed)	
 	if(InstrumentUsed)
-		abort "Instrument is collecting data, cannot move motors"
+		IN2G_Abort("Instrument is collecting data, cannot move motors")
 	else	
 		if(stringMatch(WhichMotor,"SX"))
 			NVAR sxvelo = root:Packages:SamplePlateSetup:AEROm8velo

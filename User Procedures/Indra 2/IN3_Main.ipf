@@ -588,7 +588,7 @@ Function/S IN3_USAXSScanLoadHdf5File2(variable LoadManyDataSets)
 			//print microSeconds
 			if(strlen(S_dataFolderPaths) < 5)
 				SetDataFolder saveDF
-				Abort "HDF5 import failed in " + GetDataFolder(1)
+				IN2G_Abort("HDF5 import failed in " + GetDataFolder(1))
 			endif
 			HDF5RawFolderWithData = stringFromList(0, S_dataFolderPaths, ";")
 			//create Config_Version and make sure it has correct content...
@@ -632,7 +632,7 @@ Function/S IN3_USAXSScanLoadHdf5File2(variable LoadManyDataSets)
 				tempStrProcessedName = IN3_StepScanConvertToUSAXS(HDF5RawFolderWithData, FileNameNoExtension)
 			else
 				SetDataFolder saveDF
-				Abort "Unknown scan type. Bug! Report me"
+				IN2G_Abort("Unknown scan type. Bug! Report me")
 			endif
 			ListOfLoadedDataSets += tempStrProcessedName + ";"
 			print "Converted : " + HDF5RawFolderWithData + " into USAXS data : " + tempStrProcessedName
@@ -654,7 +654,7 @@ Function IN3_USAXSDataRedCheckVersion()
 	DoWindow USAXSDataReduction
 	if(V_Flag)
 		if(!IN3_CheckPanelVersionNumber("USAXSDataReduction", IN3_NewReduceDataMainVersionNum))
-			DoAlert/T="The USAXS Data Reduction  panel was created by incorrect version of Indra " 1, "USAXS Data Reduction needs to be restarted to work properly. Restart now?"
+			V_flag = IN2G_Alert(1, "USAXS Data Reduction needs to be restarted to work properly. Restart now?", title="The USAXS Data Reduction  panel was created by incorrect version of Indra ")
 			if(V_flag == 1)
 				DoWindow/K USAXSDataReduction
 				//IN3_Main()

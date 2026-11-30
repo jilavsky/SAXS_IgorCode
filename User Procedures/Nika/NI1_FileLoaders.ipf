@@ -98,7 +98,7 @@ Function NI1A_UniversalLoader(PathName,FileName,FileType,NewWaveName)
 	PathInfo $(PathName)
 	if(!V_Flag)
 		SetDataFolder saveDF
-		Abort "Path to data set incorrectly"
+		IN2G_Abort("Path to data set incorrectly")
 	endif
 	if(stringmatch(FileName,"*--none--*")||stringmatch(Filetype,"---"))
 		SetDataFolder saveDF
@@ -284,7 +284,7 @@ Function NI1A_UniversalLoader(PathName,FileName,FileType,NewWaveName)
 		FileNameToLoad = ReplaceString(".tif", FileNameToLoad, ".txt")
 		open /Z/R/P=$(PathName) RefNum as FileNameToLoad
 		if(V_Flag)
-			DoALert 0, "Associated txt file not availabel, this is not SSRL Mat SAXS file format"
+			IN2G_Alert(0, "Associated txt file not availabel, this is not SSRL Mat SAXS file format")
 		else		//file opened
 			do
 				FReadLine RefNum, testLine
@@ -320,7 +320,7 @@ Function NI1A_UniversalLoader(PathName,FileName,FileType,NewWaveName)
 		// Read XML file using native Igor Pro functions (no XOP required)
 		string xmlStr = IN2G_XMLreadFile(S_Path+FileNameToLoad)
 		if(strlen(xmlStr)==0)
-			DoAlert 0, "Failed to read XML file: "+FileNameToLoad
+			IN2G_Alert(0, "Failed to read XML file: "+FileNameToLoad)
 			return 0
 		endif
 		
@@ -334,7 +334,7 @@ Function NI1A_UniversalLoader(PathName,FileName,FileType,NewWaveName)
 		NumpntsXxml = NumberByKey("x", FrameInfo , ":"  , ";")
 		NumpntsYxml = NumberByKey("y", FrameInfo , ":"  , ";")
 		if(numtype(NumpntsXxml) || numtype(NumpntsYxml) || NumpntsXxml<1 || NumpntsYxml<1)
-			DoAlert 0, "Could not find the frame size (x and y) in: "+FileNameToLoad
+			IN2G_Alert(0, "Could not find the frame size (x and y) in: "+FileNameToLoad)
 			return 0
 		endif
 
@@ -343,7 +343,7 @@ Function NI1A_UniversalLoader(PathName,FileName,FileType,NewWaveName)
 		WAVE/T tpaValues = ListToTextWave(dataStr, ";")
 		variable nPoints = numpnts(tpaValues)
 		if(nPoints < NumpntsXxml*NumpntsYxml)
-			DoAlert 0, "Expected "+num2istr(NumpntsXxml*NumpntsYxml)+" values but found "+num2istr(nPoints)+" in: "+FileNameToLoad
+			IN2G_Alert(0, "Expected "+num2istr(NumpntsXxml*NumpntsYxml)+" values but found "+num2istr(nPoints)+" in: "+FileNameToLoad)
 			return 0
 		endif
 		make/O/N=(NumpntsXxml*NumpntsYxml) $(NewWaveName)
@@ -374,7 +374,7 @@ Function NI1A_UniversalLoader(PathName,FileName,FileType,NewWaveName)
 		NewNote+="DataFileName="+FileNameToLoad+";"
 		NewNote+="DataFileType="+".hdf"+";"
 #else
-		DoALert 0, "Hdf5 xop not installed, please, run installed version 1.10 and higher and install xops"
+		IN2G_Alert(0, "Hdf5 xop not installed, please, run installed version 1.10 and higher and install xops")
 #endif 
 	elseif(cmpstr(FileType,"ESRFedf")==0)	//******************  ESRF edf 
 			FileNameToLoad= FileName
@@ -534,7 +534,7 @@ Function NI1A_UniversalLoader(PathName,FileName,FileType,NewWaveName)
 		string FITSWaveNoteString = ""
 		FITSWaveLocationString = NI1_ReadFITSFIleFormat3(PathName, FileNameToLoad)
 		if(strlen(FITSWaveLocationString)<5)
-			abort "Cannot load FITS file"
+			IN2G_Abort("Cannot load FITS file")
 		endif
 		Wave LoadedWave0=$(FITSWaveLocationString)
 		FITSWaveNoteString = note(LoadedWave0)
@@ -604,7 +604,7 @@ Function NI1A_UniversalLoader(PathName,FileName,FileType,NewWaveName)
 		endif
 		if(LDataType==0)
 			SetDataFolder saveDF
-			Abort "Wrong configuration of General Binary loader. BUG!"
+			IN2G_Abort("Wrong configuration of General Binary loader. BUG!")
 		endif
 		variable LByteOrder
 		//High Byte First;Low Byte First
@@ -717,7 +717,7 @@ Function NI1A_UniversalLoader(PathName,FileName,FileType,NewWaveName)
 			endif
 			if(PilskipBytes<5)
 				SetDataFolder saveDF
-				Abort "Failed to find start of binary section in the Cbf file"
+				IN2G_Abort("Failed to find start of binary section in the Cbf file")
 			endif
 			testLine = testLine[0, PilskipBytes]
 		elseif(stringmatch(FileNameToLoad, "*.tif" )||stringmatch(FileNameToLoad, "*.tiff" )||stringmatch(PilatusFileType, "tiff" ))
@@ -819,7 +819,7 @@ Function NI1A_UniversalLoader(PathName,FileName,FileType,NewWaveName)
         	 	if(StringMatch(testLine , "*LITTLE_ENDIAN*") && StringMatch(testLine, "*x-CBF_BYTE_OFFSET*"))
 					NI1A_LoadCbfCompresedImage(PathName,FileNameToLoad, "Loadedwave0")
 				else
-					abort "Unknown cbf file"
+					IN2G_Abort("Unknown cbf file")
 				endif
        	 elseif(stringMatch(PilatusFileType,"tiff")||stringMatch(PilatusFileType,"tif"))
        	       GBLoadWave/B=(1)/T={PilatusColorDepthVar,PilatusColorDepthVar}/S=(PilskipBytes)/W=1 /P=$(PathName)/N=Loadedwave FileNameToLoad
@@ -875,7 +875,7 @@ Function NI1A_UniversalLoader(PathName,FileName,FileType,NewWaveName)
  	            Redimension/N=(4148,512) Loadedwave0   		//3-24-2024 based on Dectris www about Eiger det. 
  	        else
  	        	SetDataFolder saveDF
- 	        	Abort "Unknown Pilatus Type"
+ 	        	IN2G_Abort("Unknown Pilatus Type")
  	        endif
  	        //New Eigers use high value to maker unused and bad pixels, htis breaks old Pilatus handling... 
  	        //let's fix it. This shoudl work, but it needs testing when we have Pilatus file with non HDF5 data
@@ -952,7 +952,7 @@ Function NI1A_UniversalLoader(PathName,FileName,FileType,NewWaveName)
 			NI1A_RigakuFixNegValues(w,OutPutRatioHighLow)
 		else
 			SetDataFolder saveDF
-			Abort "Problem loading the Rigaku file format. Header and values do not agree... Please contact author (ilavsky@aps.anl.gov) and send the offending file with as much info as possible for evaluation"
+			IN2G_Abort("Problem loading the Rigaku file format. Header and values do not agree... Please contact author (ilavsky@aps.anl.gov) and send the offending file with as much info as possible for evaluation")
 		endif
 		//now let's print the few parameters user shoudl need...
 		print "**************************************************"
@@ -1096,7 +1096,7 @@ Function NI1A_UniversalLoader(PathName,FileName,FileType,NewWaveName)
 			Redimension/N=(sqrt(MPAACDNumPoints),sqrt(MPAACDNumPoints)) Loadedwave0
 		elseif(stringmatch(mpatype,"csv"))
 			SetDataFolder saveDF
-			Abort "CSV mpa file format is not finished, did not have functional test case example. Provide me the example and I'll finish this."
+			IN2G_Abort("CSV mpa file format is not finished, did not have functional test case example. Provide me the example and I'll finish this.")
 		endif
 		duplicate/O Loadedwave0, $(NewWaveName)
 		killwaves Loadedwave0
@@ -1404,7 +1404,7 @@ Function NI1A_UniversalLoader(PathName,FileName,FileType,NewWaveName)
 	 	 
 	else
 		SetDataFolder saveDF
-		Abort "Uknown CCD image to load..."
+		IN2G_Abort("Uknown CCD image to load...")
 	endif
 	wave/Z loadedwv=$(NewWaveName)
 	//7-25-2022 2.59 added ability to flip/rotate images if needed
@@ -1505,7 +1505,7 @@ Function NI1_MaskHDFLoader(PathName,FileName,FileType,NewWaveName)
 	PathInfo $(PathName)
 	if(!V_Flag)
 		SetDataFolder saveDF
-		Abort "Path to data set incorrectly"
+		IN2G_Abort("Path to data set incorrectly")
 	endif
 	if(stringmatch(FileName,"*--none--*")||stringmatch(Filetype,"---"))
 		SetDataFolder saveDF
@@ -1543,7 +1543,7 @@ Function NI1_MaskHDFLoader(PathName,FileName,FileType,NewWaveName)
 	note/K NewWv
 	note NewWv, newnote
 #else
-		DoALert 0, "Hdf5 xop not installed, please, run installed version 1.10 and higher and install xops"
+		IN2G_Alert(0, "Hdf5 xop not installed, please, run installed version 1.10 and higher and install xops")
 #endif 
 
 end
@@ -1788,7 +1788,7 @@ Function NI1_PilatusPopMenuProc(ctrlName,popNum,popStr) : PopupMenuControl
 	if(cmpstr(ctrlName,"PilatusColorDepth")==0)
 		SVAR PilatusColorDepth=root:Packages:Convert2Dto1D:PilatusColorDepth
 		if(stringmatch("64",popstr))
-			Abort "64 bit color depth is not supported on Igor, please contact author and provide example data to test"
+			IN2G_Abort("64 bit color depth is not supported on Igor, please contact author and provide example data to test")
 		endif
 		PilatusColorDepth=popStr
 	endif
@@ -1817,7 +1817,7 @@ Function NI1_ReadBrukerCCD_SMARTFile(FileToOpen, NewWaveName)	//returns wave wit
 	// 3 	overfolow pixles table - contains intensity and addresses for pixles, whose intensity was higher than fit in the 8 or 16 bits binary data
 
 	if(strlen(NewWaveName)==0)
-		Abort "Bad NewWaveName passed to ReadBrukerCCD_SmartFile routine"
+		IN2G_Abort("Bad NewWaveName passed to ReadBrukerCCD_SmartFile routine")
 	endif
 	String DescriptionFromInput=""
 
@@ -1874,7 +1874,7 @@ Function NI1_ReadBrukerCCD_SMARTFile(FileToOpen, NewWaveName)	//returns wave wit
 //and continue.
 	If(!Stringmatch(CheckString, "FORMAT :        86"))		//8 spaces between colon and 86
 		msgStr = "The first character in the file does not seem correct for a Siemens 2D data file. ... 'Yes' to continue or 'No' to quit."
-		DoAlert 1, msgStr
+		V_flag = IN2G_Alert(1, msgStr)
 		If (V_Flag == 2) 	//DoAlert sets V_flag, = 2 quit; = 1 continue
 			SetDataFolder saveDF
 			abort
@@ -2479,14 +2479,14 @@ static Function/T NI1A_ReadRigakuUsingStructure(PathName, FileNameToLoad)
 		NVAR/Z RigakuRaxisHeaderWarning
 		if(!NVAR_Exists (RigakuRaxisHeaderWarning))
 			variable/g RigakuRaxisHeaderWarning
-			DoAlert 0, "This Rigaku file has problem with header parameters reading, please send example of this file to author with some meaningful descrition"
+			IN2G_Alert(0, "This Rigaku file has problem with header parameters reading, please send example of this file to author with some meaningful descrition")
 		endif
 	endif
 	if(Rh.byte>0 || RHold.byte>0 )
 		NVAR/Z RigakuRaxisHeaderWarning2
 		if(!NVAR_Exists (RigakuRaxisHeaderWarning2))
 			variable/g RigakuRaxisHeaderWarning2
-			DoAlert 0, "This Rigaku file has byte set in the header. It may have different endiness. Please, send example to author and include descrition of file source"
+			IN2G_Alert(0, "This Rigaku file has byte set in the header. It may have different endiness. Please, send example to author and include descrition of file source")
 		endif
 	endif
 	
@@ -2700,7 +2700,7 @@ Function/S NI2_LoadGeneralHDFFile(CalledFrom, fileName, PathName, NewWaveName)
 	
 	return NewWaveName
 #else
-	Abort "Hdf5 xop is not found. Reinstall xops using one of the Installers or link the hdf5.xop from Igor distribution to your Igor extensions folder"
+	IN2G_Abort("Hdf5 xop is not found. Reinstall xops using one of the Installers or link the hdf5.xop from Igor distribution to your Igor extensions folder")
 #endif
 end
 
@@ -3294,7 +3294,7 @@ Function NI1_LoadBSLFiles(SelectedFileToLoad)
 	else
 		Make/O/N=(100,100) saxs_average
 		saxs_average = 0
-		DoAlert  0, "No data in this BSL data file"
+		IN2G_Alert(0, "No data in this BSL data file")
 	endif
 	Duplicate/O saxs_average, temp2DWave
 	//attach wave note: use the wave BSLheadNote, but update it first in case we are processing larger number of files. 
@@ -3324,7 +3324,7 @@ static Function/S NI1_ReadFujiImgHeader(PathName, filename)
 	variable FnVar
 	open /P=$(PathName)/R/Z FnVar as infFilename
 	if(V_Flag!=0)
-		Abort "Inf file does not exist, cannot load Fuji image file"
+		IN2G_Abort("Inf file does not exist, cannot load Fuji image file")
 	endif
 	string Informations=""
 	string tempstr, tempstr1, tempstr2
@@ -3434,7 +3434,7 @@ static Function NI1_ReadFujiImgFile(PathName, filename, FujiFileHeader)
 				print "Fuji Image file reader read with low-byte first (Intel, big endian). If it is incorrect, issue following command from command line:   NI1_FujiBASChangeEndiness()  "
 			endif
 		else
-			Abort "Seems like you have 10 bit image. This type of image is not yet supported. Please sedn test files to author"	
+			IN2G_Abort("Seems like you have 10 bit image. This type of image is not yet supported. Please sedn test files to author")	
 		endif
 		variable NumPntsX=NumberByKey("PixelsInRaster", FujiFileHeader , ":", ";")
 		variable NumPntsY=NumberByKey("NumberOfRasters", FujiFileHeader , ":", ";")
@@ -4298,7 +4298,7 @@ Function NI1_ReadCalibCanSASNexusFile(PathName, FileNameToLoad, NewWaveName)
 						tempQy2D[][] = rQy2D[q]
 						tempQz2D[][] = 0
 					else
-						Abort "Cannot assign Qx and Qy properly in NI1_ReadCalibCanSASNexusFile"
+						IN2G_Abort("Cannot assign Qx and Qy properly in NI1_ReadCalibCanSASNexusFile")
 					endif
 					Duplicate/O tempQx2D, Qx2D
 					Duplicate/O tempQy2D, Qy2D
@@ -4344,7 +4344,7 @@ Function NI1_ReadCalibCanSASNexusFile(PathName, FileNameToLoad, NewWaveName)
 		 		//now we need to deal with metadata. This is stupid, but lets use 1D system where data are loaded in Igor and pouched from Igor
  				string NewFileDataLocation = NEXUS_ImportAFile(PathName, FileNameToLoad)			//import file as HFD5 in Igor 
 				if(strlen(NewFileDataLocation)<1)
-					Abort "Import of the data failed"
+					IN2G_Abort("Import of the data failed")
 				else
 					NewFileDataLocation+=":"						//needs ending ":" and it is not there...
 				endif
@@ -4428,7 +4428,7 @@ Function NI1_ReadCalibCanSASNexusFile(PathName, FileNameToLoad, NewWaveName)
 			HDF5LoadData /N=OriginalCCD /TRAN=1  /O  fileID , TempStr 
 			HDF5CloseFile fileID  
 	else
-		Abort "this should not really happen, these are calibrated data and no other image is appropriate"
+		IN2G_Abort("this should not really happen, these are calibrated data and no other image is appropriate")
 	
 	endif
 
@@ -4619,7 +4619,7 @@ static Function/S NI1_ListNexusCanSASContent(PathName, FileNameToLoad)
 	endfor
 	HDF5CloseFile fileID  
 	if(strlen(DataIdentification)<5)
-		abort "Do not understand canSAS version/data in NI1_ListNexusCanSASContent"
+		IN2G_Abort("Do not understand canSAS version/data in NI1_ListNexusCanSASContent")
 	endif
 	return DataIdentification
 end
@@ -4700,7 +4700,7 @@ Function NI1A_LoadCbfCompresedImage(PathName,FileNameToLoad, WaveNameToCreate)
 		SkipBytes=strsearch(testLine, "\012\026\004\213" , 0)+4	//this is per http://www.bernstein-plus-sons.com/software/CBF/doc/CBFlib.html#3.2.2 what should be there. Go figure... 
 	endif
 	if(SkipBytes<5)
-		Abort "Failed to find start of binary section in the Cbf file"	//string still not found. This is problem. 
+		IN2G_Abort("Failed to find start of binary section in the Cbf file")	//string still not found. This is problem. 
 	endif
 	//now how much data are we expecting???
 	testLine=ReplaceString("\r\n\r\n", testLine, ";")
@@ -4715,7 +4715,7 @@ Function NI1A_LoadCbfCompresedImage(PathName,FileNameToLoad, WaveNameToCreate)
 	Open /Z/R/P=$(PathName)/T="????" filevar as FileNameToLoad
 	if (V_flag)
 		close filevar
-		Abort "Cannot open file, something is wrong here"				// could not open file
+		IN2G_Abort("Cannot open file, something is wrong here")				// could not open file
 	endif
 	FSetPos fileVar, SkipBytes											//start of the image
 	FStatus fileVar
@@ -4764,7 +4764,7 @@ Function NI1A_LoadCbfCompresedImage(PathName,FileNameToLoad, WaveNameToCreate)
 					ResultImage[i] = PixelValue						//store in output stream
 					j+=4													//move to another j point 
 				else														//abort, do not support 64 byte integers (no such detector exists... 
-					abort "64 bits data are not supported"
+					IN2G_Abort("64 bits data are not supported")
 				endif
 			else
 				print "error"

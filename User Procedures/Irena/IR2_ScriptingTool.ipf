@@ -83,7 +83,7 @@ Function IR2S_MainCheckVersion()
 	DoWindow IR2S_ScriptingToolPnl
 	if(V_Flag)
 		if(!IR1_CheckPanelVersionNumber("IR2S_ScriptingToolPnl", IR2SversionNumber))
-			DoAlert /T="The Scripting tool panel was created by incorrect version of Irena " 1, "Scripting tool may need to be restarted to work properly. Restart now?"
+			V_flag = IN2G_Alert(1, "Scripting tool may need to be restarted to work properly. Restart now?", title="The Scripting tool panel was created by incorrect version of Irena ")
 			if(V_flag==1)
 				KillWIndow/Z IR2S_ScriptingToolPnl
 				IR2S_ScriptingTool()
@@ -597,7 +597,7 @@ Function IR2S_SortListOfAvailableFldrs()
 			endif
 		while (InfoLoc<1)// && j<(numpnts(ListOfAvailableData))) 
 		if(DIDNotFindInfo)
-			DoAlert/T="Information not found" 0, "Cannot find location of _xyzmin information, sorting alphabetically" 
+			IN2G_Alert(0, "Cannot find location of _xyzmin information, sorting alphabetically", title="Information not found") 
 			Sort /A ListOfAvailableData, ListOfAvailableData
 		else
 			For(i=0;i<numpnts(TempWv);i+=1)
@@ -624,7 +624,7 @@ Function IR2S_SortListOfAvailableFldrs()
 			endif
 		while (InfoLoc<1) 
 		if(DIDNotFindInfo)
-			DoAlert/T="Information not found" 0, "Cannot find location of _xyzpct information, sorting alphabetically" 
+			IN2G_Alert(0, "Cannot find location of _xyzpct information, sorting alphabetically", title="Information not found") 
 			Sort /A ListOfAvailableData, ListOfAvailableData
 		else
 			For(i=0;i<numpnts(TempWv);i+=1)
@@ -651,7 +651,7 @@ Function IR2S_SortListOfAvailableFldrs()
 			endif
 		while (InfoLoc<1) 
 		if(DIDNotFindInfo)
-			DoAlert/T="Information not found" 0, "Cannot find location of _xyzC information, sorting alphabetically" 
+			IN2G_Alert(0, "Cannot find location of _xyzC information, sorting alphabetically", title="Information not found") 
 			Sort /A ListOfAvailableData, ListOfAvailableData
 		else
 			For(i=0;i<numpnts(TempWv);i+=1)
@@ -881,7 +881,7 @@ Function IR2S_CallWithPlottingToolII(reset)
 	elseif(PTUseResults)
 		CB_Struct.ctrlName="UseResults"
 	else
-		Abort "error, report it"
+		IN2G_Abort("error, report it")
 	endif
 	CB_Struct.checked=1
 	CB_Struct.win="IR1P_ControlPanel"	
@@ -1021,11 +1021,11 @@ Function IR2S_CallWithPlottingToolII(reset)
 	endfor
 	if(raiseWarning)
 		//data contained both Radii and Diameters, this may not make much sense....
-		DoAlert /T="User Warning" 0, "Added data included both Diameters and Radii as x-axis, this may not make much sense to plot!" 
+		IN2G_Alert(0, "Added data included both Diameters and Radii as x-axis, this may not make much sense to plot!", title="User Warning") 
 	endif
 	if(AddedFiles==0)
 		//user did not select any data, probaby screwed up...
-		DoAlert /T="User Warning" 0, "No data were selected in the data selector listbox. Please, select one or more data then run again" 
+		IN2G_Alert(0, "No data were selected in the data selector listbox. Please, select one or more data then run again", title="User Warning") 
 	endif
 	IR1P_InputPanelButtonProc("CreateGraph")				//create graph
 	setDataFolder OldDF
@@ -1039,14 +1039,14 @@ Function IR2S_FItWithModelingII()
 
 	DoWindow LSQF2_MainPanel
 	if(!V_Flag)
-		Abort  "The Modeling panel and graph must be opened"
+		IN2G_Abort("The Modeling panel and graph must be opened")
 	else
 		DoWIndow/F LSQF2_MainPanel 
 	endif
 	
 	DoWindow LSQF_MainGraph
 	if(!V_Flag)
-		Abort  "The Modeling panel and graph must be opened"
+		IN2G_Abort("The Modeling panel and graph must be opened")
 	else
 		DoWIndow/F LSQF_MainGraph 
 	endif
@@ -1070,7 +1070,7 @@ Function IR2S_FItWithModelingII()
 	elseif(PTUseQRSdata)
 		CB_Struct.ctrlName="UseQRSData"
 	else
-		Abort "error, report it"
+		IN2G_Abort("error, report it")
 	endif
 	CB_Struct.checked=1
 	CB_Struct.win="LSQF2_MainPanel"
@@ -1213,14 +1213,14 @@ Function IR2S_FItWithSizes(Uncert)
 	
 	DoWindow IR1R_SizesInputPanel
 	if(!V_Flag)
-		Abort  "The Size distribution tool panel and graph must be opened"
+		IN2G_Abort("The Size distribution tool panel and graph must be opened")
 	else
 		DoWIndow/F IR1R_SizesInputPanel 
 	endif
 	
 	DoWindow IR1R_SizesInputGraph
 	if(!V_Flag)
-		Abort  "The Size distribution tool panel and graph must be opened"
+		IN2G_Abort("The Size distribution tool panel and graph must be opened")
 	else
 		DoWIndow/F IR1R_SizesInputGraph 
 	endif
@@ -1242,7 +1242,7 @@ Function IR2S_FItWithSizes(Uncert)
 	elseif(PTUseQRSdata)
 		CB_Struct.ctrlName="UseQRSData"
 	else
-		Abort "error, report it"
+		IN2G_Abort("error, report it")
 	endif
 	CB_Struct.checked=1
 	CB_Struct.win="IR1R_SizesInputPanel"
@@ -1395,14 +1395,14 @@ Function IR2S_FitWithGuinierPorod()
 
 	DoWindow IR3DP_MainPanel
 	if(!V_Flag)
-		Abort  "The Unified fit tool panel and graph must be opened"
+		IN2G_Abort("The Unified fit tool panel and graph must be opened")
 	else
 		DoWIndow/F IR3DP_MainPanel 
 	endif
 	
 	DoWindow GuinierPorod_LogLogPlot
 	if(!V_Flag)
-		Abort  "The Guinier Porod tool panel and graph must be opened"
+		IN2G_Abort("The Guinier Porod tool panel and graph must be opened")
 	else
 		DoWIndow/F GuinierPorod_LogLogPlot 
 	endif
@@ -1425,7 +1425,7 @@ Function IR2S_FitWithGuinierPorod()
 	elseif(PTUseQRSdata)
 		CB_Struct.ctrlName="UseQRSData"
 	else
-		Abort "error, report it"
+		IN2G_Abort("error, report it")
 	endif
 	CB_Struct.checked=1
 	CB_Struct.win="IR3DP_MainPanel"
@@ -1564,14 +1564,14 @@ Function IR2S_FItWithUnifiedFit()
 
 	DoWindow IR1A_ControlPanel
 	if(!V_Flag)
-		Abort  "The Unified fit tool panel and graph must be opened"
+		IN2G_Abort("The Unified fit tool panel and graph must be opened")
 	else
 		DoWIndow/F IR1A_ControlPanel 
 	endif
 	
 	DoWindow IR1_LogLogPlotU
 	if(!V_Flag)
-		Abort  "The Unified fit tool panel and graph must be opened"
+		IN2G_Abort("The Unified fit tool panel and graph must be opened")
 	else
 		DoWIndow/F IR1_LogLogPlotU 
 	endif
@@ -1594,7 +1594,7 @@ Function IR2S_FItWithUnifiedFit()
 	elseif(PTUseQRSdata)
 		CB_Struct.ctrlName="UseQRSData"
 	else
-		Abort "error, report it"
+		IN2G_Abort("error, report it")
 	endif
 	CB_Struct.checked=1
 	CB_Struct.win="IR1A_ControlPanel"

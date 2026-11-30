@@ -42,7 +42,7 @@ Function IR3W_MainCheckVersion()
 	DoWindow IR3W_WAXSPanel
 	if(V_Flag)
 		if(!IR1_CheckPanelVersionNumber("IR3W_WAXSPanel", IR3WversionNumber))
-			DoAlert /T="The WAXS panel was created by incorrect version of Irena " 1, "WAXS tool may need to be restarted to work properly. Restart now?"
+			V_flag = IN2G_Alert(1, "WAXS tool may need to be restarted to work properly. Restart now?", title="The WAXS panel was created by incorrect version of Irena ")
 			if(V_flag==1)
 				KillWIndow/Z IR3W_WAXSPanel
 				IR3W_WAXS()
@@ -620,7 +620,7 @@ Function IR3W_SortListOfAvailableFldrs()
 			endif
 		while (InfoLoc<1) 
 		if(DIDNotFindInfo)
-			DoALert /T="Information not found" 0, "Cannot find location of _xyzmin information, sorting alphabetically" 
+			IN2G_Alert(0, "Cannot find location of _xyzmin information, sorting alphabetically", title="Information not found") 
 			Sort /A ListOfAvailableData, ListOfAvailableData
 		else
 			For(i=0;i<numpnts(TempWv);i+=1)
@@ -647,7 +647,7 @@ Function IR3W_SortListOfAvailableFldrs()
 			endif
 		while (InfoLoc<1) 
 		if(DIDNotFindInfo)
-			DoALert /T="Information not found" 0, "Cannot find location of _xyzmin information, sorting alphabetically" 
+			IN2G_Alert(0, "Cannot find location of _xyzmin information, sorting alphabetically", title="Information not found") 
 			Sort /A/R ListOfAvailableData, ListOfAvailableData
 		else
 			For(i=0;i<numpnts(TempWv);i+=1)
@@ -674,7 +674,7 @@ Function IR3W_SortListOfAvailableFldrs()
 			endif
 		while (InfoLoc<1) 
 		if(DIDNotFindInfo)
-			DoAlert/T="Information not found" 0, "Cannot find location of _xyzpct information, sorting alphabetically" 
+			IN2G_Alert(0, "Cannot find location of _xyzpct information, sorting alphabetically", title="Information not found") 
 			Sort /A ListOfAvailableData, ListOfAvailableData
 		else
 			For(i=0;i<numpnts(TempWv);i+=1)
@@ -701,7 +701,7 @@ Function IR3W_SortListOfAvailableFldrs()
 			endif
 		while (InfoLoc<1) 
 		if(DIDNotFindInfo)
-			DoAlert /T="Information not found" 0, "Cannot find location of _xyzC information, sorting alphabetically" 
+			IN2G_Alert(0, "Cannot find location of _xyzC information, sorting alphabetically", title="Information not found") 
 			Sort /A ListOfAvailableData, ListOfAvailableData
 		else
 			For(i=0;i<numpnts(TempWv);i+=1)
@@ -728,7 +728,7 @@ Function IR3W_SortListOfAvailableFldrs()
 			endif
 		while (InfoLoc<1) 
 		if(DIDNotFindInfo)
-			DoAlert /T="Information not found" 0, "Cannot find location of _xyzC information, sorting alphabetically" 
+			IN2G_Alert(0, "Cannot find location of _xyzC information, sorting alphabetically", title="Information not found") 
 			Sort /A/R ListOfAvailableData, ListOfAvailableData
 		else
 			For(i=0;i<numpnts(TempWv);i+=1)
@@ -1086,7 +1086,7 @@ Function IR3W_CopyAndAppendData(FolderNameStr)
 		Wave/Z SourceErrorWv=$(DataFolderName+ErrorWaveName)
 		Wave/Z SourcedQWv=$(DataFolderName+dQWavename)
 		if(!WaveExists(SourceIntWv)||!WaveExists(SourceQWv)||!WaveExists(SourceErrorWv))
-			Abort "Data selection failed"
+			IN2G_Abort("Data selection failed")
 		endif
 		Duplicate/O SourceIntWv, DataIntWave
 		Duplicate/O SourceQWv, Data2ThetaWave
@@ -1179,7 +1179,7 @@ Function IR3W_ConvertXdataToTTH(Data2ThetaWave,DataD2ThetaWave,XaxisType,wavelen
 	//d ~ 2*pi/Q
  
 	if(XaxisType==0)
-		Abort "Unknown X axis type"
+		IN2G_Abort("Unknown X axis type")
 	elseif(XaxisType==1)		//Q
 		Data2ThetaWave =   114.592 * asin(Data2ThetaWave[p]* wavelength / (4*pi))
 		DataD2ThetaWave =  114.592 * asin(DataD2ThetaWave[p] * wavelength / (4*pi))
@@ -1319,7 +1319,7 @@ Function IR3W_AddBackgroundToGraph()
 			Wave/Z SourceBQWv=$(DataFolderNameB+QWavenameB)
 			Wave/Z SourceBErrorWv=$(DataFolderNameB+ErrorWaveNameB)
 			if(!WaveExists(SourceBIntWv)||	!WaveExists(SourceBQWv)||!WaveExists(SourceBErrorWv))
-				Abort "Data selection failed"
+				IN2G_Abort("Data selection failed")
 			endif
 			Duplicate/O SourceBIntWv, BackgroundIntWave
 			Duplicate/O SourceBQWv, Background2ThetaWave
@@ -1385,13 +1385,13 @@ Function IR3W_StartMultiPeakGUIForWAXS()
 	Wave/Z xw = $xWName
 	
 	if (!WaveExists(yw))
-		DoAlert 0, "It appears you have not selected data waves yet."
+		IN2G_Alert(0, "It appears you have not selected data waves yet.")
 		return -1
 	endif
 	
 	if (WaveExists(xw))
 		if (!IR3W_isMonotonic(xw))
-			DoAlert 0, "Your X data wave is not monotonic."
+			IN2G_Alert(0, "Your X data wave is not monotonic.")
 			return -1
 		endif
 	endif
@@ -1399,7 +1399,7 @@ Function IR3W_StartMultiPeakGUIForWAXS()
 	//check for cursors in the main window and presence of the window anyway, so no failures... 
 	DoWindow IR3W_WAXSMainGraph
 	if(!V_FLag)
-		Abort "Create the graph widnow and add data in it"
+		IN2G_Abort("Create the graph widnow and add data in it")
 	endif
 	if(strlen(csrInfo(A,"IR3W_WAXSMainGraph"))<5)		//not set
 		Cursor/P A , DataIntWave , 0 
@@ -2641,7 +2641,7 @@ Function IR3W_MPF2PlotPeakParameters(WhichUnit)
 	//root:WAXSFitResults:Test1:'Inconel718_1066C_629._C':'Peak 0 Coefs'
 	Wave/Z testWv = $("root:WAXSFitResults:"+MPF2PlotFolderStart+":"+possiblyQuoteName(TestFolder)+":"+possiblyQuoteName(MPF2PlotPeakProfile+" Coefs"))
 	if(!WaveExists(testWv))
-		abort "No parameters data found"
+		IN2G_Abort("No parameters data found")
 	endif
 	variable i, NumGraphs=3	
 	string TmpName
@@ -2837,7 +2837,7 @@ Function IR3W_PDF4AddManually()
 		NewCardFullName=((NewCardName)[0,23])
 		if(CheckName(NewCardFullName,1)!=0)
 			setDataFolder OldDf
-			DoAlert 0, "Not unique name"	
+			IN2G_Alert(0, "Not unique name")	
 			return 0
 		endif
 		make/O/N=(50,8) $(NewCardFullName)
@@ -2960,7 +2960,7 @@ Function IR3W_ImportAMSData()
 	WAVE/Z L
 	WAVE/Z Multiplicity
 	if(!WaveExists(D_SPACING) ||!WaveExists(h) ||!WaveExists(intensity) ||!WaveExists(k) ||!WaveExists(l) ||!WaveExists(Multiplicity))
-		abort "Waves seems missing"
+		IN2G_Abort("Waves seems missing")
 	endif 	
 
 	//now that looks like ths is correct AMC card we had example of, let's read it. 
@@ -2998,7 +2998,7 @@ Function IR3W_ImportAMSData()
 			KillWIndow/Z AMS_Input
  			KillDataFolder/Z root:Packages:WAXSImportAMS:
 			setDataFolder OldDf
-			DoAlert 0, "Not unique name"	
+			IN2G_Alert(0, "Not unique name")	
 			return 0
 		endif
 		//wave NewCard  = root:Packages:Irena_JCPDSImport:NewCard
@@ -3086,7 +3086,7 @@ Function IR3W_ImportPDF4xmlFile()
 			KillWIndow/Z JCPDS_Input
  			KillDataFolder root:Packages:Irena_JCPDSImport:
 			setDataFolder OldDf
-			DoAlert 0, "Not unique name"	
+			IN2G_Alert(0, "Not unique name")	
 			return 0
 		endif
 		wave NewCard  = root:Packages:Irena_JCPDSImport:NewCard
@@ -3135,18 +3135,18 @@ static Function/T IR3W_ReadXMLJCPDSCard(PathToDataFull)
 	// Read XML file using native Igor string functions (no XMLutils XOP required)
 	string xmlStr = IN2G_XMLreadFile(PathToDataFull)
 	if(strlen(xmlStr)==0)
-		Abort "Path or the file was not found, or the file is empty."
+		IN2G_Abort("Path or the file was not found, or the file is empty.")
 	endif
 
 	// first check that this is an xml file we can read: /pdfcard/pdf_data must exist and
 	// its ApplicationName attribute must say PDF-4+ or PDF-5+
 	if(IN2G_startOfxmltag("pdfcard",xmlStr,0)<0 || IN2G_startOfxmltag("pdf_data",xmlStr,0)<0)
-		Abort "Unknown pdf data card format, send example to Jan for update to code to be able to read it."
+		IN2G_Abort("Unknown pdf data card format, send example to Jan for update to code to be able to read it.")
 	endif
 	string pdfDataAttribs = IN2G_XMLattibutes2KeyList("pdf_data",xmlStr)
 	string appName = StringByKey("ApplicationName", pdfDataAttribs, "=", ";", 0)		// 0 = case insensitive
 	if(!stringmatch(appName,"*PDF-4+*") && !stringmatch(appName,"*PDF-5+*"))
-		Abort "Unknown pdf data card format ("+appName+"), send example to Jan for update to code to be able to read it."
+		IN2G_Abort("Unknown pdf data card format ("+appName+"), send example to Jan for update to code to be able to read it.")
 	endif
 
 	// scratch folder where IR3W_ImportPDF4xmlFile expects to find the results
@@ -3168,7 +3168,7 @@ static Function/T IR3W_ReadXMLJCPDSCard(PathToDataFull)
 	string stickStr = IN2G_XMLtagContents("stick_series",graphsStr)
 	if(strlen(stickStr)==0)
 		SetDataFolder saveDFR
-		Abort "No <stick_series> peak list found in this pdf card, send example to Jan for update to code to be able to read it."
+		IN2G_Abort("No <stick_series> peak list found in this pdf card, send example to Jan for update to code to be able to read it.")
 	endif
 
 	//this is now target where to store various numbers from JCPDS card.
@@ -3215,7 +3215,7 @@ static Function/T IR3W_ReadXMLJCPDSCard(PathToDataFull)
 
 	if(i<1)
 		SetDataFolder saveDFR
-		Abort "No peaks could be read from this pdf card, send example to Jan for update to code to be able to read it."
+		IN2G_Abort("No peaks could be read from this pdf card, send example to Jan for update to code to be able to read it.")
 	endif
 	Redimension/N=(i,-1) NewCard
 	Redimension/N=(i) NewCard_hklStr
@@ -3505,7 +3505,7 @@ Function IR3W_PDF4SaveLoadDifPtnPnl()
 	PathInfo WAXSPDF4Path
 	if(V_flag==0)
 		//something went wrong - the folder does not exist and cannot be created.
-		Abort "WAXS PDF cards folder does not exist and annot be even created. Aborting." 
+		IN2G_Abort("WAXS PDF cards folder does not exist and annot be even created. Aborting.") 
 	endif
 	//mini initialization for this panel
 	DoWindow IR3W_PDF4SaveLoadPanel
@@ -3583,7 +3583,7 @@ Function IR3W_PDF4ButtonProc(ba) : ButtonControl
 			if(stringmatch(ctrlName,"DeteteCardIn"))
 				wave/T SaveLoadPDFInside=root:Packages:Irena:WAXS:SaveLoadPDFInside
 				wave SaveLoadPDFInsideSel=root:Packages:Irena:WAXS:SaveLoadPDFInsideSel
-				DoAlert /T="Are you sure?" 1, "You are about to delete PDF number of cards in this Igor experiment, are you sure?" 
+				Variable V_flag = IN2G_Alert(1, "You are about to delete PDF number of cards in this Igor experiment, are you sure?", title="Are you sure?") 
 				if(V_Flag==1)
 					for(I=0;i<numpnts(SaveLoadPDFInside);i+=1)
 						if(SaveLoadPDFInsideSel[i]&0x09)
@@ -3599,7 +3599,7 @@ Function IR3W_PDF4ButtonProc(ba) : ButtonControl
 			if(stringmatch(ctrlName,"DeteteCardOut"))
 				wave/T SaveLoadPDFOutside=root:Packages:Irena:WAXS:SaveLoadPDFOutside
 				wave SaveLoadPDFOutsideSel=root:Packages:Irena:WAXS:SaveLoadPDFOutsideSel
-				DoAlert /T="Are you sure?" 1, "You are about to delete PDF number of cards from this computer, are you sure?" 
+				V_flag = IN2G_Alert(1, "You are about to delete PDF number of cards from this computer, are you sure?", title="Are you sure?") 
 				if(V_Flag==1)
 					for(I=0;i<numpnts(SaveLoadPDFOutside);i+=1)
 						if(SaveLoadPDFOutsideSel[i]&0x09)
@@ -3634,7 +3634,7 @@ Function IR3W_PDF4ButtonProc(ba) : ButtonControl
 				SaveLoadPDFOutsideSel=0
 			endif
 			if(stringmatch(ctrlName,"DownloadPDFCards"))
-				DoAlert /T="This feature is not finished yet" 0, "Here we help user to download cards from Irena web site"
+				IN2G_Alert(0, "Here we help user to download cards from Irena web site", title="This feature is not finished yet")
 				//to be done before release... Download zip file with existing PDF cards from APS web site
 				//put it on the dekstop
 				//open for users the folder where cards belong
@@ -3709,7 +3709,7 @@ Function IR3W_PDF4WriteDataOutXML(NewFileName)
 			FBinWrite f, cif
 			Close f
 		else
-			DoAlert /T="Canot write file" 0, "File "+NewFileName+".xml could not be written. ßomething wnet wrong here."
+			IN2G_Alert(0, "File "+NewFileName+".xml could not be written. ßomething wnet wrong here.", title="Canot write file")
 		endif
 		return V_flag
 end
@@ -3808,7 +3808,7 @@ Function IR3W_PDF4readPDFfromXML(NewFileName)
 					UserSampleName  = cleanupname(UserSampleName,0)
 					wave/Z ww=$(UserSampleName)
 					if(WaveExists(ww))
-						DoAlert /T="Card with this name exists" 2, "Choose what to do: Overwrite = OK, Create new unique name = NO, Cancel"
+						V_flag = IN2G_Alert(2, "Choose what to do: Overwrite = OK, Create new unique name = NO, Cancel", title="Card with this name exists")
 						if(V_Flag==1)
 							KillWaves ww
 						elseif(V_Flag==2)

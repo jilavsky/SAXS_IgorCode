@@ -364,7 +364,7 @@ Function IR3T_TwoPhaseButtonProc(ba) : ButtonControl
 					MoveWindow/W=TwoPhaseSystemData 0, 0, (IN2G_GetGraphWidthHeight("width")), (0.6 * IN2G_GetGraphWidthHeight("height"))
 					AutoPositionWIndow/M=0/R=TwoPhaseSystems TwoPhaseSystemData
 				else
-					Abort "Data not selected properly"
+					IN2G_Abort("Data not selected properly")
 				endif
 			endif
 
@@ -539,7 +539,7 @@ Function IR3T_ExtrapolatelowQ()
 		//check is cursors are set, if not, ask user to set tehm
 		if(strlen(CsrWave(A)) == 0 || strlen(CsrWave(B)) == 0)
 			beep
-			abort "Select range fo data to use using Cursors A and B in the graph, set on wave Experimental Intensity"
+			IN2G_Abort("Select range fo data to use using Cursors A and B in the graph, set on wave Experimental Intensity")
 		endif
 		SVAR lowQExtrapolationMethod = root:Packages:TwoPhaseSolidModel:lowQExtrapolationMethod
 		WAVE OriginalIntensity       = root:Packages:TwoPhaseSolidModel:OriginalIntensity
@@ -572,7 +572,7 @@ Function IR3T_ExtrapolatelowQ()
 			lowQExtrapolatedIntensity = W_coef[0] + W_coef[1] * lowQExtrapolatedQvector[p]
 			WaveStats/Q lowQExtrapolatedIntensity
 			if(V_min < 0)
-				DoAlert/T="Extrapolation failed" 0, "Extrapolation gave negative intensities. This is error. Try again."
+				IN2G_Alert(0, "Extrapolation gave negative intensities. This is error. Try again.", title="Extrapolation failed")
 				lowQExtrapolatedIntensity = 0
 			endif
 		endif
@@ -612,7 +612,7 @@ Function IR3T_CalculateRg()
 		//check is cursors are set, if not, ask user to set tehm
 		if(strlen(CsrWave(A)) == 0 || strlen(CsrWave(B)) == 0)
 			beep
-			abort "Select range fo data to use using Cursors A and B in the graph, set on wave Experimental Intensity"
+			IN2G_Abort("Select range fo data to use using Cursors A and B in the graph, set on wave Experimental Intensity")
 		endif
 		WAVE OriginalIntensity = root:Packages:TwoPhaseSolidModel:OriginalIntensity
 		WAVE OriginalQvector   = root:Packages:TwoPhaseSolidModel:OriginalQvector
@@ -661,7 +661,7 @@ Function IR3T_CalculateRg()
 		if(V_FitError != 0) //there was error in fitting
 			RemoveFromGraph/W=TwoPhaseSystemData/Z $("fit_OriginalIntensity")
 			beep
-			Abort "Fitting error, check starting parameters and fitting limits"
+			IN2G_Abort("Fitting error, check starting parameters and fitting limits")
 		endif
 		WAVE W_sigma
 		string TagText = "Fitted Guinier G = " + num2str(W_coef[0]) + "\r Rg = " + num2str(W_coef[1])
@@ -697,7 +697,7 @@ Function IR3T_ExtrapolateHighQ()
 		//check is cursors are set, if not, ask user to set tehm
 		if(strlen(CsrWave(A)) == 0 || strlen(CsrWave(B)) == 0)
 			beep
-			abort "Select range fo data to use using Cursors A and B in the graph, set on wave Experimental Intensity"
+			IN2G_Abort("Select range fo data to use using Cursors A and B in the graph, set on wave Experimental Intensity")
 		endif
 		WAVE OriginalIntensity       = root:Packages:TwoPhaseSolidModel:OriginalIntensity
 		WAVE OriginalQvector         = root:Packages:TwoPhaseSolidModel:OriginalQvector
@@ -731,7 +731,7 @@ Function IR3T_ExtrapolateHighQ()
 		FuncFit/Q PorodInLogLog, W_coef, OriginalIntensity[pcsr(A), pcsr(B)]/X=OriginalQvector/C=T_Constraints/W=OriginalError/I=1
 		if(V_FitError != 0) //there was error in fitting
 			beep
-			DoAlert/T="Extrapolation failed" 0, "Extrapolation fitting failed. Select different Q range and try again."
+			IN2G_Alert(0, "Extrapolation fitting failed. Select different Q range and try again.", title="Extrapolation failed")
 			highQExtrapolatedIntensity = 0
 		else
 			highQExtrapolatedIntensity = W_coef[0] * (highQExtrapolatedQvector[p])^(-4)
@@ -787,17 +787,17 @@ Function IR3T_CopyAndGraphInputData()
 
 	WAVE/Z test = $(DataFolderName + IntensityWaveName)
 	if(!WaveExists(test))
-		abort "Error in IntensityWaveName wave selection"
+		IN2G_Abort("Error in IntensityWaveName wave selection")
 	endif
 	cursorAposition = 0
 	cursorBposition = numpnts(test) - 1
 	WAVE/Z test = $(DataFolderName + QWavename)
 	if(!WaveExists(test))
-		abort "Error in QWavename wave selection"
+		IN2G_Abort("Error in QWavename wave selection")
 	endif
 	WAVE/Z test = $(DataFolderName + ErrorWaveName)
 	if(!WaveExists(test))
-		abort "Error in ErrorWaveName wave selection"
+		IN2G_Abort("Error in ErrorWaveName wave selection")
 	endif
 	Duplicate/O $(DataFolderName + IntensityWaveName), OriginalIntensity
 	Duplicate/O $(DataFolderName + QWavename), OriginalQvector
@@ -885,7 +885,7 @@ Function IR3T_ExtendDataCalcParams()
 		if(CalculatePorosityFromInvariant)
 			Porosity = (Invariant / ScatteringContrast) * 1e-20 / (2 * pi^2)
 			if(Porosity > 0.5^2)
-				DoAlert 0, "Calculated volume is too large when we do phi*(1-phi). Seems like there is problem with calibration of contrast. Input Porosity value manually. "
+				IN2G_Alert(0, "Calculated volume is too large when we do phi*(1-phi). Seems like there is problem with calibration of contrast. Input Porosity value manually. ")
 				CalculatePorosityFromInvariant = 0
 				Porosity                       = 0.1
 				IR3T_SetControlsInPanel()
@@ -915,7 +915,7 @@ Function IR3T_ExtendDataCalcParams()
 		endif
 
 	else
-		DoAlert/T="Data do not exist" 0, "Cannot do any calculations, data do not exist. Extrapolate low and high Q first. "
+		IN2G_Alert(0, "Cannot do any calculations, data do not exist. Extrapolate low and high Q first. ", title="Data do not exist")
 	endif
 
 End
@@ -1723,7 +1723,7 @@ Function IR3T_Autocorelate3D(MatIn, ExtendByAverage)
 	elseif(ExtendByAverage == 0)
 		multithread Mat = 0 //this is 0, for simple shapes like sphere
 	else
-		abort "Wrong choice in IR3T_Autocorelate3D"
+		IN2G_Abort("Wrong choice in IR3T_Autocorelate3D")
 	endif
 	//now insert original 3D wave in the middle
 	variable D0offset, D1offset, D2offset
@@ -2174,7 +2174,7 @@ static Function IR3T_Display1DTempData()
 	WAVE/Z DebyePhCorrFnctRadii = root:Packages:TwoPhaseSolidModel:DebyePhCorrRadii
 	WAVE/Z DebyePhCorrFnct      = root:Packages:TwoPhaseSolidModel:DebyePhCorrFnct
 	if(!WaveExists(DebyePhCorrFnct) || !WaveExists(DebyePhCorrFnctRadii))
-		DoAlert 0, "Run 'Calculate 1D' first to create the Debye phase correlation function data."
+		IN2G_Alert(0, "Run 'Calculate 1D' first to create the Debye phase correlation function data.")
 		setDataFOlder OldDf
 		return 0
 	endif
@@ -2380,7 +2380,7 @@ Function IR3T_TwoPhaseSolidGizmo() : GizmoPlot
 		elseif(TwoSidesSize * (DimSize(TwoPhaseSolidMatrix, 2) / 16) < (512 * 512 * 33))
 			Dim3Split = 16
 		else
-			abort "Cannot split 3D solid for Gizmo display"
+			IN2G_Abort("Cannot split 3D solid for Gizmo display")
 		endif
 		print "To display in Gizmo need to split data in " + num2str(Dim3Split) + " parts"
 		Dim3Size = DimSize(TwoPhaseSolidMatrix, 2) / Dim3Split

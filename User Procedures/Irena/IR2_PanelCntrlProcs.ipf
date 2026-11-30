@@ -2330,7 +2330,7 @@ Function IR2C_PanelPopupControl(Pa) : PopupMenuControl
 		//attempt to fix for same named folders
 		SVAR/Z RealLongListOfFolder = $(CntrlLocation + ":RealLongListOfFolder")
 		if(!SVAR_Exists(RealLongListOfFolder))
-			Abort "Stale control procedures. Please, reopen the panel for the tool you are trying to use and try operating once manually. If persists, send this Igor experiment to Jan Ilavsky, ilavsky@aps.anl.gov"
+			IN2G_Abort("Stale control procedures. Please, reopen the panel for the tool you are trying to use and try operating once manually. If persists, send this Igor experiment to Jan Ilavsky, ilavsky@aps.anl.gov")
 		endif
 		//may be we need to know what was the last names for Int, Q, error???
 		string OldIntname = IntDf
@@ -3353,7 +3353,7 @@ Function IR3C_SelectWaveNamesData(CntrlLocationG, SelectedDataFolderName)
 	SVAR ResultsDataTypesLookup = root:Packages:IrenaControlProcs:ResultsDataTypesLookup
 
 	if(UseQRSdata + UseIndra2Data + useResults > 1)
-		Abort "Data type not selected right, please, select type of data first"
+		IN2G_Abort("Data type not selected right, please, select type of data first")
 	endif
 
 	string ControlPanelName ///name of top panel which this is called from...
@@ -4111,7 +4111,7 @@ Function IR3C_MultiSortListOfAvailFldrs(CntrlLocation)
 			endif
 		while(InfoLoc < 1)
 		if(DIDNotFindInfo)
-			DoALert/T="Information not found" 0, "Cannot find location of _xyzmin information, sorting alphabetically"
+			IN2G_Alert(0, "Cannot find location of _xyzmin information, sorting alphabetically", title="Information not found")
 			Sort/A ListOfAvailableData, ListOfAvailableData
 		else
 			for(i = 0; i < numpnts(TempWv); i += 1)
@@ -4138,7 +4138,7 @@ Function IR3C_MultiSortListOfAvailFldrs(CntrlLocation)
 			endif
 		while(InfoLoc < 1)
 		if(DIDNotFindInfo)
-			DoAlert/T="Information not found" 0, "Cannot find location of _xyzpct information, sorting alphabetically"
+			IN2G_Alert(0, "Cannot find location of _xyzpct information, sorting alphabetically", title="Information not found")
 			Sort/A ListOfAvailableData, ListOfAvailableData
 		else
 			for(i = 0; i < numpnts(TempWv); i += 1)
@@ -4165,7 +4165,7 @@ Function IR3C_MultiSortListOfAvailFldrs(CntrlLocation)
 			endif
 		while(InfoLoc < 1)
 		if(DIDNotFindInfo)
-			DoAlert/T="Information not found" 0, "Cannot find location of _xyzC information, sorting alphabetically"
+			IN2G_Alert(0, "Cannot find location of _xyzC information, sorting alphabetically", title="Information not found")
 			Sort/A ListOfAvailableData, ListOfAvailableData
 		else
 			for(i = 0; i < numpnts(TempWv); i += 1)
@@ -4192,7 +4192,7 @@ Function IR3C_MultiSortListOfAvailFldrs(CntrlLocation)
 			endif
 		while(InfoLoc < 1)
 		if(DIDNotFindInfo)
-			DoAlert/T="Information not found" 0, "Cannot find location of _xyzs information, sorting alphabetically"
+			IN2G_Alert(0, "Cannot find location of _xyzs information, sorting alphabetically", title="Information not found")
 			Sort/A ListOfAvailableData, ListOfAvailableData
 		else
 			for(i = 0; i < numpnts(TempWv); i += 1)
@@ -4219,7 +4219,7 @@ Function IR3C_MultiSortListOfAvailFldrs(CntrlLocation)
 			endif
 		while(InfoLoc < 1)
 		if(DIDNotFindInfo)
-			DoAlert/T="Information not found" 0, "Cannot find location of _xyzs information, sorting alphabetically"
+			IN2G_Alert(0, "Cannot find location of _xyzs information, sorting alphabetically", title="Information not found")
 			Sort/A ListOfAvailableData, ListOfAvailableData
 		else
 			for(i = 0; i < numpnts(TempWv); i += 1)

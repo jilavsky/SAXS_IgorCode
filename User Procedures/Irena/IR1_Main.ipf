@@ -543,7 +543,7 @@ Function IR2P_FitLineWithCursors()
 	Wave/Z Ywave=CsrWaveRef(A)
 	Wave/Z YwaveB=CsrWaveRef(B)
 	if(!WaveExists(Xwave)&&!WaveExists(Ywave)&& !WaveExists(YwaveB))
-		Abort "Set cursors on data first, or these data do not have X and Y waves."
+		IN2G_Abort("Set cursors on data first, or these data do not have X and Y waves.")
 	endif
 	NewDataFolder/O/S root:Packages:FittingData
 	string destwavename="fit_"+CsrWave(A)
@@ -566,7 +566,7 @@ Function IR2P_FitPowerLawWithCursors()
 	Wave/Z YwaveB=CsrWaveRef(B)
 	Wave/Z Ywave=CsrWaveRef(A)
 	if(!WaveExists(Xwave) && !WaveExists(Ywave) && !WaveExists(YwaveB))
-		Abort "Set cursors on data first, or these data do not have X and Y waves."
+		IN2G_Abort("Set cursors on data first, or these data do not have X and Y waves.")
 	endif
 	NewDataFolder/O/S root:Packages:FittingData
 	string name="MyFitWave"
@@ -694,7 +694,7 @@ Function IR2P_DrawLineOfRequiredSlope(LineSlope,YourNumber,qLabel,label1)
 	string label1
 	
 	if(wintype("")!=1)
-		Abort "Top window is not graph, make sure the top window is graph before use of this function"
+		IN2G_Abort("Top window is not graph, make sure the top window is graph before use of this function")
 	endif
 	
 	SetDrawEnv xcoord= bottom,ycoord= left,save
@@ -738,7 +738,7 @@ Function IR2_GetIrenaManuscript()
 	variable foundIt=V_Flag
 	if(foundIt!=0)
        	NewPath/O/Q tempPath, WhereAreProcedures
-		DoAlert 1,  "Local copy of manuscript not found. Should Igor try to download from APS public web site?"
+		V_flag = IN2G_Alert(1, "Local copy of manuscript not found. Should Igor try to download from APS public web site?")
 		if(V_Flag==1)
 //			string url="ftp://ftp.xray.aps.anl.gov/pub/usaxs/IrenaManuscript.pdf"
 //			FTPDownload /O/V=7/P=tempPath/Z url, "IrenaManuscript.pdf"	
@@ -791,7 +791,7 @@ end
 ////*****************************************************************************************************************
 //*****************************************************************************************************************
 Function IR2_OpenHelpMoviePage()
-	DoAlert 1,"Your web browser will open page with help movies. OK? (You must have QuickTime installed)"
+	Variable V_flag = IN2G_Alert(1, "Your web browser will open page with help movies. OK? (You must have QuickTime installed)")
 	if(V_flag==1)
 		//BrowseURL "http://usaxs.xray.aps.anl.gov/staff/ilavsky/IrenaHelpMovies.html"
 		BrowseURL "https://www.youtube.com/channel/UCDTzjGr3mAbRi3O4DJG7xHA/feed"
@@ -799,7 +799,7 @@ Function IR2_OpenHelpMoviePage()
 End
 
 Function IR2_OpenYouTubeMoviePage()
-	DoAlert 1,"Your web browser will open Youtube page with help movies. OK?"
+	Variable V_flag = IN2G_Alert(1, "Your web browser will open Youtube page with help movies. OK?")
 	if(V_flag==1)
 		BrowseURL "https://www.youtube.com/channel/UCDTzjGr3mAbRi3O4DJG7xHA/feed"
 	endif
@@ -808,14 +808,14 @@ End
 
 
 Function IR2_OpenIrenaPage()
-	DoAlert 1,"Your web browser will Irena home page. OK?"
+	Variable V_flag = IN2G_Alert(1, "Your web browser will Irena home page. OK?")
 	if(V_flag==1)
 		BrowseURL "https://usaxs.xray.aps.anl.gov/software/irena"
 	endif
 End
 
 Function IR2_SignUpForMailingList()
-	DoAlert 1,"Your web browser will open page with the page where you can control your maling list options. OK?"
+	Variable V_flag = IN2G_Alert(1, "Your web browser will open page with the page where you can control your maling list options. OK?")
 	if(V_flag==1)
 		BrowseURL "https://mailman.aps.anl.gov/mailman/listinfo/irena_users"
 	endif
@@ -915,17 +915,17 @@ Function IR1_GraphMeasuredData(Package)
 	
 	WAVE/Z test=$(DataFolderName+IntensityWaveName)
 	if (!WaveExists(test))
-		abort "Error in IntensityWaveName wave selection"
+		IN2G_Abort("Error in IntensityWaveName wave selection")
 	endif
 	cursorAposition=0
 	cursorBposition=numpnts(test)-1
 	WAVE/Z test=$(DataFolderName+QWavename)
 	if (!WaveExists(test))
-		abort "Error in QWavename wave selection"
+		IN2G_Abort("Error in QWavename wave selection")
 	endif
 	WAVE/Z test=$(DataFolderName+ErrorWaveName)
 	if (!WaveExists(test))
-		abort "Error in ErrorWaveName wave selection"
+		IN2G_Abort("Error in ErrorWaveName wave selection")
 	endif
 	Duplicate/O $(DataFolderName+IntensityWaveName), OriginalIntensity
 	Duplicate/O $(DataFolderName+QWavename), OriginalQvector
@@ -1505,7 +1505,7 @@ Function IR2C_CheckIrenaUpdate(CalledFromMenu)
 			IN2G_GetAndDisplayUpdateMessage()
 	endif
 	if (str2num(stringByKey("IGORVERS",IgorInfo(0)))<9.04)
-			DoAlert /T="Igor update message :"  0, "Igor has been updated to version 9.05 or higher. Please, update your Igor to the latest version."  
+			IN2G_Alert(0, "Igor has been updated to version 9.05 or higher. Please, update your Igor to the latest version.", title="Igor update message :")  
 			BrowseURL "http://www.wavemetrics.com/support/versions.htm"
 	endif
 	
@@ -2398,12 +2398,12 @@ end
 Function IR1_PullUpLoggbook()
 
 	if(!DataFolderExists("root:Packages:SAS_Modeling"))
-		abort "Notebook does not exist, folder does not exist,nothing exists... Did not initialize properly"
+		IN2G_Abort("Notebook does not exist, folder does not exist,nothing exists... Did not initialize properly")
 	endif
 
 	SVAR/Z nbl=root:Packages:SAS_Modeling:NotebookName
 	if(!Svar_Exists(nbL))
-		abort "Notebook does not exist, folder does not exist,nothing exists... Did not initialize properly"
+		IN2G_Abort("Notebook does not exist, folder does not exist,nothing exists... Did not initialize properly")
 	endif
 	string nbLL=nbl
 //	string nbLL="SAS_FitLog"

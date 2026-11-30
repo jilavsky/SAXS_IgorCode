@@ -88,7 +88,7 @@ Function IR2D_MainCheckVersion()
 	DoWindow IR2D_ControlPanel
 	if(V_Flag)
 		if(!IR1_CheckPanelVersionNumber("IR2D_ControlPanel", IR2DversionNumber))
-			DoAlert/T="The Diffraction tool panel was created by incorrect version of Irena " 1, "Diffraction tool may need to be restarted to work properly. Restart now?"
+			V_flag = IN2G_Alert(1, "Diffraction tool may need to be restarted to work properly. Restart now?", title="The Diffraction tool panel was created by incorrect version of Irena ")
 			if(V_flag == 1)
 				IR2D_MainSmallAngleDiff()
 			else //at least reinitialize the variables so we avoid major crashes...
@@ -1046,7 +1046,7 @@ Function IR2D_InputPanelButtonProc(ctrlName) : ButtonControl
 			IR2D_GraphMeasuredData()
 			IR2D_RecoverOldParameters()
 		else
-			Abort "Data not selected properly"
+			IN2G_Abort("Data not selected properly")
 		endif
 	endif
 	if(cmpstr(ctrlName, "Recalculate") == 0)
@@ -1215,7 +1215,7 @@ Function IR2D_SaveResultsToFolder()
 	SVAR/Z ListOfVariables = root:Packages:Irena_SAD:ListOfVariables
 	SVAR/Z ListOfStrings   = root:Packages:Irena_SAD:ListOfStrings
 	if(!SVAR_Exists(ListOfVariables) || !SVAR_Exists(ListOfStrings))
-		abort "Error in parameters in IR2D_SaveResultsToFolder routine. Send the file to author for bug fix, please"
+		IN2G_Abort("Error in parameters in IR2D_SaveResultsToFolder routine. Send the file to author for bug fix, please")
 	endif
 
 	variable i, j
@@ -1238,7 +1238,7 @@ Function IR2D_SaveResultsToFolder()
 	WAVE/Z Qvector   = root:Packages:Irena_SAD:ModelQvector
 	if(!WaveExists(Intensity) || !WaveExists(Qvector))
 		setDataFolder OldDf
-		abort "No data exist, aborted"
+		IN2G_Abort("No data exist, aborted")
 	endif
 
 	string UsersComment, ExportSeparateDistributions
@@ -1569,17 +1569,17 @@ Function IR2D_GraphMeasuredData()
 
 	WAVE/Z test = $(DataFolderName + IntensityWaveName)
 	if(!WaveExists(test))
-		abort "Error in IntensityWaveName wave selection"
+		IN2G_Abort("Error in IntensityWaveName wave selection")
 	endif
 	cursorAposition = 0
 	cursorBposition = numpnts(test) - 1
 	WAVE/Z test = $(DataFolderName + QWavename)
 	if(!WaveExists(test))
-		abort "Error in QWavename wave selection"
+		IN2G_Abort("Error in QWavename wave selection")
 	endif
 	WAVE/Z test = $(DataFolderName + ErrorWaveName)
 	if(!WaveExists(test))
-		abort "Error in ErrorWaveName wave selection"
+		IN2G_Abort("Error in ErrorWaveName wave selection")
 	endif
 
 	Duplicate/O $(DataFolderName + IntensityWaveName), OriginalIntensity
@@ -1879,7 +1879,7 @@ Function IR2D_CalcOnePeakInt(i, tempInt, qwv)
 		if(Peak_LinkPar2)
 			variable PeakLinkedTo = str2num(Peak_LinkedTo[4, Inf])
 			if(numtype(PeakLinkedTo) > 0)
-				abort "Bad Peak number linked to peak " + num2str(i)
+				IN2G_Abort("Bad Peak number linked to peak " + num2str(i))
 			endif
 			NVAR Par2Linked = $("root:Packages:Irena_SAD:Peak" + num2str(PeakLinkedTo) + "_Par2")
 			Par2 = Par2Linked * Peak_LinkMultiplier
@@ -2368,7 +2368,7 @@ Function IR2D_Fitting()
 	Duplicate/O/R=[startpoint, endpoint] OriginalError, ErrorForFit
 
 	if(numpnts(W_Coef) < 1)
-		DoAlert 0, "Nothing to fit, select at least 1 parameter to fit"
+		IN2G_Alert(0, "Nothing to fit, select at least 1 parameter to fit")
 		return 1
 	endif
 
@@ -2401,7 +2401,7 @@ Function IR2D_Fitting()
 		gencurvefit/I=1/W=ErrorForFit/M=MaskWaveGenOpt/N/TOL=0.002/K={50, 20, 0.7, 0.5}/X=QvectorForFit IR2D_FitFunction, IntensityForFit, W_Coef, HoldStr, Gen_Constraints
 #else
 		//	  	GEN_curvefit("IR2D_FitFunction",W_Coef,IntensityForFit,HoldStr,x=QvectorForFit,w=ErrorForFit,c=Gen_Constraints, mask=MaskWaveGenOpt, popsize=20,k_m=0.7,recomb=0.5,iters=50,tol=0.002)
-		Abort "Genetic Optimization xop NOT installed. Install xop support and then try again"
+		IN2G_Abort("Genetic Optimization xop NOT installed. Install xop support and then try again")
 #endif
 	else
 		FuncFit/N=0/W=0/Q IR2D_FitFunction, W_coef, IntensityForFit/X=QvectorForFit/W=ErrorForFit/I=1/E=E_wave/D/C=T_Constraints
@@ -2409,7 +2409,7 @@ Function IR2D_Fitting()
 
 	if(V_FitError != 0) //there was error in fitting
 		IR2D_ResetParamsAfterBadFit()
-		Abort "Fitting error, check starting parameters and fitting limits"
+		IN2G_Abort("Fitting error, check starting parameters and fitting limits")
 	else //results OK, make sure the resulting values are set
 		variable NumParams = numpnts(CoefNames)
 		string ParamName
@@ -2482,7 +2482,7 @@ Function IR2D_CheckFittingParamsFnct()
 	WAVE/Z/T CoefNames
 	if(!WaveExists(Gen_Constraints) || !WaveExists(W_coef) || !WaveExists(CoefNames))
 		SetDataFolder saveDF
-		Abort "SAD fitting waves not found — run the tool first to initialize"
+		IN2G_Abort("SAD fitting waves not found — run the tool first to initialize")
 	endif
 	SetDimLabel 1, 0, Min, Gen_Constraints
 	SetDimLabel 1, 1, Max, Gen_Constraints

@@ -147,7 +147,7 @@ Function/S NI1_WinViewReadHeader(fileName)
 
 	header.NumROI = max(header.NumROI, 1) // zero means one
 	if(header.NumROI > 1)
-		Abort "this file contains multiple ROI's"
+		IN2G_Abort("this file contains multiple ROI's")
 		wnote = ReplaceNumberByKey("NumROI", wnote, header.NumROI, "=")
 	endif
 	if(header.NumROI <= 1)
@@ -749,7 +749,7 @@ Function NI1_iType2fType(itype)
 		ftype = 8 + 64
 	endif
 	if(ftype < 0)
-		DoAlert 0, "unknown number type"
+		IN2G_Alert(0, "unknown number type")
 	endif
 	return ftype
 End

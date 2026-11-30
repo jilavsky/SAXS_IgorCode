@@ -152,15 +152,15 @@ Function IR1G_AppendTag()
 	//in these cases we need to stop and not progress
 
 	if(strLen(CsrAwaveName) == 0)
-		DoAlert 0, "Cursor A not on in the graph"
+		IN2G_Alert(0, "Cursor A not on in the graph")
 		abort
 	endif
 	if(strLen(CsrBwaveName) == 0)
-		DoAlert 0, "Cursor A not on in the graph"
+		IN2G_Alert(0, "Cursor A not on in the graph")
 		abort
 	endif
 	if(cmpstr(CsrAwaveName, CsrBwaveName) != 0)
-		DoAlert 0, "Cursors not on the same data"
+		IN2G_Alert(0, "Cursors not on the same data")
 		abort
 	endif
 	variable startP  = pcsr(A)
@@ -1076,7 +1076,7 @@ Function IR1G_SaveCumulativeSizeDist()
 				NewIntrCrvName = UniqueName("CumulativeSizeDist_" + num2str(IndxOfData), 1, 0)
 				NewSfcCrvName  = "CumulativeSfcArea_" + NewIntrCrvName[14, Inf]
 				NewDiaWvName   = "CumulativeDistDiameters" + NewIntrCrvName[14, Inf]
-				DoALert 0, "Note that existing index of the result was already used, the data stored with increased index. See message in history area"
+				IN2G_Alert(0, "Note that existing index of the result was already used, the data stored with increased index. See message in history area")
 			endif
 			Duplicate/O CumulativeSizeDist, $(NewIntrCrvName)
 			Duplicate/O CumulativeSfcArea, $(NewSfcCrvName)
@@ -1106,7 +1106,7 @@ Function IR1G_SaveCumulativeSizeDist()
 		if(checkName("MIPVolume_" + num2str(IndxOfData), 1) != 0)
 			NewIntrCrvName = UniqueName("MIPVolume_" + num2str(IndxOfData), 1, 0)
 			NewDiaWvName   = "MIPPressure_" + NewIntrCrvName[10, Inf]
-			DoALert 0, "Note that existing index of the result was already used, the data stored with increased index. See message in history area"
+			IN2G_Alert(0, "Note that existing index of the result was already used, the data stored with increased index. See message in history area")
 		endif
 
 		Duplicate/O MIPVolume, $(NewIntrCrvName)
@@ -1115,7 +1115,7 @@ Function IR1G_SaveCumulativeSizeDist()
 		endif  // WaveExists(OrigData)
 	endif  // WaveExists(MIPPressure/MIPVolume)
 	if(AlertUserNotSaved > 1.5)
-		DoAlert 0, "Nothing available for saving..."
+		IN2G_Alert(0, "Nothing available for saving...")
 	endif
 
 	print SavedWhat
@@ -1169,7 +1169,7 @@ Function IR1G_AddDataToGraph()
 	WAVE/Z Xwv = $(DataFoldername + possiblyQUoteName(XWaveNameStr))
 
 	if(!WaveExists(Ywv) || !WaveExists(Xwv))
-		DoAlert 1, "Bug, the selected data do not exist. Report as bug - send this experiment to ilavsky@aps.anl.gov"
+		Variable V_flag = IN2G_Alert(1, "Bug, the selected data do not exist. Report as bug - send this experiment to ilavsky@aps.anl.gov")
 		setDataFolder OldDf
 		abort
 	endif
@@ -1518,7 +1518,7 @@ Function IR1G_CreateAveVolSfcWvUsingNote(AveDataWave, DiameterWave, NoteStr, Vol
 		//ListOfFormFactorsSD="Spheroid;Cylinder;CylinderAR;Unified_Sphere;Unified_Rod;Unified_RodAR;Unified_Disk;Unified_Tube;"
 		shapeType = StringByKey("ShapeType", NoteStr, "=", ";")
 		if(strlen(ShapeType) < 3)
-			DoAlert 0, "Bad ShapeType in IR1G_CreateAveVolSfcWvUsingNote"
+			IN2G_Alert(0, "Bad ShapeType in IR1G_CreateAveVolSfcWvUsingNote")
 		endif
 		if(stringMatch(ShapeType, "Cylinder"))
 			Par1 = numberByKey("CylinderLength", NoteStr, "=", ";")
@@ -1567,7 +1567,7 @@ Function IR1G_CreateAveVolSfcWvUsingNote(AveDataWave, DiameterWave, NoteStr, Vol
 		//UPar6 = numberByKey("FormFactor_Param6_pop"+num2str(EvaluatePopulationNumber), NoteStr , "=" ,";")
 
 	else
-		DoAlert 0, "Do not know yet these data, fix IR1G_CreateAveVolSfcWvUsingNote"
+		IN2G_Alert(0, "Do not know yet these data, fix IR1G_CreateAveVolSfcWvUsingNote")
 
 	endif
 

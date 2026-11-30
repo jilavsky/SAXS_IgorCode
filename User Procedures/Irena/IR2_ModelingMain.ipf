@@ -103,7 +103,7 @@ Function IR2L_MainCheckVersion()
 	DoWindow LSQF2_MainPanel
 	if(V_Flag)
 		if(!IR1_CheckPanelVersionNumber("LSQF2_MainPanel", IR2LversionNumber))
-			DoAlert/T="The Modeling panel was created by incorrect version of Irena " 1, "Modeling may need to be restarted to work properly. Restart now?"
+			V_flag = IN2G_Alert(1, "Modeling may need to be restarted to work properly. Restart now?", title="The Modeling panel was created by incorrect version of Irena ")
 			if(V_flag == 1)
 				KillWIndow/Z LSQF2_MainPanel
 				IR2L_Main()
@@ -694,7 +694,7 @@ Function IR2L_LoadDataIntoSet(whichDataSet, skipRecover)
 		abort
 	endif
 	if(!DataFolderExists(InputFoldrName))
-		Abort "Bad input folder name"
+		IN2G_Abort("Bad input folder name")
 	endif
 	setDataFolder InputFoldrName
 	WAVE/Z inputI = $(InputIntName)
@@ -723,13 +723,13 @@ Function IR2L_LoadDataIntoSet(whichDataSet, skipRecover)
 	endif
 
 	if(!WaveExists(InputI) || !WaveExists(InputQ))
-		abort "Input waves (at least one of them) do not exists)"
+		IN2G_Abort("Input waves (at least one of them) do not exists)")
 	endif
 	if(numpnts(inputI) != numpnts(InputQ))
-		abort "Number of point of input waves is different, cannot continue"
+		IN2G_Abort("Number of point of input waves is different, cannot continue")
 	endif
 	if(WaveExists(inputE) && (numpnts(InputI) != numpnts(InputE)))
-		abort "Number of point of input waves is different, cannot continue"
+		IN2G_Abort("Number of point of input waves is different, cannot continue")
 	endif
 
 	NVAR UseUserErrors         = $("root:Packages:IR2L_NLSQF:UseUserErrors_set" + num2str(whichDataSet))
@@ -774,7 +774,7 @@ Function IR2L_LoadDataIntoSet(whichDataSet, skipRecover)
 	//check the InputE if it contains meaningful numbers, they need to be larger than 0 - all of them.  And no Infs or Nans
 	wavestats/Q inputE
 	if(((V_min <= 0) || (V_numINFs > 0) || (V_numNANs > 0)) && UseUserErrors && !(StringMatch(InputIntName, "ModelInt")))
-		DoALert 0, "Uncertainties data contain either zeroes, negative values, NANs, or infinite numbers. This is not acceptable to this tool. Switching to use of % errors. "
+		IN2G_Alert(0, "Uncertainties data contain either zeroes, negative values, NANs, or infinite numbers. This is not acceptable to this tool. Switching to use of % errors. ")
 		UsePercentErrors = 1
 		UseUserErrors    = 0
 		UseSQRTErrors    = 0
@@ -817,14 +817,14 @@ Function IR2L_LoadDataIntoSet(whichDataSet, skipRecover)
 	if(GraphXMin == 0 || GraphXMax == 0 || GraphYMin == 0 || GraphYMax == 0)
 		wavestats/Q inputI
 		if(V_min <= 0)
-			DoAlert 0, "Note, minimum value on Intensity axis is less than 0. That will not work for log axis. Default selected. Please, change manually!!!"
+			IN2G_Alert(0, "Note, minimum value on Intensity axis is less than 0. That will not work for log axis. Default selected. Please, change manually!!!")
 			V_min = V_max / 1e6
 		endif
 		GraphYMin = V_min
 		GraphYMax = V_max
 		wavestats/Q inputQ
 		if(V_min <= 0)
-			DoAlert 0, "Note, minimum value on Q axis is less than 0. That will not work for log axis. Default selected. Please, change manually!!!"
+			IN2G_Alert(0, "Note, minimum value on Q axis is less than 0. That will not work for log axis. Default selected. Please, change manually!!!")
 			V_min = 1e-4
 		endif
 		GraphXMin = V_min
@@ -891,10 +891,10 @@ Function IR2L_RecoverOldParameters()
 			endif
 		endfor
 		if(strlen(ErrorMessage) > 0)
-			DoAlert/T="Some parameters have changed due to change in code" 0, "Warning! Restore changed following parameters from the stored ones: " + ErrorMessage
+			IN2G_Alert(0, "Warning! Restore changed following parameters from the stored ones: " + ErrorMessage, title="Some parameters have changed due to change in code")
 		endif
 		return 1
-		DoAlert 1, "unfinished, need to set the Panel controls - popups are likely stale"
+		V_flag = IN2G_Alert(1, "unfinished, need to set the Panel controls - popups are likely stale")
 	else
 		return 0
 	endif
@@ -983,7 +983,7 @@ Function IR2L_AppendDataIntoGraph(whichDataSet) //Adds user data into the graph 
 	NVAR   UseTheData_set = $("UseTheData_set" + num2str(whichDataSet))
 	if(!WaveExists(InputIntensity) || !WaveExists(InputQ) || !WaveExists(InputError))
 		UseTheData_set = 0
-		DoAlert 0, "This data do not exists, add data first in to the tool"
+		IN2G_Alert(0, "This data do not exists, add data first in to the tool")
 	else
 		Checkdisplayed/W=LSQF_MainGraph $("Intensity_set" + num2str(whichDataSet))
 		if(V_Flag == 0)
@@ -1391,7 +1391,7 @@ Function IR2L_Fitting(SkipDialogs)
 				NVAR CuVarMax     = $("root:Packages:IR2L_NLSQF:" + stringfromList(i, ListOfPopulationVariables) + "Max_pop" + num2str(j))
 				if(FitCurVar) //are we fitting this variable?
 					if((CurVarTested < CuVarMin || CurVarTested > CuVarMax) && !NoFittingLimits)
-						DoAlert/T="Limits major problem" 1, "Limits for ; " + stringfromList(i, ListOfPopulationVariables) + "_pop" + num2str(j) + " are wrong, fix (yes) or abort (NO)?"
+						Variable V_flag = IN2G_Alert(1, "Limits for ; " + stringfromList(i, ListOfPopulationVariables) + "_pop" + num2str(j) + " are wrong, fix (yes) or abort (NO)?", title="Limits major problem")
 						if(V_Flag == 1) //fix limits
 							CuVarMin = 0.5 * CurVarTested
 							CuVarMax = 2 * CurVarTested
@@ -1450,7 +1450,7 @@ Function IR2L_Fitting(SkipDialogs)
 					NVAR CuVarMax     = $("root:Packages:IR2L_NLSQF:" + stringfromList(i, ListOfPopulationVariables) + "Max_pop" + num2str(j))
 					if(FitCurVar) //are we fitting this variable?
 						if((CurVarTested < CuVarMin || CurVarTested > CuVarMax) && !NoFittingLimits)
-							DoAlert/T="Limits major problem" 1, "Limits for ; " + stringfromList(i, ListOfPopulationVariables) + "_pop" + num2str(j) + " are wrong, fix (yes) or abort (NO)?"
+							V_flag = IN2G_Alert(1, "Limits for ; " + stringfromList(i, ListOfPopulationVariables) + "_pop" + num2str(j) + " are wrong, fix (yes) or abort (NO)?", title="Limits major problem")
 							if(V_Flag == 1) //fix limits
 								CuVarMin = 0.5 * CurVarTested
 								CuVarMax = 2 * CurVarTested
@@ -1506,7 +1506,7 @@ Function IR2L_Fitting(SkipDialogs)
 				NVAR CuVarMax     = $("root:Packages:IR2L_NLSQF:" + stringfromList(i, ListOfPopulationVariables) + "Max_pop" + num2str(j))
 				if(FitCurVar) //are we fitting this variable?
 					if((CurVarTested < CuVarMin || CurVarTested > CuVarMax) && !NoFittingLimits)
-						DoAlert/T="Limits major problem" 1, "Limits for ; " + stringfromList(i, ListOfPopulationVariables) + "_pop" + num2str(j) + " are wrong, fix (yes) or abort (NO)?"
+						V_flag = IN2G_Alert(1, "Limits for ; " + stringfromList(i, ListOfPopulationVariables) + "_pop" + num2str(j) + " are wrong, fix (yes) or abort (NO)?", title="Limits major problem")
 						if(V_Flag == 1) //fix limits
 							CuVarMin = 0.5 * CurVarTested
 							CuVarMax = 2 * CurVarTested
@@ -1557,7 +1557,7 @@ Function IR2L_Fitting(SkipDialogs)
 				NVAR CuVarMax     = $("root:Packages:IR2L_NLSQF:" + stringfromList(i, ListOfPopulationVariables) + "Max_pop" + num2str(j))
 				if(FitCurVar) //are we fitting this variable?
 					if((CurVarTested < CuVarMin || CurVarTested > CuVarMax) && !NoFittingLimits)
-						DoAlert/T="Limits major problem" 1, "Limits for ; " + stringfromList(i, ListOfPopulationVariables) + "_pop" + num2str(j) + " are wrong, fix (yes) or abort (NO)?"
+						V_flag = IN2G_Alert(1, "Limits for ; " + stringfromList(i, ListOfPopulationVariables) + "_pop" + num2str(j) + " are wrong, fix (yes) or abort (NO)?", title="Limits major problem")
 						if(V_Flag == 1) //fix limits
 							CuVarMin = 0.5 * CurVarTested
 							CuVarMax = 2 * CurVarTested
@@ -1602,7 +1602,7 @@ Function IR2L_Fitting(SkipDialogs)
 				NVAR CuVarMax     = $("root:Packages:IR2L_NLSQF:" + stringfromList(i, ListOfPopulationVariables) + "Max_pop" + num2str(j))
 				if(FitCurVar) //are we fitting this variable?
 					if((CurVarTested < CuVarMin || CurVarTested > CuVarMax) && !NoFittingLimits)
-						DoAlert/T="Limits major problem" 1, "Limits for ; " + stringfromList(i, ListOfPopulationVariables) + "_pop" + num2str(j) + " are wrong, fix (yes) or abort (NO)?"
+						V_flag = IN2G_Alert(1, "Limits for ; " + stringfromList(i, ListOfPopulationVariables) + "_pop" + num2str(j) + " are wrong, fix (yes) or abort (NO)?", title="Limits major problem")
 						if(V_Flag == 1) //fix limits
 							CuVarMin = 0.5 * CurVarTested
 							CuVarMax = 2 * CurVarTested
@@ -1652,7 +1652,7 @@ Function IR2L_Fitting(SkipDialogs)
 				NVAR CuVarMax     = $("root:Packages:IR2L_NLSQF:" + stringfromList(i, ListOfPopulationVariables) + "Max_pop" + num2str(j))
 				if(FitCurVar) //are we fitting this variable?
 					if((CurVarTested < CuVarMin || CurVarTested > CuVarMax) && !NoFittingLimits)
-						DoAlert/T="Limits major problem" 1, "Limits for ; " + stringfromList(i, ListOfPopulationVariables) + "_pop" + num2str(j) + " are wrong, fix (yes) or abort (NO)?"
+						V_flag = IN2G_Alert(1, "Limits for ; " + stringfromList(i, ListOfPopulationVariables) + "_pop" + num2str(j) + " are wrong, fix (yes) or abort (NO)?", title="Limits major problem")
 						if(V_Flag == 1) //fix limits
 							CuVarMin = 0.5 * CurVarTested
 							CuVarMax = 2 * CurVarTested
@@ -1711,7 +1711,7 @@ Function IR2L_Fitting(SkipDialogs)
 				NVAR CuVarMax     = $("root:Packages:IR2L_NLSQF:" + stringfromList(i, ListOfPopulationVariables) + "Max_pop" + num2str(j))
 				if(FitCurVar) //are we fitting this variable?
 					if((CurVarTested < CuVarMin || CurVarTested > CuVarMax) && !NoFittingLimits)
-						DoAlert/T="Limits major problem" 1, "Limits for ; " + stringfromList(i, ListOfPopulationVariables) + "_pop" + num2str(j) + " are wrong, fix (yes) or abort (NO)?"
+						V_flag = IN2G_Alert(1, "Limits for ; " + stringfromList(i, ListOfPopulationVariables) + "_pop" + num2str(j) + " are wrong, fix (yes) or abort (NO)?", title="Limits major problem")
 						if(V_Flag == 1) //fix limits
 							CuVarMin = 0.5 * CurVarTested
 							CuVarMax = 2 * CurVarTested
@@ -1772,7 +1772,7 @@ Function IR2L_Fitting(SkipDialogs)
 				NVAR CuVarMax     = $("root:Packages:IR2L_NLSQF:" + stringfromList(i, ListOfPopulationVariables) + "Max_pop" + num2str(j))
 				if(FitCurVar) //are we fitting this variable?
 					if((CurVarTested < CuVarMin || CurVarTested > CuVarMax) && !NoFittingLimits)
-						DoAlert/T="Limits major problem" 1, "Limits for ; " + stringfromList(i, ListOfPopulationVariables) + "_pop" + num2str(j) + " are wrong, fix (yes) or abort (NO)?"
+						V_flag = IN2G_Alert(1, "Limits for ; " + stringfromList(i, ListOfPopulationVariables) + "_pop" + num2str(j) + " are wrong, fix (yes) or abort (NO)?", title="Limits major problem")
 						if(V_Flag == 1) //fix limits
 							CuVarMin = 0.5 * CurVarTested
 							CuVarMax = 2 * CurVarTested
@@ -1834,7 +1834,7 @@ Function IR2L_Fitting(SkipDialogs)
 				NVAR CuVarMax     = $("root:Packages:IR2L_NLSQF:" + stringfromList(i, ListOfDataVariables) + "Max_set" + num2str(j))
 				if(FitCurVar) //are we fitting this variable?
 					if((CurVarTested < CuVarMin || CurVarTested > CuVarMax) && !NoFittingLimits)
-						DoAlert/T="Limits major problem" 1, "Limits for ; " + stringfromList(i, ListOfDataVariables) + "_set" + num2str(j) + " are wrong, fix (yes) or abort (NO)?"
+						V_flag = IN2G_Alert(1, "Limits for ; " + stringfromList(i, ListOfDataVariables) + "_set" + num2str(j) + " are wrong, fix (yes) or abort (NO)?", title="Limits major problem")
 						if(V_Flag == 1) //fix limits
 							CuVarMin = 0.2 * CurVarTested
 							CuVarMax = 5 * CurVarTested
@@ -1892,7 +1892,7 @@ Function IR2L_Fitting(SkipDialogs)
 		endif
 	endfor
 	if(numpnts(W_Coef) < 1)
-		DoAlert 0, "Nothing to fit, select at least 1 parameter to fit"
+		IN2G_Alert(0, "Nothing to fit, select at least 1 parameter to fit")
 		return 1
 	endif
 	wavestats/Q EWvForFit
@@ -1902,7 +1902,7 @@ Function IR2L_Fitting(SkipDialogs)
 	endif
 	if(V_avg <= 0)
 		Print "Note: these are uncertainties after scaling/processing. Did you accidentally scale uncertainties by 0 ? "
-		Abort "Uncertainties (ERRORS) make NO sense. Points with uncertainty (error) <= 0 are not fitted and this causes troubles. Fix uncertainties and try again. See history area for more details."
+		IN2G_Abort("Uncertainties (ERRORS) make NO sense. Points with uncertainty (error) <= 0 are not fitted and this causes troubles. Fix uncertainties and try again. See history area for more details.")
 	endif
 
 	Duplicate/O W_Coef, E_wave, CoefficientInput
@@ -1921,7 +1921,7 @@ Function IR2L_Fitting(SkipDialogs)
 	UserCanceled = 0
 
 	if(NoFittingLimits && UseGeneticOptimization)
-		Abort "Genetic optimization cannot be used without fitting limits!"
+		IN2G_Abort("Genetic optimization cannot be used without fitting limits!")
 	endif
 
 	if(!SkipDialogs)
@@ -1956,10 +1956,10 @@ Function IR2L_Fitting(SkipDialogs)
 	if(NoFittingLimits)
 		if(UseGeneticOptimization)
 #if Exists("gencurvefit") == 4
-			Abort "Genetic optiomization cannot be used without fitting limits!"
+			IN2G_Abort("Genetic optiomization cannot be used without fitting limits!")
 			//gencurvefit  /I=1 /W=EWvForFit /M=MaskWaveGenOpt /N /TOL=0.002 /K={50,20,0.7,0.5} /X=QWvForFit IR2L_FitFunction, IntWvForFit  , W_Coef, HoldStr, Gen_Constraints
 #else
-			Abort "Genetic Optimization xop NOT installed. Install xop support and then try again"
+			IN2G_Abort("Genetic Optimization xop NOT installed. Install xop support and then try again")
 #endif
 		else
 			FuncFit/N=0/W=0/Q/L=(numpnts(IntWvForFit)) IR2L_FitFunction, W_coef, IntWvForFit/X=QWvForFit/W=EWvForFit/I=1/E=E_wave/D
@@ -1969,7 +1969,7 @@ Function IR2L_Fitting(SkipDialogs)
 #if Exists("gencurvefit") == 4
 			gencurvefit/I=1/W=EWvForFit/M=MaskWaveGenOpt/N/TOL=0.002/K={50, 20, 0.7, 0.5}/X=QWvForFit IR2L_FitFunction, IntWvForFit, W_Coef, HoldStr, Gen_Constraints
 #else
-			Abort "Genetic Optimization xop NOT installed. Install xop support and then try again"
+			IN2G_Abort("Genetic Optimization xop NOT installed. Install xop support and then try again")
 #endif
 		else
 			FuncFit/N=0/W=0/Q/L=(numpnts(IntWvForFit)) IR2L_FitFunction, W_coef, IntWvForFit/X=QWvForFit/W=EWvForFit/I=1/E=E_wave/D/C=T_Constraints
@@ -1981,7 +1981,7 @@ Function IR2L_Fitting(SkipDialogs)
 	ListOfLimitsReachedParams = ""
 	if(V_FitError != 0) //there was error in fitting
 		IR2L_ResetParamsAfterBadFit()
-		Abort "Fitting error, check starting parameters and fitting limits"
+		IN2G_Abort("Fitting error, check starting parameters and fitting limits")
 	else //results OK, make sure the resulting values are set
 		variable NumParams = numpnts(CoefNames)
 		string ParamName
@@ -2009,7 +2009,7 @@ Function IR2L_Fitting(SkipDialogs)
 				print "Note: least square uncertainties of the parameters listed above are not reliable, the linear error estimate is not valid at a fitting limit."
 			endif
 			if(!SkipDialogs)
-				DoAlert/T="Warning about possible fitting limits violation" 0, "One or more limits may have been reached, check history for the list of parameters"
+				IN2G_Alert(0, "One or more limits may have been reached, check history for the list of parameters", title="Warning about possible fitting limits violation")
 			endif
 		endif
 	endif
@@ -2394,7 +2394,7 @@ Function IR2L_SaveResultsInDataFolder(SkipDialogs, ExportSeparatePopData)
 	NVAR   MultipleInputData           = root:Packages:IR2L_NLSQF:MultipleInputData
 
 	if(!SVAR_Exists(ListOfVariables) || !SVAR_Exists(ListOfDataVariables) || !SVAR_Exists(ListOfPopulationVariables) || !SVAR_Exists(ListOfStrings) || !SVAR_Exists(ListOfDataStrings) || !SVAR_Exists(ListOfPopulationsStrings))
-		abort "Error in parameters in SaveResultsInDdataFolder routine. Send the file to author for bug fix, please"
+		IN2G_Abort("Error in parameters in SaveResultsInDdataFolder routine. Send the file to author for bug fix, please")
 	endif
 
 	string tempList

@@ -103,7 +103,7 @@ Function IR2M_MainCheckVersion()
 	DoWindow DataMiningTool
 	if(V_Flag)
 		if(!IR1_CheckPanelVersionNumber("DataMiningTool", IR2MversionNumber))
-			DoAlert/T="The Data mining panel was created by incorrect version of Irena " 1, "Data mining needs to be restarted to work properly. Restart now?"
+			V_flag = IN2G_Alert(1, "Data mining needs to be restarted to work properly. Restart now?", title="The Data mining panel was created by incorrect version of Irena ")
 			if(V_flag == 1)
 				IR2M_GetDataMiner()
 			else //at least reinitialize the variables so we avoid major crashes...
@@ -151,7 +151,7 @@ Function IR3B_MainCheckVersion()
 	DoWindow IR3B_MetadataBrowserPanel
 	if(V_Flag)
 		if(!IR1_CheckPanelVersionNumber("IR3B_MetadataBrowserPanel", IR3BversionNumber))
-			DoAlert/T="The Metadata Browser panel was created by different version of Irena " 1, "Metadata Browser may need to be restarted to work properly. Restart now?"
+			V_flag = IN2G_Alert(1, "Metadata Browser may need to be restarted to work properly. Restart now?", title="The Metadata Browser panel was created by different version of Irena ")
 			if(V_flag == 1)
 				KillWIndow/Z IR3B_MetadataBrowserPanel
 				IR3B_MetadataBrowser()
@@ -285,7 +285,7 @@ Function IR3B_ButtonProc(ba) : ButtonControl
 					CreateBrowser
 					ModifyBrowser setDataFolder=FldrWithData, showWaves=1
 				else
-					abort "Data Folder " + FldrWithData + " does not exist"
+					IN2G_Abort("Data Folder " + FldrWithData + " does not exist")
 				endif
 			endif
 			if(cmpstr(ba.ctrlname, "GetHelp") == 0)
@@ -402,7 +402,7 @@ static Function IR3B_DisplayMetadataResults()
 	SVAR  FldrWithData = root:Packages:Irena:MetadataBrowser:SaveToFoldername
 	if(!DataFolderExists(FldrWithData))
 		setDataFolder OldDF
-		Abort "Data Folder : " + FldrWithData + " does not exist."
+		IN2G_Abort("Data Folder : " + FldrWithData + " does not exist.")
 	endif
 	SetDataFolder $(FldrWithData) //go into the folder
 	string ListOfWaves = IN2G_ConvertDataDirToList(DataFolderDir(2))
@@ -435,7 +435,7 @@ End
 static Function IR3B_DeleteMetadataResults()
 
  	DFREF OldDf = GetDataFolderDFR()
-	DoAlert/T="Are you sure???" 1, "Extracted metadata waves will be deleted, are you REALLY sure you want to do this?"
+	Variable V_flag = IN2G_Alert(1, "Extracted metadata waves will be deleted, are you REALLY sure you want to do this?", title="Are you sure???")
 	if(V_Flag)
 		SVAR FldrWithData = root:Packages:Irena:MetadataBrowser:SaveToFoldername
 		if(!DataFolderExists(FldrWithData))
@@ -603,7 +603,7 @@ static Function/S IR3B_FindSpecificMetadata(FolderNameStr, KeyString)
 		WAVE/Z SourceIntWv = $(DataFolderName + possiblyQUoteName("M_" + IntensityWaveName))
 	endif
 	if(!WaveExists(SourceIntWv))
-		DoAlert/T="Incorrectly defined data type" 0, "Please, check definition of data type, it seems incorrectly defined yet"
+		IN2G_Alert(0, "Please, check definition of data type, it seems incorrectly defined yet", title="Incorrectly defined data type")
 		abort
 	endif
 	string CurrentNote = note(SourceIntWv)
@@ -649,7 +649,7 @@ static Function IR3B_ExtrMtdtFromOneFolder(FolderNameStr)
 		WAVE/Z SourceIntWv = $(DataFolderName + possiblyQUoteName("M_" + IntensityWaveName))
 	endif
 	if(!WaveExists(SourceIntWv))
-		DoAlert/T="Incorrectly defined data type" 0, "Please, check definition of data type, it seems incorrectly defined yet"
+		IN2G_Alert(0, "Please, check definition of data type, it seems incorrectly defined yet", title="Incorrectly defined data type")
 		SetDataFolder oldDf
 		abort
 	endif
@@ -788,7 +788,7 @@ static Function IR3B_DisplayWaveNote(FolderNameStr)
 		WAVE/Z SourceIntWv = $(DataFolderName + possiblyQUoteName("M_" + IntensityWaveName))
 	endif
 	if(!WaveExists(SourceIntWv))
-		DoAlert/T="Incorrectly defined data type" 0, "Please, check definition of data type, it seems incorrectly defined yet"
+		IN2G_Alert(0, "Please, check definition of data type, it seems incorrectly defined yet", title="Incorrectly defined data type")
 		SetDataFolder oldDf
 		abort
 	endif
@@ -1769,7 +1769,7 @@ Function IR2M_CreateWavestoMineOthers()
 
 	WAVE/Z/T DataFolderName
 	if(WaveExists(DataFoldername))
-		DoAlert 1, "Some search results in this folder exists, do you want to overwrite them? If not, click No and change output folder name."
+		Variable V_flag = IN2G_Alert(1, "Some search results in this folder exists, do you want to overwrite them? If not, click No and change output folder name.")
 		if(V_flag == 2)
 			setDataFolder OldDf
 			abort

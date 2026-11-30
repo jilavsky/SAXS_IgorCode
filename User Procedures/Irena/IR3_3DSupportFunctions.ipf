@@ -232,7 +232,7 @@ Function IR3T_CalcAutoCorelIntensity(My3DWv, Qmin, Qmax, NumQSteps)
 	Wavestats/Q/M=1 My3DWv
 	//Check that Min=0 , max=1
 	if(V_min != 0 || V_max != 1)
-		Abort "Wave must contain 0 and 1 ONLY, 1 being minority phase, 0 being majority phase"
+		IN2G_Abort("Wave must contain 0 and 1 ONLY, 1 being minority phase, 0 being majority phase")
 	endif
 	variable MatrixPhase = 0
 	if(V_avg > 0.49)
@@ -257,10 +257,10 @@ Function IR3T_CalcAutoCorelIntensity(My3DWv, Qmin, Qmax, NumQSteps)
 	qDelta = DimDelta(My3DWv, 1)
 	rDelta = DimDelta(My3DWv, 2)
 	if((pDim * qDim * rDim) < (48 * 48 * 48))
-		Abort "This 3D object seems too small to evaluate, minimum dimensions are 50^3"
+		IN2G_Abort("This 3D object seems too small to evaluate, minimum dimensions are 50^3")
 	endif
 	if(pDelta != qDelta || qDelta != rDelta)
-		Abort "This 3D object seems to have different voxel side dimensions. You can only analyze object with cubical voxels."
+		IN2G_Abort("This 3D object seems to have different voxel side dimensions. You can only analyze object with cubical voxels.")
 	endif
 	Print "2/5 Preparation phase done, starting autocorrelation. This is typically slow. "
 	//calculate autocorelation
@@ -651,7 +651,7 @@ Function IR3T_ConvertToVoxelGram(ListWv, primaryradius)
 	variable primaryradius
 
 	if(primaryradius < 2 || primaryradius > 12)
-		Abort "primaryradius parameter passed to IR3T_ConvertToVoxelGram makes no sense."
+		IN2G_Abort("primaryradius parameter passed to IR3T_ConvertToVoxelGram makes no sense.")
 	endif
 	//get max size needed...
 	WaveStats/Q ListWv
