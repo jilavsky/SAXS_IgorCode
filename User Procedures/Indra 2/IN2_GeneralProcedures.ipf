@@ -3081,6 +3081,7 @@ Function IN2G_CreateSubwindowAtMarqee()
 
        String wName
        Prompt wName,"Graph or table to insert",popup, WinList("*", ";","WIN:3")
+       IN2G_AgentNoDialog("pick a window")
        DoPrompt "pick a window",wName
        if( V_Flag )
                return 0
@@ -5767,6 +5768,7 @@ Function IN2G_FolderSelectButtonProc(ctrlName) : ButtonControl
 	endif
 	if(cmpstr(ctrlName,"CreateNewFolder")==0)
 		Prompt NewName, "Input name for new folder, up to 28 characters and \"   \" around the test"
+		IN2G_AgentNoDialog("Get New Folder Name")
 		DoPrompt "Get New Folder Name", NewName
 		if(V_Flag)
 			abort
@@ -5818,6 +5820,7 @@ Function IN2G_FolderSelectButtonProc(ctrlName) : ButtonControl
 			ControlInfo ListOfSubfolders
 			KillNameFldr=possiblyQuoteName(ListOfSubfolders[V_value])
 			Prompt NewName, "Input new name for the selected folder, up to 28 characters and \"   \" around the test"
+			IN2G_AgentNoDialog("Get New Folder Name")
 			DoPrompt "Get New Folder Name", NewName
 			if(V_Flag)
 				abort
@@ -7635,6 +7638,7 @@ Function IN2G_WriteSetOfData(which)		//this procedure saves selected data from c
 	
 	////IN2G_PrintDebugStatement(IrenaDebugLevel, 5,"")
 	PathInfo ExportDatapath
+	IN2G_AgentNoDialog("Select folder for exported data..." + " (create symbolic path ExportDatapath with NewPath/O ExportDatapath, <folder> instead)")
 	NewPath/C/O/M="Select folder for exported data..." ExportDatapath
 		if (V_flag!=0)
 			abort
@@ -7643,6 +7647,7 @@ Function IN2G_WriteSetOfData(which)		//this procedure saves selected data from c
 	string IncludeData="yes"
 	
 	Prompt IncludeData, "Evaluation and Description data include within file or separate?", popup, "within;separate"
+	IN2G_AgentNoDialog("Export Data dialog")
 	DoPrompt "Export Data dialog", IncludeData
 	if (V_flag)
 		abort

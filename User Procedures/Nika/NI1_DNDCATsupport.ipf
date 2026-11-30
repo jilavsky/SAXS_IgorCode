@@ -123,6 +123,7 @@ Function NI1_DNDConfigureNika()
 	ListOfheaders = ReplaceString(",", ListOfheaders, ";")
 	string Selectedheader
 	Prompt Selectedheader, "Select header with proper calibration", popup, ListOfheaders
+	IN2G_AgentNoDialog("Select right configuration")
 	DoPrompt "Select right configuration", Selectedheader
 	if(V_Flag)
 		setDataFolder OldDf
@@ -578,6 +579,7 @@ Function/S NI1_FindDNDTifFile(TXTPathName, TXTFileName, HeaderStr)
 				return TifFileName
 			endif
 		endif //path either does nto exist or does not point to the file
+		IN2G_AgentNoDialog("Find folder with file name: " + TifFileName)
 		open/R/D/T="????"/M=("Fine folder with file name :" + TifFileName) tempV as TifFileName
 		openedFile = V_Flag
 		if(openedFile == 0)

@@ -206,10 +206,23 @@ Compilation Error" dialog, unlike `compile_procedures`.
         prompt → both AGENT_SKIPPED_PROMPT, `SizesVolumeDistribution_0` saved.
       - The confidence-evaluation overwrite question (`IR1_UnifiedFitFncts.ipf` ~5169) stays
         unanswered: it aborts with instructions; set `ConfEvAutoOverwrite=1` or preset an answer.
-- [ ] **Phase D — remaining DoPrompts / PauseForUser / file guards**, by package
-      (rest of Irena, then Nika). ~1 week, can be done as needed.
-- [ ] Update the L0 skill with the agent protocol (section 3) and the known blockers that are
-      fixed.
+- [x] **Phase D — all remaining DoPrompts / PauseForUser / pickers** (2026-11-30, scripted with
+      `convert_agent_sites.py --prompts` and `--pickers`, plus 3 hand edits):
+      - 12 comment prompts: skipped, defaults kept (`if(!IN2G_AgentSkipDialog(...)) DoPrompt
+        else V_Flag = 0`; DoPrompt must come first in the text so it creates V_Flag).
+      - 8 "Previous solutions found, select one to recover": start fresh / start from current state.
+      - Fit-control PauseForUser in Modeling, Small-angle diffraction (GenOpt) and Reflectivity
+        (GenOpt): skipped like Unified (SAD also resets `UserCanceled`).
+      - 102 other DoPrompts, 7 other PauseForUser, 40 folder/file pickers (`NewPath` without
+        folder, `Open/D`, `GetFileFolderInfo/D`): `IN2G_AgentNoDialog(title)` before them, which
+        aborts in agent mode and names the dialog (and the symbolic path to create).
+      - Compiles in Igor 10; guard tested live (`IN2G_CreateSubwindowAtMarqee` → `AGENT_ABORT
+        [pick a window]`, no dialog).
+      - Left as is: about 60 yes/no questions without `agentAnswer` (they abort with preset
+        instructions, never guess), dialogs in Macro/Proc bodies, and the dead files.
+- [x] L0 skill updated with the agent protocol and tested recipes (IgorPro-skills branch `AgentMode`).
+- [ ] Detailed tests by Jan (Igor 9.04 compile verified by Jan after phase B).
+- [ ] Decide on the pre-existing bugs listed in section 8.
 - [ ] Sync to SVN; installer.
 
 Each phase is useful on its own and harmless when agent mode is off.

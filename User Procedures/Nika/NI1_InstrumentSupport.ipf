@@ -1452,6 +1452,7 @@ Function NI1_12IDCReadScriptFile()
 			if(strsearch(lineStr, "goldaverage", 0) >= 0 && !StringMatch(lineStr[0], "#"))
 				Prompt YesNoStrParams, "Load beamline parameters in Nika? (overwrites any existing params!)", popup, "No;Yes;"
 				Prompt YesNoStrMask, "NOT SUGGESTED: Create beamline defined mask? (overwrites any existing mask!)", popup, "No;Yes;"
+				IN2G_AgentNoDialog("Beamline params & mask found, load in Nika?")
 				DoPrompt "Beamline params & mask found, load in Nika?", YesNoStrParams, YesNoStrMask
 				if(V_Flag)
 					abort
@@ -2569,6 +2570,7 @@ Function NI1_12IDBGetUserInput() //todo: some error handling...
 		endif
 		Prompt ProcessingTypeStr, "Subtract Empty/background ?", popup, "No;Yes;"
 		Prompt AlwaysReloadParameters, "Reload geometry for each image ?", popup, "No;Yes;"
+		IN2G_AgentNoDialog("Setup parameters")
 		DoPrompt "Setup parameters", ProcessingTypeStr, LoadCalibration, AlwaysReloadParameters, LoadMaskFile
 		if(V_Flag)
 			abort
@@ -2637,6 +2639,7 @@ Function NI1_12IDBGetUserInput() //todo: some error handling...
 		endif
 		Prompt ProcessingTypeStr, "Subtract Empty/background ?", popup, "No;Yes;"
 		//Prompt AlwaysReloadParameters, "Reload geometry for each image ?", popup, "No;Yes;"
+		IN2G_AgentNoDialog("Setup parameters")
 		DoPrompt "Setup parameters", ProcessingTypeStr, LoadMaskFile
 		if(V_Flag)
 			abort

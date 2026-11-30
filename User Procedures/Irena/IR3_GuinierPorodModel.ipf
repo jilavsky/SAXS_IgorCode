@@ -2045,7 +2045,11 @@ Function IR3GP_CopyDataBackToFolder(StandardOrUser, [Saveme])
 	Prompt UsersComment, "Modify comment to be included with these results"
 	Prompt ExportIndividualLevels, "Export separately Level data", popup, "No;Yes;"
 	if(!stringmatch(SaveMe, "Yes"))
-		DoPrompt "Copy data back to folder options", UsersComment, ExportIndividualLevels
+		if(!IN2G_AgentSkipDialog("PROMPT", "Copy data back to folder options", "kept default values"))
+			DoPrompt "Copy data back to folder options", UsersComment, ExportIndividualLevels
+		else
+			V_Flag = 0
+		endif
 		if(V_Flag)
 			abort
 		endif
@@ -2248,7 +2252,12 @@ Function IR3GP_RecoverOldParameters()
 		DataExists = 1
 		string ReturnSolution = ""
 		Prompt ReturnSolution, "Select solution to recover", popup, ListOfSolutions + ";Start fresh"
-		DoPrompt "Previous solutions found, select one to recover", ReturnSolution
+		if(!IN2G_AgentSkipDialog("PROMPT", "Previous solutions found, select one to recover", "started fresh, nothing recovered"))
+			DoPrompt "Previous solutions found, select one to recover", ReturnSolution
+		else
+			ReturnSolution = "Start fresh"
+			V_Flag = 0
+		endif
 		if(V_Flag)
 			abort
 		endif

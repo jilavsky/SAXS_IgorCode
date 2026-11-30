@@ -223,6 +223,195 @@ def set_agent_answer(path: Path, pattern: re.Pattern, answer: int, write: bool, 
         path.write_bytes("".join(lines).encode("latin-1"))
 
 
+DOPROMPT = re.compile(r"^(?P<indent>[ \t]*)DoPrompt\b(?P<rest>.*)$", re.IGNORECASE)
+PAUSE = re.compile(r"^(?P<indent>[ \t]*)PauseForUser\b(?P<rest>.*)$", re.IGNORECASE)
+HELP_FLAG = re.compile(r"^\s*/HELP\s*=\s*", re.IGNORECASE)
+COMMENT_PROMPT = re.compile(r"comment|need input for saving data|add notes", re.IGNORECASE)
+RECOVER_PROMPT = re.compile(r"previous solutions found, select one to recover", re.IGNORECASE)
+FRESH_TOKEN = re.compile(
+    r'"(start fresh|start from current state)[;"]|;(start fresh|start from current state)"',
+    re.IGNORECASE,
+)
+
+
+def split_top_comma(text: str) -> tuple[str, str]:
+    """Split at the first comma outside strings and parentheses."""
+    in_str, depth, i = False, 0, 0
+    while i < len(text):
+        c = text[i]
+        if in_str:
+            if c == "\\":
+                i += 2
+                continue
+            if c == '"':
+                in_str = False
+        elif c == '"':
+            in_str = True
+        elif c in "([":
+            depth += 1
+        elif c in ")]":
+            depth -= 1
+        elif c == "," and depth == 0:
+            return text[:i].strip(), text[i + 1 :]
+        i += 1
+    return text.strip(), ""
+
+
+def prompt_title(rest: str) -> str | None:
+    """Title expression of a DoPrompt statement (after optional /HELP=...)."""
+    code, _ = split_comment(rest)
+    flag = HELP_FLAG.match(code)
+    if flag:
+        lit = read_string_literal(code[flag.end() :])
+        if lit is None:
+            return None
+        code = lit[1]
+    title, _ = split_top_comma(code)
+    return title or None
+
+
+def guard_prompts(path: Path, write: bool, report: dict) -> None:
+    """Phase D: make every remaining DoPrompt / PauseForUser agent-safe.
+
+    - comment prompts: skipped in agent mode, V_Flag = 0 (as if the user clicked Continue)
+    - "Previous solutions found, select one to recover": agent mode starts fresh
+    - anything else: IN2G_AgentNoDialog(<title>) before it (aborts in agent mode)
+    Sites with agent code in the 4 lines before, and Macro/Proc bodies, are left alone.
+    """
+    lines = LINE_SPLIT.findall(path.read_bytes().decode("latin-1"))
+    out: list[str] = []
+    routine = None
+    changed = False
+    rel = path.relative_to(path.parents[2])
+    for idx, full in enumerate(lines):
+        body = full.rstrip("\r\n")
+        eol = full[len(body) :] or "\r\n"
+        start = ROUTINE_START.match(body)
+        if start:
+            routine = (start.group(2).lower(), bool(start.group(1)))
+        elif ROUTINE_END.match(body):
+            routine = None
+        mp = DOPROMPT.match(body) if not body.lstrip().startswith("//") else None
+        mu = PAUSE.match(body) if not body.lstrip().startswith("//") and not mp else None
+        if not (mp or mu):
+            out.append(full)
+            continue
+        where = f"{rel}:{idx + 1}"
+        recent = "".join(lines[max(0, idx - 4) : idx])
+        if "IN2G_Agent" in recent or "IN2G_AgentMode()" in recent:
+            report["already"].append(where)
+            out.append(full)
+            continue
+        if routine is None or routine[0] != "function" or routine[1]:
+            report["skipped"].append(f"{where} (not in a plain Function): {body.strip()}")
+            out.append(full)
+            continue
+        indent = (mp or mu).group("indent")
+        if mu:
+            win, _ = split_top_comma(re.sub(r"^\s*/C\b", "", split_comment(mu.group("rest"))[0]))
+            out.append(f'{indent}IN2G_AgentNoDialog("PauseForUser {win}"){eol}')
+            out.append(full)
+            report["pause"].append(where)
+            changed = True
+            continue
+        title = prompt_title(mp.group("rest"))
+        if title is None:
+            report["skipped"].append(f"{where} (unparsed): {body.strip()}")
+            out.append(full)
+            continue
+        if RECOVER_PROMPT.search(title):
+            context = "".join(lines[max(0, idx - 3) : idx + 7])  # popup list or the cmpstr after
+            fm = FRESH_TOKEN.search(context)
+            if not fm:
+                report["skipped"].append(f"{where} (no start-fresh option found): {body.strip()}")
+                out.append(full)
+                continue
+            fresh = fm.group(1) or fm.group(2)
+            # DoPrompt must come first in the text: it creates V_Flag (compile error 391 otherwise)
+            out.append(f'{indent}if(!IN2G_AgentSkipDialog("PROMPT", {title}, "started fresh, nothing recovered"))'
+                       f"{eol}{indent}\t{body.lstrip()}{eol}{indent}else{eol}"
+                       f"{indent}\tReturnSolution = \"{fresh}\"{eol}{indent}\tV_Flag = 0{eol}{indent}endif{eol}")
+            report["recover"].append(where)
+        elif COMMENT_PROMPT.search(title) or re.search(r"\bUsers?Comment\b", body, re.IGNORECASE):
+            out.append(f'{indent}if(!IN2G_AgentSkipDialog("PROMPT", {title}, "kept default values"))'
+                       f"{eol}{indent}\t{body.lstrip()}{eol}{indent}else{eol}{indent}\tV_Flag = 0{eol}"
+                       f"{indent}endif{eol}")
+            report["comment"].append(where)
+        else:
+            out.append(f"{indent}IN2G_AgentNoDialog({title}){eol}")
+            out.append(full)
+            report["guard"].append(where)
+        changed = True
+    if changed and write:
+        path.write_bytes("".join(out).encode("latin-1"))
+
+
+PICKER_OP = re.compile(r"^(?P<indent>[ \t]*)(?P<op>NewPath|Open|GetFileFolderInfo)(?P<rest>\s*/.*|\s+.*)$",
+                       re.IGNORECASE)
+FLAG = re.compile(r'\s*/(?P<name>[A-Za-z]+)(?:\s*=\s*(?P<val>"(?:[^"\\]|\\.)*"|[^/\s]+))?')
+
+
+def parse_flags(rest: str) -> tuple[dict, str]:
+    """Return ({FLAG: value or ''}, remainder) for an Igor operation's flags."""
+    flags = {}
+    while True:
+        m = FLAG.match(rest)
+        if not m:
+            return flags, rest.strip()
+        flags[m.group("name").upper()] = m.group("val") or ""
+        rest = rest[m.end() :]
+
+
+def guard_pickers(path: Path, write: bool, report: dict) -> None:
+    """Phase D: IN2G_AgentNoDialog before folder/file pickers.
+
+    NewPath without a folder, Open/D, GetFileFolderInfo/D always show a dialog.
+    """
+    lines = LINE_SPLIT.findall(path.read_bytes().decode("latin-1"))
+    out: list[str] = []
+    routine = None
+    changed = False
+    rel = path.relative_to(path.parents[2])
+    for idx, full in enumerate(lines):
+        body = full.rstrip("\r\n")
+        eol = full[len(body) :] or "\r\n"
+        start = ROUTINE_START.match(body)
+        if start:
+            routine = (start.group(2).lower(), bool(start.group(1)))
+        elif ROUTINE_END.match(body):
+            routine = None
+        m = PICKER_OP.match(split_comment(body)[0]) if not body.lstrip().startswith("//") else None
+        if not m:
+            out.append(full)
+            continue
+        flags, args = parse_flags(m.group("rest"))
+        op = m.group("op").lower()
+        title = None
+        if op == "newpath" and "," not in args and args:
+            msg = flags.get("M", "")
+            title = f'"Select folder for symbolic path {args}: create it with NewPath/O {args}, <folder> instead"'
+            if msg:
+                title = f'{msg} + " (create symbolic path {args} with NewPath/O {args}, <folder> instead)"'
+        elif op in ("open", "getfilefolderinfo") and "D" in flags:
+            title = flags.get("M") or '"File dialog"'
+        if title is None:
+            out.append(full)
+            continue
+        where = f"{rel}:{idx + 1}"
+        recent = "".join(lines[max(0, idx - 4) : idx])
+        if "IN2G_Agent" in recent:
+            report["already"].append(where)
+        elif routine is None or routine[0] != "function" or routine[1]:
+            report["skipped"].append(f"{where} (not in a plain Function): {body.strip()}")
+        else:
+            out.append(f"{m.group('indent')}IN2G_AgentNoDialog({title}){eol}")
+            report["guard"].append(f"{where}: {body.strip()[:90]}")
+            changed = True
+        out.append(full)
+    if changed and write:
+        path.write_bytes("".join(out).encode("latin-1"))
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--write", action="store_true", help="rewrite files (default: dry run)")
@@ -231,10 +420,36 @@ def main() -> int:
         "--answer", nargs=2, metavar=("REGEX", "N"),
         help="only add agentAnswer=N to IN2G_Alert questions whose line matches REGEX",
     )
+    parser.add_argument("--prompts", action="store_true",
+                        help="phase D: make remaining DoPrompt / PauseForUser sites agent-safe")
+    parser.add_argument("--pickers", action="store_true",
+                        help="phase D: guard folder/file picker dialogs (NewPath, Open/D)")
     args = parser.parse_args()
     root = Path(args.root).resolve()
+    if args.pickers:
+        report = {"guard": [], "already": [], "skipped": []}
+        for pkg in PACKAGES:
+            for path in sorted((root / pkg).rglob("*.ipf")):
+                if path.name not in SKIP_FILES:
+                    guard_pickers(path, args.write, report)
+        for key in ("guard", "already", "skipped"):
+            print(f"{key}: {len(report[key])}")
+            for s in report[key]:
+                print("  ", s)
+        return 0
     report = {"abort": 0, "doalert": 0, "question": 0, "skipped": [], "files": [], "declared": [],
-              "answered": []}
+              "answered": [], "already": [], "pause": [], "recover": [], "comment": [], "guard": []}
+    if args.prompts:
+        for pkg in PACKAGES:
+            for path in sorted((root / pkg).rglob("*.ipf")):
+                if path.name not in SKIP_FILES:
+                    guard_prompts(path, args.write, report)
+        for key in ("comment", "recover", "guard", "pause", "already", "skipped"):
+            print(f"{key}: {len(report[key])}")
+            if key in ("recover", "pause", "skipped"):
+                for s in report[key]:
+                    print("  ", s)
+        return 0
     if args.answer:
         pattern, answer = re.compile(args.answer[0]), int(args.answer[1])
         for pkg in PACKAGES:

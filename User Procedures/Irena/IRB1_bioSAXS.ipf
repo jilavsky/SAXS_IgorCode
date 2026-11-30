@@ -2605,6 +2605,7 @@ Function IRB1_PDDFRunGNOM()
 	GetFileFolderInfo /Q/Z/P=DATGNOMPath datgnomNameTemp
 	if(V_Flag!=0)
 		IN2G_Alert(0, "In next dialog locate FOLDER, where executable gnom (gnom.exe) and datgnom (datgnom.exe) files are located, please. Typically Windows: Program Files (x86)\ATSAS 3.01\bin and MacOS: Applications:ATSAS:bin", title="GNOM/datGNOM executable not found")
+		IN2G_AgentNoDialog("File dialog")
 		GetFileFolderInfo/D/P=DATGNOMPath datgnomNameTemp
 		newPath/O/Q/Z DATGNOMPath, S_Path
 		DATGNOMLocation = S_Path

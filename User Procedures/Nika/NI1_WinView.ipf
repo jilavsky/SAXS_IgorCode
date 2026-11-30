@@ -584,6 +584,7 @@ Function NI1_WinViewInfo(image, key)
 	if(!WaveExists(image))
 		string item = ""
 		Prompt imageName, "image to use", popup, NI1_WaveListClass("speImage*", "*", "DIMS:2")
+		IN2G_AgentNoDialog("pick an image")
 		DoPrompt "pick an image", imageName
 		if(V_flag)
 			return NaN
@@ -626,6 +627,7 @@ Function NI1_WinViewInfo(image, key)
 		endif
 	else
 		Prompt item, "item", popup, list
+		IN2G_AgentNoDialog("info about " + imageName)
 		DoPrompt "info about " + imageName, item
 		if(V_flag)
 			return NaN

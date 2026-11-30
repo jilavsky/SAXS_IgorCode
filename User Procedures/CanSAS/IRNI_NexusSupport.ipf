@@ -533,6 +533,7 @@ Function NEXUS_InputPanelButtonProc(ba) : ButtonControl
 			if(stringmatch(ba.ctrlname,"NX_CreateNXOutputPath"))
 				//Generate new path for Nexus output... 
 				SVAR ExportDataFolderName = root:Packages:Irena_Nexus:ExportDataFolderName
+				IN2G_AgentNoDialog("Select exiting folder to place Nexus outptu files in" + " (create symbolic path Nexus_OutputFilePath with NewPath/O Nexus_OutputFilePath, <folder> instead)")
 				NewPath /M="Select exiting folder to place Nexus outptu files in" /O/Q Nexus_OutputFilePath
 				if(V_Flag==0)
 					PathInfo Nexus_OutputFilePath

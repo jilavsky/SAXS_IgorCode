@@ -55,6 +55,7 @@ Function IN2N_CreateSummaryNotebook(AutoExport)
 	variable AutoExport	//set to 1 to automatically save
 	String nbL="Summary"
 	Prompt nbL, "Give me Name for the Summary Notebook, 11 letters max"
+	IN2G_AgentNoDialog("Summary notebook name?")
 	DoPrompt "Summary notebook name?", nbL
 	
 	if (V_flag)

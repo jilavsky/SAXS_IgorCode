@@ -961,6 +961,7 @@ static Function IR2E_GetWavelength(OldNoteT1)
 			else
 				Prompt wvlgth, "Wavelength not found, please, provide"
 				Prompt KeepwVlgth, "Store for future use? Must be same for all data!", popup, "No;Yes;"
+				IN2G_AgentNoDialog("Provide wavelength is A")
 				DoPrompt "Provide wavelength is A", wvlgth, KeepwVlgth
 				if(V_Flag || numtype(wvlgth) != 0 || wvlgth < 0.01)
 					setDataFolder oldDf
@@ -1073,6 +1074,7 @@ Function IR2E_ChangeExportPath()
 
 	setDataFolder root:Packages:IR2_UniversalDataExport
 	SVAR CurrentlySetOutputPath = root:Packages:IR2_UniversalDataExport:CurrentlySetOutputPath
+	IN2G_AgentNoDialog("Select new output folder" + " (create symbolic path IR2E_ExportPath with NewPath/O IR2E_ExportPath, <folder> instead)")
 	NewPath/O/M="Select new output folder" IR2E_ExportPath
 	PathInfo IR2E_ExportPath
 	CurrentlySetOutputPath = S_Path
@@ -1245,6 +1247,7 @@ Function IR2E_ExportAllAsNexus()
 	Prompt ExportSAXS, "Export QRS in root:SAXS/SAS/ImportedSAS?", popup, "Yes;No;"
 	Prompt ExportWAXS, "Export QRS in root:WAXS/WAS/ImportedWAXS?", popup, "Yes;No;"
 	Prompt ExportOtherQRS, "Export QRS in other locations?", popup, "Yes;No;"
+	IN2G_AgentNoDialog("Select which data will be exported")
 	DoPrompt/HELP="Choose if these specific types of data should be exported" "Select which data will be exported", ExportUSAXS, ExportSAXS, ExportWAXS, ExportOtherQRS
 	if(V_Flag)
 		return -1 // User canceled

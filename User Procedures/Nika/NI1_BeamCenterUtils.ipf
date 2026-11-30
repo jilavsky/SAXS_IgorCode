@@ -1730,6 +1730,7 @@ Function NI1BC_BmCntrButtonProc(ctrlName) : ButtonControl
 			endif
 		endif
 		//PathInfo/S Convert2Dto1DMaskPath
+		IN2G_AgentNoDialog("Select path to your data" + " (create symbolic path Convert2Dto1DBmCntrPath with NewPath/O Convert2Dto1DBmCntrPath, <folder> instead)")
 		NewPath/C/O/M="Select path to your data" Convert2Dto1DBmCntrPath
 		SVAR BCPathInfoStr = root:Packages:Convert2Dto1D:BCPathInfoStr
 		PathInfo Convert2Dto1DBmCntrPath

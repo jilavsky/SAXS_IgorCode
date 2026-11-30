@@ -2668,7 +2668,12 @@ static Function IR2H_RecoverParameters()
 		DataExists=1
 		string ReturnSolution=""
 		Prompt ReturnSolution, "Select solution to recover", popup,  ListOfSolutions
-		DoPrompt "Previous solutions found, select one to recover", ReturnSolution
+		if(!IN2G_AgentSkipDialog("PROMPT", "Previous solutions found, select one to recover", "started fresh, nothing recovered"))
+			DoPrompt "Previous solutions found, select one to recover", ReturnSolution
+		else
+			ReturnSolution = "start from current state"
+			V_Flag = 0
+		endif
 		if (V_Flag)
 			abort
 		endif
@@ -2767,7 +2772,11 @@ static Function IR2H_CopyDataBackToFolder()
 //	
 	string UsersComment="Result from Modeling "+date()+"  "+time()
 	Prompt UsersComment, "Modify comment to be saved with these results"
-	DoPrompt "Need input for saving data", UsersComment
+	if(!IN2G_AgentSkipDialog("PROMPT", "Need input for saving data", "kept default values"))
+		DoPrompt "Need input for saving data", UsersComment
+	else
+		V_Flag = 0
+	endif
 	if (V_Flag)
 		abort
 	endif
@@ -2868,7 +2877,11 @@ static Function IR2H_ExportASCIIResults()
 	SVAR DataFolderName=root:Packages:Gels_Modeling:DataFolderName
 	string UsersComment="Result from Analytical Models tool "+date()+"  "+time()
 	Prompt UsersComment, "Modify comment to be saved with these results"
-	DoPrompt "Need input for saving data", UsersComment
+	if(!IN2G_AgentSkipDialog("PROMPT", "Need input for saving data", "kept default values"))
+		DoPrompt "Need input for saving data", UsersComment
+	else
+		V_Flag = 0
+	endif
 	if (V_Flag)
 		abort
 	endif
@@ -2931,6 +2944,7 @@ static Function IR2H_ExportASCIIResults()
 	filename1=StringFromList(ItemsInList(DataFolderName,":")-1, DataFolderName,":")+"_AnalyticalModel.txt"
 	variable refnum
 
+	IN2G_AgentNoDialog("Select file to save data to")
 	Open/D/T=".txt"/M="Select file to save data to" refnum as filename1
 	filename1=S_filename
 	if (strlen(filename1)==0)

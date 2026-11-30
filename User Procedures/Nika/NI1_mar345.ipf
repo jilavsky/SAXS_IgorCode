@@ -29,6 +29,7 @@ Function DoReadMAR345(theFilename, inWaveName)
 	NewDataFolder/O/S root:Packages:MAR345
 
 	if(strlen(theFilename) == 0)
+		IN2G_AgentNoDialog("Select a MAR345 image")
 		Open/D/T="????"/R/M="Select a MAR345 image" marFile
 		if(strlen(S_filename) == 0)
 			abort
@@ -754,6 +755,7 @@ Function NI1_GetFit2DLocation()
 	string tempCommand = ""
 	if(V_Flag != 0) //not intialized
 		if(cmpstr(IgorInfo(2), "Windows") == 0)
+			IN2G_AgentNoDialog("Find Fit2D program")
 			Open/R/D/M="Find Fit2D program"/T=".exe" refnum
 			close/A
 			tempCommand = ""
@@ -766,6 +768,7 @@ Function NI1_GetFit2DLocation()
 				IN2G_Abort("Fit2d program not found, try again and pass valid Fit2D file!!!")
 			endif
 		else //Mac
+			IN2G_AgentNoDialog("Find Fit2D program")
 			Open/R/D/M="Find Fit2D program"/T="????" refnum
 			close/A
 			tempCommand   = ""

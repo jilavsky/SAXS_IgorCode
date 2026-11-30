@@ -186,6 +186,7 @@ Function NI1_SetAllPathsInNIka()
 		DoWIndow/F NI1A_Convert2Dto1DPanel
 	endif
 	PathInfo/S Convert2Dto1DEmptyDarkPath
+	IN2G_AgentNoDialog("Select path to your data" + " (create symbolic path Convert2Dto1DDataPath with NewPath/O Convert2Dto1DDataPath, <folder> instead)")
 	NewPath/C/O/M="Select path to your data" Convert2Dto1DDataPath
 	PathInfo Convert2Dto1DDataPath
 	string pathInforStrL = S_path //[strlen(S_path)-NikaLengthOfPathForPanelDisplay,strlen(S_path)-1]
@@ -206,6 +207,7 @@ Function NI1_SetAllPathsInNIka()
 	string SelectedImageType     = ".tif"
 	SVAR   ListOfKnownExtensions = root:Packages:Convert2Dto1D:ListOfKnownExtensions
 	Prompt SelectedImageType, "Image type", popup, ListOfKnownExtensions
+	IN2G_AgentNoDialog("Select Image type for all images")
 	DoPrompt/HELP="Select proper image type" "Select Image type for all images", SelectedImageType
 	if(V_Flag == 0)
 		//here we need to set all types.
@@ -727,6 +729,7 @@ Function NI1_GMDeleteGeom()
 	ListOfGeomsSaved = IN2G_ConvertDataDirToList(DataFolderDir(1))
 	string DeleteThisGeom = stringFromList(0, ListOfGeomsSaved)
 	Prompt DeleteThisGeom, "Select Geometries to delete", popup, ListOfGeomsSaved
+	IN2G_AgentNoDialog("Deleting saved Geometries. This cannot be undone!")
 	DoPrompt "Deleting saved Geometries. This cannot be undone!", DeleteThisGeom
 	if(V_Flag)
 		abort // User canceled
@@ -796,6 +799,7 @@ Function NI1_GMSaveGeometries()
 		NewSaveName = CurrentGeomName
 	endif
 	Prompt NewSaveName, "Enter short name, will be made in Igor folder name"
+	IN2G_AgentNoDialog("Input name for the current Geometries")
 	DoPrompt "Input name for the current Geometries", NewSaveName
 	if(V_Flag)
 		abort // User canceled

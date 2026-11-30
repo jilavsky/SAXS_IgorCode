@@ -1336,6 +1336,7 @@ Function IN3_GraphButtonProc(ctrlName) : ButtonControl
 			curPntNum=pcsr(A,"RcurvePlotGraph")
 			CurPDRange=PD_range[curPntNum]
 			Prompt CurPDRange, "Change the PD range for selected point"
+			IN2G_AgentNoDialog("Fix the PD range here")
 			DoPrompt "Fix the PD range here", CurPDRange
 			if(V_Flag)
 				abort

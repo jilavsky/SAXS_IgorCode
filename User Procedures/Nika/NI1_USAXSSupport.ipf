@@ -1595,6 +1595,7 @@ Function/S NI1_usxSetDefaultConfiguration([string PathStr, string FileNameStr])
 	string pathInforStrL
 	if(ParamIsDefault(PathStr) && ParamIsDefault(FileNameStr))
 		variable refnum
+		IN2G_AgentNoDialog("File dialog")
 		Open/D/R/T=".hdf" refnum
 		if(strlen(S_FileName) < 1)
 			abort
@@ -1911,6 +1912,7 @@ Function NI1_usxFIndSlitLength()
 	variable i
 	if(ItemsInList(SlitLengthIsHere, ";") > 0)
 		Prompt SlitLengthIsHereL, "USAXS Folders available ", popup, SlitLengthIsHere
+		IN2G_AgentNoDialog("Pick USAXS folder where to read slit length")
 		DoPrompt "Pick USAXS folder where to read slit length", SlitLengthIsHereL
 	else
 		print "Slit smeared USAXS data NOT found, input slit length value was set to default value of 0.025. While this is common number, you shoudl reduce USAXS data and use the correct one."
@@ -1996,6 +1998,7 @@ Function NI1_usxSFIndTransmission(SampleName)
 			UserEmptyFileSelection = stringFromList(0, ListOfOptions)
 			if(!USAXSLoadListedEmpDark || stringmatch(UserEmptyFileSelection, "*All files*"))
 				Prompt UserEmptyFileSelection, "Select Empty file for " + SampleName, popup, ListOfOptions
+				IN2G_AgentNoDialog("SAXS select empty file (Stored name is " + NoteEmptyName + ") : ")
 				DoPrompt "SAXS select empty file (Stored name is " + NoteEmptyName + ") : ", UserEmptyFileSelection
 				if(V_Flag)
 					abort
@@ -2043,6 +2046,7 @@ Function NI1_usxSFIndTransmission(SampleName)
 			UserEmptyFileSelection = stringFromList(0, ListOfOptions)
 			if(!USAXSLoadListedEmpDark || stringmatch(UserEmptyFileSelection, "*All files*"))
 				Prompt UserEmptyFileSelection, "Select Dark file for " + SampleName, popup, ListOfOptions
+				IN2G_AgentNoDialog("SAXS select dark file (Stored name is " + NoteDarkName + ") : ")
 				DoPrompt "SAXS select dark file (Stored name is " + NoteDarkName + ") : ", UserEmptyFileSelection
 				if(V_Flag)
 					abort
@@ -2124,6 +2128,7 @@ Function NI1_usxSFIndTransmission(SampleName)
 
 	if(USAXSForceTransmissionDialog)
 		Prompt transmissionUser, "Found transmission value of  ="
+		IN2G_AgentNoDialog("Confirm/modify SAXS transmission, need value between 0 and 1")
 		DoPrompt "Confirm/modify SAXS transmission, need value between 0 and 1", transmissionUser
 		if(V_Flag)
 			abort
@@ -2226,6 +2231,7 @@ Function NI1_usxFindTransmission(SampleName)
 		variable i
 		if(ItemsInList(TransmissionIsHere, ";") > 1)
 			Prompt TransmissionIsHereL, "Folders with similar name to " + SampleName, popup, TransmissionIsHere
+			IN2G_AgentNoDialog("USAXS folder name not unique, please select correct one")
 			DoPrompt "USAXS folder name not unique, please select correct one", TransmissionIsHereL
 		else
 			TransmissionIsHereL = stringfromlist(0, TransmissionIsHere, ";")
@@ -2239,6 +2245,7 @@ Function NI1_usxFindTransmission(SampleName)
 			Print "For sample :    " + sampleName + "    has been found USAXS transmission = " + num2str(Transmission) + "      in folder : " + TransmissionIsHereL
 			if(USAXSForceTransmissionDialog)
 				Prompt transmissionUser, "Found transmission value of  ="
+				IN2G_AgentNoDialog("Confirm/modify USAXS transmission, need value between 0 and 1")
 				DoPrompt "Confirm/modify USAXS transmission, need value between 0 and 1", transmissionUser
 				if(V_Flag)
 					abort
@@ -2248,6 +2255,7 @@ Function NI1_usxFindTransmission(SampleName)
 			return transmissionUser
 		else
 			Prompt transmissionUser, "Transmission not found, plese input value"
+			IN2G_AgentNoDialog("USAXS transmission NOT FOUND, input value between 0 and 1")
 			DoPrompt "USAXS transmission NOT FOUND, input value between 0 and 1", transmissionUser
 			if(V_Flag)
 				abort
@@ -2614,6 +2622,7 @@ Function NI1_usxFindEfI0(SampleName)
 			LikelyUSAXSName = USAXSSampleName
 		elseif(ItemsInList(LikelyUSAXSName, ";") > 1 && strlen(USAXSSampleName) < 1)
 			Prompt SampleLocationL, "Folders with similar name to " + SampleName, popup, LikelyUSAXSName
+			IN2G_AgentNoDialog("USAXS folder name not unique, select correct one")
 			DoPrompt "USAXS folder name not unique, select correct one", SampleLocationL
 			if(V_Flag)
 				abort
@@ -2663,6 +2672,7 @@ Function NI1_usxFindEfI0(SampleName)
 				string UserEmptyFileSelection
 				UserEmptyFileSelection = stringFromList(0, ListOfOptions)
 				Prompt UserEmptyFileSelection, "Select Empty file for " + SampleName, popup, ListOfOptions
+				IN2G_AgentNoDialog("SAXS select empty file (USAXS name is " + USAXSUsedBlankName + ") : ")
 				DoPrompt "SAXS select empty file (USAXS name is " + USAXSUsedBlankName + ") : ", UserEmptyFileSelection
 				if(V_Flag)
 					abort

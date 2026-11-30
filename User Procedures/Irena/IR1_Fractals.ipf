@@ -827,6 +827,7 @@ Function IR1V_ExportASCIIResults()
 	filename1 = StringFromList(ItemsInList(DataFolderName, ":") - 1, DataFolderName, ":") + "_SAS_model.txt"
 	variable refnum
 
+	IN2G_AgentNoDialog("Select file to save data to")
 	Open/D/T=".txt"/M="Select file to save data to" refnum as filename1
 	filename1 = S_filename
 	if(strlen(filename1) == 0)
@@ -1039,7 +1040,12 @@ Function IR1V_RecoverOldParameters()
 		DataExists = 1
 		string ReturnSolution = ""
 		Prompt ReturnSolution, "Select solution to recover", popup, ListOfSolutions + ";Start fresh"
-		DoPrompt "Previous solutions found, select one to recover", ReturnSolution
+		if(!IN2G_AgentSkipDialog("PROMPT", "Previous solutions found, select one to recover", "started fresh, nothing recovered"))
+			DoPrompt "Previous solutions found, select one to recover", ReturnSolution
+		else
+			ReturnSolution = "Start fresh"
+			V_Flag = 0
+		endif
 		if(V_Flag)
 			abort
 		endif
@@ -1098,7 +1104,11 @@ Function IR1V_CopyDataBackToFolder(StandardOrUser)
 	string UsersComment = "Fractals model Fit results from " + date() + "  " + time()
 
 	Prompt UsersComment, "Modify comment to be included with these results"
-	DoPrompt "Copy data back to folder comment", UsersComment
+	if(!IN2G_AgentSkipDialog("PROMPT", "Copy data back to folder comment", "kept default values"))
+		DoPrompt "Copy data back to folder comment", UsersComment
+	else
+		V_Flag = 0
+	endif
 	if(V_Flag)
 		abort
 	endif

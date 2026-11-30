@@ -1166,7 +1166,12 @@ Function IR2D_RecoverOldParameters()
 		DataExists = 1
 		string ReturnSolution = ""
 		Prompt ReturnSolution, "Select solution to recover", popup, ListOfSolutions
-		DoPrompt "Previous solutions found, select one to recover", ReturnSolution
+		if(!IN2G_AgentSkipDialog("PROMPT", "Previous solutions found, select one to recover", "started fresh, nothing recovered"))
+			DoPrompt "Previous solutions found, select one to recover", ReturnSolution
+		else
+			ReturnSolution = "start from current state"
+			V_Flag = 0
+		endif
 		if(V_Flag)
 			abort
 		endif
@@ -1246,7 +1251,11 @@ Function IR2D_SaveResultsToFolder()
 	ExportSeparateDistributions = "No"
 	Prompt UsersComment, "Modify comment to be saved with these results"
 	Prompt ExportSeparateDistributions, "Export separately populations data", popup, "No;Yes;"
-	DoPrompt "Need input for saving data", UsersComment, ExportSeparateDistributions
+	if(!IN2G_AgentSkipDialog("PROMPT", "Need input for saving data", "kept default values"))
+		DoPrompt "Need input for saving data", UsersComment, ExportSeparateDistributions
+	else
+		V_Flag = 0
+	endif
 	if(V_Flag)
 		abort
 	endif
@@ -2383,8 +2392,12 @@ Function IR2D_Fitting()
 	MaskWaveGenOpt = 1
 
 	if(UseGeneticOptimization)
-		IR2D_CheckFittingParamsFnct()
-		PauseForUser IR2D_CheckFittingParams
+		if(IN2G_AgentSkipDialog("PAUSE", "Check fitting parameters", "fit control dialog skipped, fitting with current parameters"))
+			variable/G root:Packages:Irena_SAD:UserCanceled = 0
+		else
+			IR2D_CheckFittingParamsFnct()
+			PauseForUser IR2D_CheckFittingParams
+		endif
 	endif
 	NVAR UserCanceled = root:Packages:Irena_SAD:UserCanceled
 	if(UserCanceled)

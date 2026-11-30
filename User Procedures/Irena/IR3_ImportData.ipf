@@ -1109,6 +1109,7 @@ Function IR3I_ProcessImpWaves(selectedFile)
 			endif
 			variable SlitLengthLocal
 			Prompt SlitLengthLocal, "Bad slit length found, need correct value in [1/A]"
+			IN2G_AgentNoDialog("Missing Slit length input needed")
 			DoPrompt "Missing Slit length input needed", SlitLengthLocal
 			if(V_Flag)
 				abort

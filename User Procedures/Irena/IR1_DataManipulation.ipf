@@ -2633,6 +2633,7 @@ Function IR1D_InputPanelCheckboxProc2(ctrlName, checked) : CheckBoxControl
 			variable ConvertToThetaWavelengthLoc
 			ConvertToThetaWavelengthLoc = ConvertToThetaWavelength
 			Prompt ConvertToThetaWavelengthLoc, "Input wavelength to use"
+			IN2G_AgentNoDialog("Input wavelength in A")
 			DoPrompt/HELP="Need wavelength in A to calculate Two theta" "Input wavelength in A", ConvertToThetaWavelengthLoc
 			if(V_flag)
 				abort

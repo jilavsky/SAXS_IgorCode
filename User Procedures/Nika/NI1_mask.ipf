@@ -427,6 +427,7 @@ Function NI1M_RoiDrawButtonProc(ctrlName) : ButtonControl
 			endif
 		endif
 		//PathInfo/S Convert2Dto1DMaskPath
+		IN2G_AgentNoDialog("Select path to your data, MASK will be saved there too" + " (create symbolic path Convert2Dto1DMaskPath with NewPath/O Convert2Dto1DMaskPath, <folder> instead)")
 		NewPath/C/O/M="Select path to your data, MASK will be saved there too" Convert2Dto1DMaskPath
 		NI1M_UpdateMaskListBox()
 	endif

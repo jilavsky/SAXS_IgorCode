@@ -1337,6 +1337,7 @@ Function IR1P_CreateNewUserStyle()
 
 	string NewStyleName = "MyNewStyle"
 	Prompt NewStyleName, "Input name for new style"
+	IN2G_AgentNoDialog("Modify for new style name macro")
 	DoPrompt "Modify for new style name macro", NewStyleName
 
 	DFREF oldDf = GetDataFolderDFR()
@@ -2805,6 +2806,7 @@ Function IR1U_CreateNewStyle()
 		Newname = UniqueName(NewName, 4, 0)
 	endif
 	Prompt NewName, "What is new name of this style?"
+	IN2G_AgentNoDialog("test")
 	DoPrompt "test", NewName
 	if(V_Flag)
 		abort
@@ -2843,6 +2845,7 @@ Function IR1U_ApplyStyleMacro()
 
 	string StyleToApply
 	Prompt StyleToApply, "Select style to apply", popup, ListOfStyles
+	IN2G_AgentNoDialog("Select")
 	DoPrompt "Select", StyleToApply
 	if(V_Flag)
 		abort

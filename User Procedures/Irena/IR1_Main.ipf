@@ -648,6 +648,7 @@ Function IR2P_DrawLineOfAnySlope()
 	Prompt qlabel,"Add a Label?",popup,"Power From Above;My own;No"
 	Prompt label1,"If Yes, then here type your label?"
 
+	IN2G_AgentNoDialog("Draw line of any slope, select parameters")
 	DoPrompt "Draw line of any slope, select parameters", lineslope, Yournumber, qlabel, label1
 	if (V_Flag)
 			Abort
@@ -1100,7 +1101,11 @@ Function IR1_CopyDataBackToFolder(StandardOrUser)
 	ExportSeparateDistributions="No"
 	Prompt UsersComment, "Modify comment to be saved with these results"
 	Prompt ExportSeparateDistributions, "Export separately populations data", popup, "No;Yes"
-	DoPrompt "Need input for saving data", UsersComment, ExportSeparateDistributions
+	if(!IN2G_AgentSkipDialog("PROMPT", "Need input for saving data", "kept default values"))
+		DoPrompt "Need input for saving data", UsersComment, ExportSeparateDistributions
+	else
+		V_Flag = 0
+	endif
 	if (V_Flag)
 		abort
 	endif
@@ -1133,6 +1138,7 @@ Function IR1_CopyDataBackToFolder(StandardOrUser)
 		string NewDataFolderStr="root:SASModels:"
 		string tempNewDatFldrName=""
 		Prompt NewDataFolderStr, "Trying to save model to Packages folder, suggest change the folder"
+		IN2G_AgentNoDialog("Override the data saving target")
 		DoPrompt "Override the data saving target",  NewDataFolderStr
 		if(V_Flag)
 			abort
@@ -1461,6 +1467,7 @@ Function IR1_ExportASCIIResults(standardOrUser)
 	filename1=StringFromList(ItemsInList(DataFolderName,":")-1, DataFolderName,":")+"_SAS_model.txt"
 	variable refnum
 
+	IN2G_AgentNoDialog("Select file to save data to")
 	Open/D/T=".txt"/M="Select file to save data to" refnum as filename1
 	filename1=S_filename
 	if (strlen(filename1)==0)

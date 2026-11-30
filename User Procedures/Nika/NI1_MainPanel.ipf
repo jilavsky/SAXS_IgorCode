@@ -1292,6 +1292,7 @@ Function NI1A_SaveDataPerUserReq(CurOrient)
 					LocalUserFileName = TempOutputDataname
 				else
 					Prompt LocalUserFileName, "No name for this sample selected, data name is " + LoadedFile
+					IN2G_AgentNoDialog("Input name for the 1D data")
 					DoPrompt/HELP="Input name for the data to be stored, max 17 characters" "Input name for the 1D data", LocalUserFileName
 					if(V_Flag)
 						abort

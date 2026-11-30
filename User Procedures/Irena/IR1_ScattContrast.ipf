@@ -235,6 +235,7 @@ Function IR1K_ButtonProc(ctrlName) : ButtonControl
 		SVAR SelectedElementName = root:Packages:ScatteringContrast:SelectedElementName
 		IN2G_InputPeriodicTable("IR1K_PerTblButtonProc", "IN2G_PeriodicTableInput", "Select element", 180, 220)
 		IR1_UpdatePanelVersionNumber("IN2G_PeriodicTableInput", 1, 1)
+		IN2G_AgentNoDialog("PauseForUser IN2G_PeriodicTableInput")
 		PauseForUser IN2G_PeriodicTableInput
 		SVAR ELType = $("root:Packages:ScatteringContrast:El" + num2str(SelectedElement) + "_type")
 		ELType = SelectedElementName
@@ -371,6 +372,7 @@ Function IR1K_SaveDataCompound()
 		CompoundDescription += "El" + num2str(i) + "_Isotope=" + El_Isotope + ";"
 	endfor
 	Prompt ExportName, "Modify the compound name (27 char max)"
+	IN2G_AgentNoDialog("Save compound name")
 	DoPrompt "Save compound name", ExportName
 	if(V_Flag)
 		abort //user canceled
@@ -398,6 +400,7 @@ Function IR1K_SaveDataCompound()
 				killstrings $(ExportName)
 			else
 				Prompt ExportName, "Change name of style being exported"
+				IN2G_AgentNoDialog("Change name for exported compound")
 				DoPrompt "Change name for exported compound", ExportName
 				if(V_Flag)
 					abort
@@ -430,6 +433,7 @@ Function IR1K_SaveDataCompound()
 				DoWindow/K testNbk
 				ExportName = ExportName[0, strlen(ExportName) - 5]
 				Prompt ExportName, "Change name of compound being exported"
+				IN2G_AgentNoDialog("Change name for exported compound")
 				DoPrompt "Change name for exported compound", ExportName
 				if(V_Flag)
 					abort

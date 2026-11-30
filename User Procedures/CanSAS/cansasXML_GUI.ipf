@@ -709,6 +709,7 @@ end
 
 Function CS_XMLGUISelectDataPathforGUI()
 
+	IN2G_AgentNoDialog("Select path to data to be imported from" + " (create symbolic path XMLImportDataPath with NewPath/O XMLImportDataPath, <folder> instead)")
 	NewPath /M="Select path to data to be imported from" /O XMLImportDataPath
 	if (V_Flag!=0)
 		abort

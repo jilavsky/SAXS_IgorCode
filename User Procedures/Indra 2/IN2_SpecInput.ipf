@@ -93,17 +93,21 @@ Function IN2_CopySpecFileLocally(skipDialog)									//this function copies spec
 		if (cmpstr(IgorInfo(2),"P")>0) 										// for Windows IgorInfo(2)=1
 			PathInfo RawDataPath
 			if (V_Flag==0)												// gets which file we want to open
+	        		IN2G_AgentNoDialog("File dialog")
 	        		Open/R/D/T=".DAT" refNum as ""
 	      		 else
+	       		IN2G_AgentNoDialog("File dialog")
 	       		Open/R/D/P=RawDataPath/T=".DAT" refNum as ""
 	      		endif
 		else																	//Mac
 			PathInfo RawDataPath
 			if (V_Flag==0)													// gets which file we want to open
 	        		//Open/R/D/T="TEXT" refNum as ""
+	        		IN2G_AgentNoDialog("File dialog")
 	        		Open/R/D/T="????" refNum as ""
 	       	else
 	       		//Open/R/D/P=RawDataPath/T="TEXT" refNum as ""
+	       		IN2G_AgentNoDialog("File dialog")
 	       		Open/R/D/P=RawDataPath/T="????" refNum as ""
 	       	endif
 		endif	
@@ -277,6 +281,7 @@ Function/T IN2_GetInputAndCreateList()			//this does dialog for user input which
 	Prompt OverwriteIfExists, "If raw data folder exists, overwrite?", popup, "yes;no"
 	Prompt CnvUSAXS, "Convert USAXS scans to USAXS data immediately?", popup, "Yes;No"
 	
+	IN2G_AgentNoDialog("Select data which you want load from spec file")
 	DoPrompt "Select data which you want load from spec file", DataToLoad, RangeFrom, PutDataWhere, RangeTo, OverwriteIfExists, CnvUSAXS
 	if (V_flag)
 		abort 
@@ -951,6 +956,7 @@ Function IN2_CheckRawToUSAXSConversion()						//this checks, if the waves in the
 		param=GetDataFolder(1)
 		IN2_RAWtoUSAXSParametersSetup(1)
 		
+		IN2G_AgentNoDialog("PauseForUser IN2_RawToUSAXSPanel")
 		PauseForUser IN2_RawToUSAXSPanel
 	
 	endif
@@ -1261,6 +1267,7 @@ Function IN2_CovertRaw_To_USAXSAutoF(Automat)
 	else
 		Prompt RawSubfolder, "Select subfolder with RAW data", popup, " -- ;"+IN2G_CreateListOfItemsInFolder("root:raw:",1)
 	
+		IN2G_AgentNoDialog("Select RAW data subfolder")
 		DoPrompt "Select RAW data subfolder", RawSubfolder					//select subfolder	
 		if (V_Flag==1)
 			abort
@@ -1290,6 +1297,7 @@ Function IN2_CovertRaw_To_USAXSAutoF(Automat)
 	if (Automat)
 		ListorRange="All of Last Loaded data set"
 	else		
+		IN2G_AgentNoDialog("Select scans to convert to USAXS")
 		DoPrompt "Select scans to convert to USAXS", ListorRange, SpecStart, SpecEnd, USAXSSubfolder, ExistingUSAXSsubfolder
 		if (V_Flag==1)
 			abort 
@@ -1298,6 +1306,7 @@ Function IN2_CovertRaw_To_USAXSAutoF(Automat)
 	string df1=GetdataFolder(1)						//next few lines can change the folder, including the FldrRAW
 	IN2_CheckForRawToUSAXSSet()					//check if tranfer table is somehow set
 	if (strlen(WinList("*RawTo*", ",", "")))
+		IN2G_AgentNoDialog("PauseForUser IN2_RawToUSAXSPanel")
 		PauseForUser IN2_RawToUSAXSPanel  		//if we are aiting for user input, wait
 	endif											//this may actually change working folder 
 	SetDataFolder $df1								
@@ -1881,15 +1890,19 @@ Function IN2_ExtractComments()					// scans spec file to extract #S lines and of
 	if (cmpstr(IgorInfo(2),"P")>0) 											// for Windows IgorInfo(2)=1
 			PathInfo RawDataPath
 			if (V_Flag==0)												// gets which file we want to open
+        			IN2G_AgentNoDialog("File dialog")
         			Open/R/D/T=".DAT" refNum as ""
       			 else
+       			IN2G_AgentNoDialog("File dialog")
        			Open/R/D/P=RawDataPath/T=".DAT" refNum as ""
       			endif
 	else																	//Mac
 		PathInfo RawDataPath
 		if (V_Flag==0)													// gets which file we want to open
+        		IN2G_AgentNoDialog("File dialog")
         		Open/R/D/T="TEXT" refNum as ""
        	else
+       		IN2G_AgentNoDialog("File dialog")
        		Open/R/D/P=RawDataPath/T="TEXT" refNum as ""
        	endif
 	endif	
@@ -2017,7 +2030,11 @@ Function IN2_CreateNbkForSpecComments()
 	String CommentGrepStr=""
 	Prompt CommentGrepStr, "Use grepString to select which comments?"
 
-	DoPrompt "Create notebook for Spec comments name", nbl, DarkCurrentsYes, CommentGrepStr
+	if(!IN2G_AgentSkipDialog("PROMPT", "Create notebook for Spec comments name", "kept default values"))
+		DoPrompt "Create notebook for Spec comments name", nbl, DarkCurrentsYes, CommentGrepStr
+	else
+		V_Flag = 0
+	endif
 	
 	nbl=CleanupName(nbl,0)
 	nbl=nbl[0,32]
@@ -2421,6 +2438,7 @@ Function IN2_FinishSPecLoad(ListOfSpecDataToLoad)
 		if (stringmatch(ConvList, "*XX*" ))							//well, who knows what is proper, but at least somehow
 			IN2_RAWtoUSAXSParametersSetup(0) 					//so if this list has any XX in it, we push user into the 
 			if (strlen(WinList("*RawTo*", ",", "")))						//conversion panel again
+				IN2G_AgentNoDialog("PauseForUser IN2_RawToUSAXSPanel")
 				PauseForUser IN2_RawToUSAXSPanel  				//and wait until the panel is killed
 			endif
 		endif

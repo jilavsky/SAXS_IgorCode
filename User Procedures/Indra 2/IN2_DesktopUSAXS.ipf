@@ -198,6 +198,7 @@ End
 
 Function IN2U_SelectDataPath()
 
+	IN2G_AgentNoDialog("Select path to data to be imported" + " (create symbolic path DesktopUSAXSDataPath with NewPath/O DesktopUSAXSDataPath, <folder> instead)")
 	NewPath /M="Select path to data to be imported" /O DesktopUSAXSDataPath
 	if (V_Flag!=0)
 		abort
@@ -1046,6 +1047,7 @@ Function IN2U_GetParameters()
 	variable LDetectorDistance=218
 	Prompt LDetectorSize, "Input detector size in mm"
 	Prompt LDetectorDistance, "Input detector distance in mm"
+	IN2G_AgentNoDialog("Check USAXS parameters")
 	DoPrompt "Check USAXS parameters", LDetectorSize, LDetectorDistance
 	if(V_Flag)
 		abort

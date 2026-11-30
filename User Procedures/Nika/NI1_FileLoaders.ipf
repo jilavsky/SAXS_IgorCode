@@ -3082,6 +3082,7 @@ Function NI1_EmpDarkListBoxProc(lba) : ListBoxControl
 				String FieldType
 				FieldType ="Empty field"
 				prompt FieldType, "Field type", popup, "Empty Field;Dark Field;"
+				IN2G_AgentNoDialog("Select type of field")
 				DoPrompt "Select type of field", FieldType
 				//DoAlert /T="Double click Selection" 2, "Is this empty field (Yes), Dark field (No), or Cancel?" 
 				if(!V_Flag)

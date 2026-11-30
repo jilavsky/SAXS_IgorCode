@@ -2944,6 +2944,7 @@ Function IR1P_CopyStyleOut()
 			OpenNotebook /Z/P=plottingToolStyles /V=0 /N=TestNbk ExportName
 			if (V_Flag==0)	//notebook opened, therefore it exists
 				Prompt Overwrite, "The style exists, do you want to ovewrite it?", popup, "Yes;No"
+				IN2G_AgentNoDialog("Overwrite the existing style")
 				DoPrompt "Overwrite the existing style", Overwrite
 				if (V_Flag)
 					abort
@@ -2954,6 +2955,7 @@ Function IR1P_CopyStyleOut()
 					DoWindow /K testNbk
 					ExportName = ExportName[0,strlen(ExportName)-5]
 					Prompt ExportName, "Change name of style being exported"
+					IN2G_AgentNoDialog("Change name for exported style")
 					DoPrompt "Change name for exported style", ExportName
 					if (V_Flag)
 						abort
@@ -2992,12 +2994,14 @@ Function IR1P_CopyStyleIn()
 			setDataFolder root:Packages:GeneralplottingTool
 			if (IsUnique!=0)
 				Prompt Overwrite, "This style exists, overwrite?", popup, "Yes;No"
+				IN2G_AgentNoDialog("User select overwrite")
 				DoPrompt "User select overwrite", Overwrite
 				if(V_Flag)
 					abort
 				endif 
 				if (cmpstr(Overwrite,"No")==0)
 					Prompt InternalNewStyle, "Select new name for this style"
+					IN2G_AgentNoDialog("User change name of existing style")
 					DoPrompt "User change name of existing style", InternalNewStyle
 					if(V_Flag)
 						abort
@@ -3064,6 +3068,7 @@ Function IR1P_RenameDuplicateExtStyle()
 			Prompt NewName, "Input new name for style "+WaveOfStylesOutsideIgor[i]
 			Prompt RenameStr, "Rename or duplicate?", popup, "Rename;duplicate"
 			NewName=WaveOfStylesOutsideIgor[i]
+			IN2G_AgentNoDialog("Input New Name")
 			DoPrompt "Input New Name", NewName, RenameStr
 			if (V_Flag)
 				abort
@@ -3100,6 +3105,7 @@ Function IR1P_RenameDuplicateIntStyle()
 			Prompt NewName, "Input new name for style "+WaveOfStylesInIgor[i]
 			Prompt RenameStr, "Rename or duplicate?", popup, "Rename;duplicate"
 			NewName=WaveOfStylesInIgor[i]
+			IN2G_AgentNoDialog("Input New Name")
 			DoPrompt "Input New Name", NewName, RenameStr
 			if (V_Flag)
 				abort

@@ -91,6 +91,7 @@ Function IonChamberAsk()		// dives the ion chamber calculation
 	Prompt cps, "Counts/sec collected in the Io scaler"			// counts = volts*VtoF*cntTime
 	Prompt VperA, "Keithley amplifier gain (V/A)"
 	Prompt energy, "X-ray energy (KeV) (<0 for wavelength)"
+	IN2G_AgentNoDialog("Ion Chanber calc")
 	DoPrompt "Ion Chanber calc",cps,VperA,energy
 	if (V_flag)
 		return 0
@@ -102,6 +103,7 @@ Function IonChamberAsk()		// dives the ion chamber calculation
 	Prompt dln1, "dead length at front of ion chamber (mm)"
 	Prompt dln2, "dead length at rear of ion chamber (mm)"
 	Prompt Kapton2, "Kapton on rear of ion chamber (inches)"
+	IN2G_AgentNoDialog("ionChamber")
 	DoPrompt "ionChamber",Kapton1,aln,dln1,dln2,Kapton2
 	if (V_flag)
 		return 0
@@ -120,6 +122,7 @@ Function IonChamberAsk()		// dives the ion chamber calculation
 	Prompt frac2, "fraction of gas2 (atmospheres)"
 	Prompt frac3, "fraction of gas3 (atmospheres)"
 	Prompt frac4, "fraction of gas4 (atmospheres)"
+	IN2G_AgentNoDialog("ionChamber")
 	DoPrompt "ionChamber",id1,frac1,id2,frac2,id3,frac3,id4,frac4
 	if (V_flag)
 		return 0
@@ -149,6 +152,7 @@ Function IonChamberAsk()		// dives the ion chamber calculation
 	Prompt dAir, "Air path after ion chamber (mm)"
 	Prompt dBe"Be after ion chamber (inches)"
 	Prompt Kapton3, "Kapton in beam path after, but not including rear of ion chamber (inches)"
+	IN2G_AgentNoDialog("Path after IonChamber")
 	DoPrompt "Path after IonChamber",dHe,dAir,dBe,Kapton3
 	if (V_flag)
 		return 0
@@ -157,6 +161,7 @@ Function IonChamberAsk()		// dives the ion chamber calculation
 	Variable isProportional=2
 	Prompt isProportional, "detector is an Ar proportional counter", popup,"is proportional counter; is not"
 	Prompt dEff, "efficiency if NOT proportional counter, or inches of Ar at 1atm in proportional"
+	IN2G_AgentNoDialog("detector efficiency")
 	DoPrompt "detector efficiency", isProportional,dEff
 	if (V_flag)
 		return 0

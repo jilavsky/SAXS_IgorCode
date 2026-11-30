@@ -5240,6 +5240,7 @@ Function IR2L_InputPanelButtonProc(ctrlName) : ButtonControl
 
 	if(stringmatch(ctrlName,"MoreSDParameters"))
 		LSQF2_ModelingII_MoreDetailsF()
+		IN2G_AgentNoDialog("PauseForUser LSQF2_ModelingII_MoreDetails")
 		PauseForUser LSQF2_ModelingII_MoreDetails
 	endif
 	
@@ -5339,6 +5340,7 @@ Function IR2L_InputPanelButtonProc(ctrlName) : ButtonControl
 	if(cmpstr(ctrlName,"ConfigureGraph")==0)
 		IR2C_ConfigMain()
 		//PauseForUser IR2C_MainConfigPanel
+		IN2G_AgentNoDialog("PauseForUser IN2G_MainConfigPanel")
 		PauseForUser IN2G_MainConfigPanel
 		IR2L_FormatInputGraph()
 		IR2L_FormatLegend()

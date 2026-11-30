@@ -651,6 +651,7 @@ static Function IR3N_HOP(R_sam, Az_sam)
 	//Get Ang_center from user
 	Ang_start = 180;
 	Prompt Ang_start, "Enter angle of orientation axis (center of peak?) (in degrees): "
+	IN2G_AgentNoDialog("Get peak center")
 	DoPrompt "Get peak center", Ang_start
 
 	//Convert to radians

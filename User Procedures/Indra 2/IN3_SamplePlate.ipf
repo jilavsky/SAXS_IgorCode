@@ -572,6 +572,7 @@ Function IN3S_ListBoxMenuProc(lba) : ListBoxControl
 						Prompt NewSampleName, "Write same string in names"
 						Prompt FromWhere, "Where to write?", popup, "Selected Rows;Empty only;From first selected row;All;"
 						Prompt AddOrderNumber, "Add Order numbers (0,1,2,3...)?", popup, "No;Yes;"
+						IN2G_AgentNoDialog("Default name for all positions")
 						DoPrompt /Help="Write same string name" "Default name for all positions", NewSampleName, FromWhere, AddOrderNumber
 						if(V_Flag)
 							abort
@@ -644,6 +645,7 @@ Function IN3S_ListBoxMenuProc(lba) : ListBoxControl
 						Prompt newThickness, "New Thickness [mm] or NaN for empty"
 						string FromWhere2 = "Selected Rows"
 						Prompt FromWhere2, "Where to write?", popup, "Selected Rows;Empty only;From first selected row;All;"
+						IN2G_AgentNoDialog("New thickness and where selection")
 						DoPrompt /Help="Write new thickness?" "New thickness and where selection", newThickness, FromWhere2
 						if(V_Flag)
 							abort
@@ -689,6 +691,7 @@ Function IN3S_ListBoxMenuProc(lba) : ListBoxControl
 					case 9:	// "same sx to all empty"
 						variable  NewSxForAll=10
 						Prompt NewSxForAll, "Write same SX in all empty lines?"
+						IN2G_AgentNoDialog("Default sx value for all")
 						DoPrompt /Help="Write same SX position for all empty SX?" "Default sx value for all", NewSxForAll
 						if(V_Flag)
 							abort
@@ -706,6 +709,7 @@ Function IN3S_ListBoxMenuProc(lba) : ListBoxControl
 					case 10:	// "same sy to all empty"
 						variable  NewSyForAll=10
 						Prompt NewSyForAll, "Write same SY in all empty lines?"
+						IN2G_AgentNoDialog("Default sy value for all")
 						DoPrompt /Help="Write same SY position for all empty SY?" "Default sy value for all", NewSyForAll
 						if(V_Flag)
 							abort
@@ -724,6 +728,7 @@ Function IN3S_ListBoxMenuProc(lba) : ListBoxControl
 						variable  NewSxStep=10
 						variable sxstart
 						Prompt NewSxStep, "Increment SX from first selected row higher?"
+						IN2G_AgentNoDialog("Input sx step")
 						DoPrompt /Help="Increment SX position for all higher rows?" "Input sx step", NewSxStep
 						if(V_Flag)
 							abort
@@ -745,6 +750,7 @@ Function IN3S_ListBoxMenuProc(lba) : ListBoxControl
 						variable  NewSyStep=10
 						variable systart
 						Prompt NewSyStep, "Increment SY from selected row higher?"
+						IN2G_AgentNoDialog("Input sy step")
 						DoPrompt /Help="Increment SY position for all higher rows?" "Input sy step", NewSyStep
 						if(V_Flag)
 							abort
@@ -765,6 +771,7 @@ Function IN3S_ListBoxMenuProc(lba) : ListBoxControl
 					case 13:	// "Add to sx from first selected row"
 						variable  AddValue=0
 						Prompt AddValue, "Add value to Sx from first selected row ?"
+						IN2G_AgentNoDialog("Add value to sx")
 						DoPrompt /Help="Add value SX position for all higher rows?" "Add value to sx", AddValue
 						if(V_Flag)
 							abort
@@ -785,6 +792,7 @@ Function IN3S_ListBoxMenuProc(lba) : ListBoxControl
 					case 14:	// "Add to sy from first selected row"
 						variable  AddValueY=0
 						Prompt AddValueY, "Add value to Sy from first selected row ?"
+						IN2G_AgentNoDialog("Add value to Sy")
 						DoPrompt /Help="Add value Sy position for all higher rows?" "Add value to Sy", AddValueY
 						if(V_Flag)
 							abort
@@ -1139,6 +1147,7 @@ Function IN3S_ButtonProc(ba) : ButtonControl
 							Prompt NY, "Number of points vertical   : "
 							Prompt DX, "Step in x (horizontal) : "
 							Prompt DY, "Step in y (vertical)   : "
+							IN2G_AgentNoDialog("Define grid start, point numebrs and steps")
 							DoPrompt "Define grid start, point numebrs and steps", SX0, SY0, NX, NY, DX, DY
 							if(V_Flag)
 								abort

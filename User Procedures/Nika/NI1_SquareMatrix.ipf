@@ -480,6 +480,7 @@ Function NI1_SquareButtonProc(ctrlName) : ButtonControl
 		NVAR position                = root:Packages:NI1_ImProcess:LineProfile:position
 		NewFldrName = CleanupName(FileNameToLoad, 0)[0, 20] + "_" + num2str(floor(position)) + "_" + num2str(floor(width))
 		Prompt NewFldrName, "Input folder name for data to be stored to"
+		IN2G_AgentNoDialog("User input")
 		DoPrompt "User input", NewFldrName
 		if(V_Flag)
 			abort

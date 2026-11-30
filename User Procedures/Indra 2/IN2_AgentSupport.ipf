@@ -14,7 +14,7 @@
 //version history
 //1.00 2026-11-30 first version. Agent mode for driving Irena / Nika / Indra from AI agents
 //     through the Igor Pro MCP server. See Planning/AGENT_CONTROL_PLAN.md.
-//1.01 2026-11-30 added IN2G_AgentNote.
+//1.01 2026-11-30 added IN2G_AgentNote and IN2G_AgentNoDialog.
 
 //=======================================================================================
 // Agent mode — what and why
@@ -37,6 +37,7 @@
 //   IN2G_Abort(msg)                    replaces Abort "msg"
 //   IN2G_AgentSkipDialog(kind, title, note)       guard for DoPrompt / PauseForUser sites
 //   IN2G_AgentNote(title, msg)         log something the code handles silently (agent mode only)
+//   IN2G_AgentNoDialog(title)          abort in agent mode before a dialog with no safe default
 //   IN2G_AgentRequireFile(pathName, fileName [,what])  guard before file opens
 //   IN2G_AgentRequirePath(pathName [,what])        guard before NewPath/folder pickers
 //   IN2G_AgentPresetAnswer(matchStr, answer)       pre-answer yes/no questions
@@ -173,6 +174,18 @@ Function IN2G_AgentSkipDialog(kind, title, note)
 	endif
 	IN2AgentSupport#AddMessage("SKIPPED_" + UpperStr(kind), IN2AgentSupport#CallerLocation(), title, note, "")
 	return 1
+End
+
+// Guard before a DoPrompt / PauseForUser that has no safe automatic answer. Normal mode: does
+// nothing. Agent mode: aborts and names the dialog, so the agent knows which step needs a human
+// (or which globals to set and which agent-safe call to use instead).
+Function IN2G_AgentNoDialog(title)
+	String title
+
+	if(IN2G_AgentMode())
+		IN2AgentSupport#AddMessage("ABORT", IN2AgentSupport#CallerLocation(), title, "This step needs a dialog that is not available in agent mode. Set the needed globals and use an agent-safe call (see the skill), or ask the user to do this step in Igor.", "")
+		Abort
+	endif
 End
 
 // Tells the agent about something the code handles silently (e.g. a sample skipped because

@@ -74,6 +74,7 @@ Function NI1A_SaveLoadButtonProc(ctrlName) : ButtonControl
 	string ctrlName
 
 	if(cmpstr(ctrlName, "SelectSaveLoadPath") == 0)
+		IN2G_AgentNoDialog("Select folder with config. data. Can create folders - just type them in." + " (create symbolic path Convert2Dto1DConfigPath with NewPath/O Convert2Dto1DConfigPath, <folder> instead)")
 		NewPath/C/O/M="Select folder with config. data. Can create folders - just type them in." Convert2Dto1DConfigPath
 		SVAR ConfigurationDataPath = root:Packages:Convert2Dto1D:ConfigurationDataPath
 		PathInfo Convert2Dto1DConfigPath
@@ -131,6 +132,7 @@ Function NI1A_CopyConfigurationOut()
 	//	endif
 	PathInfo Convert2Dto1DConfigPath
 	if(!V_Flag)
+		IN2G_AgentNoDialog("Select path for the config file" + " (create symbolic path Convert2Dto1DConfigPath with NewPath/O Convert2Dto1DConfigPath, <folder> instead)")
 		NewPath/M="Select path for the config file"/Q Convert2Dto1DConfigPath
 	endif
 	ExportName = ConfFileUserName + ".dat"
@@ -139,6 +141,7 @@ Function NI1A_CopyConfigurationOut()
 	OpenNotebook/Z/P=Convert2Dto1DConfigPath/V=0/N=TestNbk ExportName
 	if(V_Flag == 0) //notebook opened, therefore it exists
 		Prompt Overwrite, "The config file exists, do you want to ovewrite it?", popup, "Yes;No"
+		IN2G_AgentNoDialog("Overwrite the existing configuration file?")
 		DoPrompt "Overwrite the existing configuration file?", Overwrite
 		if(V_Flag)
 			abort
@@ -149,6 +152,7 @@ Function NI1A_CopyConfigurationOut()
 			DoWindow/K testNbk
 			ExportName = ExportName[0, strlen(ExportName) - 5]
 			Prompt ExportName, "Change name of config file being exported"
+			IN2G_AgentNoDialog("Change name for exported style")
 			DoPrompt "Change name for exported style", ExportName
 			if(V_Flag)
 				abort

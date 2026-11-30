@@ -1972,7 +1972,12 @@ static Function IR2R_RecoverOldParameters()
 		DataExists=1
 		string ReturnSolution=""
 		Prompt ReturnSolution, "Select solution to recover", popup,  ListOfSolutions+";Start fresh"
-		DoPrompt "Previous solutions found, select one to recover", ReturnSolution
+		if(!IN2G_AgentSkipDialog("PROMPT", "Previous solutions found, select one to recover", "started fresh, nothing recovered"))
+			DoPrompt "Previous solutions found, select one to recover", ReturnSolution
+		else
+			ReturnSolution = "Start fresh"
+			V_Flag = 0
+		endif
 		if (V_Flag)
 			abort
 		endif
@@ -2127,7 +2132,11 @@ static Function IR2R_SaveDataToFolder()
 
 	string UsersComment="Reflectivity results from : "+date()+" "+time()
 	Prompt  UsersComment, "Input comments to be included with stored data"
-	DoPrompt "Correct comment for saved data", UsersComment
+	if(!IN2G_AgentSkipDialog("PROMPT", "Correct comment for saved data", "kept default values"))
+		DoPrompt "Correct comment for saved data", UsersComment
+	else
+		V_Flag = 0
+	endif
 	if(V_Flag)
 		abort
 	endif
@@ -2200,6 +2209,7 @@ static Function IR2R_SaveDataToFolder()
 		string NewFldrName
 		NewFldrName="ReflectivityModeling"
 		Prompt NewFldrName, "Using model, need to create new folder for the results"
+		IN2G_AgentNoDialog("Type new Folder name for the results, will be in root: folder")
 		DoPrompt "Type new Folder name for the results, will be in root: folder", NewFldrName
 		if(V_Flag)
 			abort
@@ -2527,7 +2537,7 @@ static Function IR2R_SimpleToolFit()
 	For(i=0;i<numpnts(W_Coef);i+=1)
 		HoldStr+="0"
 	endfor
-	if(UseGenOpt)	//check the limits, for GenOpt the ratio between min and max should not be too high
+	if(UseGenOpt && !IN2G_AgentSkipDialog("PAUSE", "Check fitting parameters", "fit control dialog skipped, fitting with current parameters"))	//check the limits, for GenOpt the ratio between min and max should not be too high
 		IR2R_CheckFittingParamsFnct()
 		PauseForUser IR2R_CheckFittingParams
 		NVAR UserCanceled=root:Packages:Refl_SimpleTool:UserCanceled

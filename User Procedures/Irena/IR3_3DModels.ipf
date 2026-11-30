@@ -1541,6 +1541,7 @@ static Function IR3A_GrowAggregate()
 	VARIABLE StickingProbabilityL=StickingProbability
 	Prompt DegreeOfAggregationL, "Enter the size of the aggregate (250)"
 	Prompt StickingProbabilityL, "Enter StickingProbabilitying probability (1 - 100)"
+	IN2G_AgentNoDialog("Input model parameters")
 	DoPrompt/Help="Basic parameters" "Input model parameters", DegreeOfAggregationL, StickingProbabilityL
 	DegreeOfAggregation=DegreeOfAggregationL
 	StickingProbability=StickingProbabilityL

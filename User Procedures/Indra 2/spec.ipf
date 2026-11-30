@@ -86,6 +86,7 @@ Function DisplayRangeOfSpecScans(range,fileName,path,overlay)
 		Prompt fileName, "name of file"
 		Prompt path, "path for raw data", popup, PathList("*", ";", "")
 		Prompt overlay, "new plot", popup "new;append;"
+		IN2G_AgentNoDialog("display a scan")
 		DoPrompt "display a scan", range,fileName,path,overlay
 		if (V_flag)							// cancelled
 			return 0
@@ -185,6 +186,7 @@ Function Display_any_spec_Scan(scanNum,fileName,path,overlay)
 		if (strlen(path)<1)
 			path=StrVarOrDefault("root:Packages:spec:specDefaultPath","raw")
 		endif
+		IN2G_AgentNoDialog("display a scan")
 		DoPrompt "display a scan", scanNum,fileName,path,overlay
 		if (V_flag)							// cancelled
 			return 0
@@ -273,6 +275,7 @@ Function Display_any_spec_Scan(scanNum,fileName,path,overlay)
 		Prompt sF,"energy_scans", popup, tempF__list_
 		Prompt sG,"CCD scans", popup, tempG__list_
 		Prompt sO,"other scans", popup, tempO__list_
+		IN2G_AgentNoDialog("pick scan")
 		DoPrompt "pick scan",sA,sB,sC,sD,sE,sF,sG,sO
 		if (V_flag)							// cancelled
 			return 0
@@ -369,6 +372,7 @@ Function DisplaySpecScan(scanNum,overlay)
 		if (cmpstr(overlay,"append"))
 			overlay="new"
 		endif
+		IN2G_AgentNoDialog("choose a scan")
 		DoPrompt "choose a scan", scanNum, overlay
 		if (V_flag)
 			return 0
@@ -532,6 +536,7 @@ Function LoadRangeOfSpecScans(range,fileName,path)
 		Prompt range, "range of scans to show, use '-' and ','"
 		Prompt fileName, "name of file"
 		Prompt path, "path for raw data", popup, PathList("*", ";", "")
+		IN2G_AgentNoDialog("display a scan")
 		DoPrompt "display a scan", range,fileName,path
 		if (V_flag)							// cancelled
 			return 0
@@ -611,24 +616,31 @@ Function specRead(fileName,scanNum,path)
 		case 0:							// no prompt needed
 			break
 		case 1:
+			IN2G_AgentNoDialog("read in a spec scan")
 			DoPrompt "read in a spec scan", fileName
 			break
 		case 2:
+			IN2G_AgentNoDialog("read in a spec scan")
 			DoPrompt "read in a spec scan", scanNum
 			break
 		case 3:
+			IN2G_AgentNoDialog("read in a spec scan")
 			DoPrompt "read in a spec scan", fileName, scanNum
 			break
 		case 4:
+			IN2G_AgentNoDialog("read in a spec scan")
 			DoPrompt "read in a spec scan", path
 			break
 		case 5:
+			IN2G_AgentNoDialog("read in a spec scan")
 			DoPrompt "read in a spec scan", fileName, path
 			break
 		case 6:
+			IN2G_AgentNoDialog("read in a spec scan")
 			DoPrompt "read in a spec scan", scanNum, path
 			break
 		default:							// just prompt for everything
+			IN2G_AgentNoDialog("read in a spec scan")
 			DoPrompt "read in a spec scan", fileName, scanNum, path
 			break
 	endswitch
@@ -1039,6 +1051,7 @@ Function specReadFromSline(fileVar,FilePosScan)
 		if (exists("root:Packages:spec:extraProcess")!=2)
 			Variable extra_process
 			Prompt extra_process,"do extra processing", popup, "false;true"
+			IN2G_AgentNoDialog("")
 			DoPrompt "",extra_process
 			Variable/G root:Packages:spec:extraProcess = extra_process - 1
 		endif
@@ -1941,6 +1954,7 @@ Function specInformation(scanNum)
 	if (scanNum<1 || numtype(scanNum))
 		scanNum=NumVarOrDefault("root:Packages:spec:lastScan", 1)
 		Prompt scanNum,"spec scan number"
+		IN2G_AgentNoDialog("give a scan number")
 		DoPrompt "give a scan number", scanNum
 		if (V_flag)											// cancelled after prompt
 			return 1
@@ -2013,6 +2027,7 @@ Function specInformation(scanNum)
 	Prompt PV1 "Front end EPICS PV's",popup, pvString_temp1__
 	Prompt PV2 "Station EPICS PV's",popup, pvString_temp2__
 	Prompt PV3 "Local EPICS PV's",popup, pvString_temp3__
+	IN2G_AgentNoDialog("pick")
 	DoPrompt "pick",misc,motor,PV1,PV2,PV3
 
 	sprintf str, "   for scan %d,   ",scanNum
@@ -2109,6 +2124,7 @@ Function List_spec_Scans(fileName,path,scanType)
 		if (strlen(scanType)<1)
 			scanType="all"
 		endif
+		IN2G_AgentNoDialog("list scan info from a file")
 		DoPrompt "list scan info from a file", fileName,path,scanType
 		if (V_flag)
 			return 1									// cancelled after prompt
@@ -2116,6 +2132,7 @@ Function List_spec_Scans(fileName,path,scanType)
 	endif
 	if (!cmpstr(scanType,"other"))
 		Prompt scanType, "enter a wild card type string to match"
+		IN2G_AgentNoDialog("scan type to find")
 		DoPrompt "scan type to find", scanType
 		if (V_flag)									// cancelled after prompt
 			return 1
@@ -2128,6 +2145,7 @@ Function List_spec_Scans(fileName,path,scanType)
 		Close fileVar
 	endif
 	if (strlen(S_fileName)<1)
+		IN2G_AgentNoDialog("spec data file")
 		Open /R/P=$path/M="spec data file"/D fileVar as fileName
 	endif
 	fileName = S_fileName
@@ -2241,6 +2259,7 @@ Function FTPdata(fileName)	// FTP data from a UNIX server to the local computer
 		Prompt user_name, "user name for FTP"
 		Prompt password, "password for FTP"
 		Prompt unixPath, "unix path to data for FTP"
+		IN2G_AgentNoDialog("info for FTP")
 		DoPrompt "info for FTP", fileName,user_name,password,unixPath
 		if (V_flag)														// cancelled the dialog
 			return 1
@@ -2260,6 +2279,7 @@ Function FTPdata(fileName)	// FTP data from a UNIX server to the local computer
 	endif
 
 	if (strlen(PathList("raw",";",""))<2)							// path 'raw' does not exist, create it
+		IN2G_AgentNoDialog("Select folder for symbolic path raw: create it with NewPath/O raw, <folder> instead")
 		NewPath raw
 	endif
 	FTPDownload /O/P=raw /S=1 /T=0 /U=userName /W=passwd /V=3 "ftp://"+u_path+fileName, fileName

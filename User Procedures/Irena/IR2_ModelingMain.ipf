@@ -861,7 +861,12 @@ Function IR2L_RecoverOldParameters()
 		DataExists = 1
 		string ReturnSolution = ""
 		Prompt ReturnSolution, "Select solution to recover", popup, ListOfSolutions + ";Start fresh"
-		DoPrompt "Previous solutions found, select one to recover", ReturnSolution
+		if(!IN2G_AgentSkipDialog("PROMPT", "Previous solutions found, select one to recover", "started fresh, nothing recovered"))
+			DoPrompt "Previous solutions found, select one to recover", ReturnSolution
+		else
+			ReturnSolution = "Start fresh"
+			V_Flag = 0
+		endif
 		if(V_Flag)
 			abort
 		endif
@@ -1924,7 +1929,7 @@ Function IR2L_Fitting(SkipDialogs)
 		IN2G_Abort("Genetic optimization cannot be used without fitting limits!")
 	endif
 
-	if(!SkipDialogs)
+	if(!SkipDialogs && !IN2G_AgentSkipDialog("PAUSE", "Check fitting parameters", "fit control dialog skipped, fitting with current parameters (same as SkipDialogs)"))
 		IR2L_CheckFittingParamsFnct()
 		PauseForUser IR2L_CheckFittingParams
 		if(UserCanceled)
@@ -2634,7 +2639,11 @@ Function IR2L_ReturnOneDataSetToFolder(whichDataSet, WaveNoteText, SkipDialogs, 
 	Prompt UsersComment, "Modify comment to be saved with these results"
 	Prompt ExportSeparateDistributions, "Export separately populations data", popup, "No;Yes;"
 	if(!SkipDialogs)
-		DoPrompt "Need input for saving data", UsersComment, ExportSeparateDistributions
+		if(!IN2G_AgentSkipDialog("PROMPT", "Need input for saving data", "kept default values"))
+			DoPrompt "Need input for saving data", UsersComment, ExportSeparateDistributions
+		else
+			V_Flag = 0
+		endif
 		if(V_Flag)
 			abort
 		endif
@@ -2642,6 +2651,7 @@ Function IR2L_ReturnOneDataSetToFolder(whichDataSet, WaveNoteText, SkipDialogs, 
 	string DataFolderNameL = "Modeling " + Secs2Date(DateTime, -2) + " " + Secs2Time(DateTime, 3)
 	if(useModelData) //these are model data, so the Folder is really "dirty" and not meaningful
 		Prompt DataFolderNameL, "Folder to save data to, it will be created if it is needed"
+		IN2G_AgentNoDialog("Input name for folder to save the model data to, the name will be cleaned up as needed")
 		DoPrompt "Input name for folder to save the model data to, the name will be cleaned up as needed", DataFolderNameL
 		if(V_Flag)
 			abort
@@ -2890,6 +2900,7 @@ Function IR2L_SaveResultsInWaves(SkipDialog)
 	endif
 	if(!SkipDialog)
 		Prompt NewFolderName, "Input folder name for Output waves"
+		IN2G_AgentNoDialog("Output folder Name")
 		DoPrompt "Output folder Name", NewFolderName
 	endif
 

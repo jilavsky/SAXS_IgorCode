@@ -155,6 +155,7 @@ Function/C IR1_Atomic_f_Xray(AtomType, Q, keV)
 		Prompt keV, "Energy of X-ray (keV)"
 		Prompt Q, "Length of Q, 2pi/d = 4*pi*sin(theta)/Lambda (1/Angstrom)"
 		Prompt AtomType, "symbol of atom", popup, symbs
+		IN2G_AgentNoDialog("pick atom, Q and Energy")
 		DoPrompt "pick atom, Q and Energy", AtomType, Q, keV
 		if(V_flag)
 			return cmplx(NaN, NaN)

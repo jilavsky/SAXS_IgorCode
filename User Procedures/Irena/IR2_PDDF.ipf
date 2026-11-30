@@ -1236,7 +1236,12 @@ static Function IR2Pr_RecoverOldParameters()
 		DataExists=1
 		string ReturnSolution=""
 		Prompt ReturnSolution, "Select solution to recover", popup,  ListOfSolutions+";Start fresh"
-		DoPrompt "Previous solutions found, select one to recover", ReturnSolution
+		if(!IN2G_AgentSkipDialog("PROMPT", "Previous solutions found, select one to recover", "started fresh, nothing recovered"))
+			DoPrompt "Previous solutions found, select one to recover", ReturnSolution
+		else
+			ReturnSolution = "Start fresh"
+			V_Flag = 0
+		endif
 		if (V_Flag)
 			abort
 		endif
@@ -1293,7 +1298,11 @@ static Function IR2Pr_SaveResultsToFldr()
 	string UsersComment="PDDF results using "+MethodRun +" from "+date()+"  "+time()
 	
 	Prompt UsersComment, "Modify comment to be included with these results"
-	DoPrompt "Copy data back to folder comment", UsersComment
+	if(!IN2G_AgentSkipDialog("PROMPT", "Copy data back to folder comment", "kept default values"))
+		DoPrompt "Copy data back to folder comment", UsersComment
+	else
+		V_Flag = 0
+	endif
 	if (V_Flag)
 		abort
 	endif
@@ -2192,6 +2201,7 @@ Function IR2Pr_SetExportGNOMoutFile()
 
 	setDataFolder root:Packages:Irena_PDDF
 	
+	IN2G_AgentNoDialog("Select path for saving GNOM output files" + " (create symbolic path GNOMOutputPath with NewPath/O GNOMOutputPath, <folder> instead)")
 	NewPath/O/Q/M="Select path for saving GNOM output files" GNOMOutputPath
 
 
@@ -2234,6 +2244,7 @@ Function IR2Pr_ExportGNOMoutFile()
 			elseif(V_Flag==2)
 				string FlNmL=FlNm
 				Prompt FlNmL, "Modify the name for output file"
+				IN2G_AgentNoDialog("Modify the name")
 				DoPrompt "Modify the name", FlNmL
 				if(V_Flag)
 					abort

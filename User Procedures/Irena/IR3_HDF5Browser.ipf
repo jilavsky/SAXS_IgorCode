@@ -252,6 +252,7 @@ Function IR3HB_OpenFile(side)
 	// Open /D never opens a file — it just returns the path in S_fileName ("" on
 	// cancel), so there is no debugger break when the user dismisses the dialog.
 	variable locFileRef
+	IN2G_AgentNoDialog("File dialog")
 	Open /D/F="HDF5 Files:.h5,.hdf5,.hdf,.h5xp,.h5xt;All Files:.*;"/R locFileRef
 	if (strlen(S_fileName) == 0)
 		SetDataFolder saveDF
@@ -1899,6 +1900,7 @@ static Function IR3HB_NewObjectAtSelected(side)
 	string label = SelectString(cmpstr(srcType, "HDF5") == 0, "data folder", "group")
 	string newName = ""
 	Prompt newName, "New " + label + " name:"
+	IN2G_AgentNoDialog("Create new " + label + " in " + parentPath)
 	DoPrompt "Create new " + label + " in " + parentPath, newName
 	if (V_Flag != 0)
 		return 0

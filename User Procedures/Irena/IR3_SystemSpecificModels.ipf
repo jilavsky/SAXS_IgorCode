@@ -2663,7 +2663,11 @@ static Function IR3S_SaveResultsToFolder(DoNotAskUser)
 	string UsersComment="Result from "+ModelSelected+" Model "+date()+"  "+time()
 	if(!DoNotAskUser)
 		Prompt UsersComment, "Modify comment to be saved with these results"
-		DoPrompt "Need input for saving data", UsersComment
+		if(!IN2G_AgentSkipDialog("PROMPT", "Need input for saving data", "kept default values"))
+			DoPrompt "Need input for saving data", UsersComment
+		else
+			V_Flag = 0
+		endif
 		if (V_Flag)
 			abort
 		endif
@@ -3131,7 +3135,12 @@ static Function IR3S_RecoverParameters()
 			DataExists=1
 			string ReturnSolution=""
 			Prompt ReturnSolution, "Select solution to recover", popup,  ListOfSolutions
-			DoPrompt "Previous solutions found, select one to recover", ReturnSolution
+			if(!IN2G_AgentSkipDialog("PROMPT", "Previous solutions found, select one to recover", "started fresh, nothing recovered"))
+				DoPrompt "Previous solutions found, select one to recover", ReturnSolution
+			else
+				ReturnSolution = "start from current state"
+				V_Flag = 0
+			endif
 			if (V_Flag)
 				abort
 			endif

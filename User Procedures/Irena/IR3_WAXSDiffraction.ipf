@@ -1892,7 +1892,11 @@ Function IR3W_MPF2PanelHookFunction(s)
 						IrenaUserComment=""
 					endif
 					Prompt UserComment, "Comment for dialogs?"
-					DoPrompt /Help="This comment will be useful in the future" "Add notes to the MPF2 folder?", UserComment
+					if(!IN2G_AgentSkipDialog("PROMPT", "Add notes to the MPF2 folder?", "kept default values"))
+						DoPrompt /Help="This comment will be useful in the future" "Add notes to the MPF2 folder?", UserComment
+					else
+						V_Flag = 0
+					endif
 					if(V_Flag)			
 					endif
 					IrenaUserComment = UserComment
@@ -2828,6 +2832,7 @@ Function IR3W_PDF4AddManually()
 	//Prompt NewCardNumber, "Enter new card number, e.g. 46-1212"
 	Prompt NewCardName, "Enter new card name, e.g. Corundum"
 	//Prompt NewCardNote, "Enter new card note, whatever you may need later"
+	IN2G_AgentNoDialog("Select to Modify existing card or Create new card?")
 	DoPrompt "Select to Modify existing card or Create new card? " OldCardName, NewCardName//, NewCardNote
 	if(V_Flag)
 		setDataFolder OldDf
@@ -2913,6 +2918,7 @@ Function IR3W_ImportAMSData()
  	NewDataFolder/O/S root:WAXS_PDF
 	//Get the file to read:
 	variable fileID
+	IN2G_AgentNoDialog("Find AMS file")
 	Open/D/A/T=".txt"/M="Find AMS file" fileID
 	String PathToFile = S_fileName
 	string MaterialName, tmpStr
@@ -2938,6 +2944,7 @@ Function IR3W_ImportAMSData()
 	NewCardNote = OtherInfo
 	Prompt OldCardName, "Select existing card to overwrite", popup, "---;"+IR3W_PDF4CreateListOfCards()
 	Prompt NewCardName, "Enter new card name, e.g. Corundum"
+	IN2G_AgentNoDialog("Overwrite existing card or Create new card?")
 	DoPrompt "Overwrite existing card or Create new card? " OldCardName, NewCardName//, NewCardNote
 	if(V_Flag)
 		KillWIndow/Z AMS_Input
@@ -3044,6 +3051,7 @@ Function IR3W_ImportPDF4xmlFile()
  	NewDataFolder/O/S root:WAXS_PDF
 	//Get the file to read:
 	variable fileID
+	IN2G_AgentNoDialog("Find xml file exported from PDF-4+ or PDF-5+ database")
 	Open/D/A/T=".xml"/M="Find xml file exported from PDF-4+ or PDF-5+ database" fileID
 	String PathToFile = S_fileName
 	if(strlen(PathToFile)<1)			//user cancelled
@@ -3073,6 +3081,7 @@ Function IR3W_ImportPDF4xmlFile()
 	NewCardNote ="JPCDSnumber:"+pdfNumber+";chemical_name:"+chemical_name+";chemical_formula:"+chemical_formula+";empirical_formula:"+empirical_formula+";"
 	Prompt OldCardName, "Select existing card to overwrite", popup, "---;"+IR3W_PDF4CreateListOfCards()
 	Prompt NewCardName, "Enter new card name, e.g. Corundum"
+	IN2G_AgentNoDialog("Overwrite existing card or Create new card?")
 	DoPrompt "Overwrite existing card or Create new card? " OldCardName, NewCardName//, NewCardNote
 	if(V_Flag)
 		KillWIndow/Z JCPDS_Input

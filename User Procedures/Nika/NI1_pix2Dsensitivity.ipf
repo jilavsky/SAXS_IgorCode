@@ -380,6 +380,7 @@ Function NI1_FloodButtonProc(ctrlName) : ButtonControl
 			endif
 		endif
 		//PathInfo/S Convert2Dto1DMaskPath
+		IN2G_AgentNoDialog("Select path to your data, FLOOD will be saved there too" + " (create symbolic path Convert2Dto1DFloodPath with NewPath/O Convert2Dto1DFloodPath, <folder> instead)")
 		NewPath/C/O/M="Select path to your data, FLOOD will be saved there too" Convert2Dto1DFloodPath
 		NI1_UpdateFloodListBox()
 	endif

@@ -3043,6 +3043,7 @@ Function IR3C_SelectDataPath(TopPanel)
 		endif
 	endif
 
+	IN2G_AgentNoDialog("Select path to data (create symbolic path " + CntrlPathName + " with NewPath/O " + CntrlPathName + ", <folder> instead)")
 	NewPath/M="Select path to data"/O $(CntrlPathName)
 	if(V_Flag != 0)
 		abort

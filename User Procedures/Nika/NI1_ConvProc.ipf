@@ -1789,6 +1789,7 @@ Function NI1A_ButtonProc(ctrlName) : ButtonControl
 
 	if(StringMatch(ctrlName, "CreateOutputPath"))
 		PathInfo/S Convert2Dto1DOutputPath
+		IN2G_AgentNoDialog("Select path to save your data" + " (create symbolic path Convert2Dto1DOutputPath with NewPath/O Convert2Dto1DOutputPath, <folder> instead)")
 		NewPath/C/O/M="Select path to save your data" Convert2Dto1DOutputPath
 	endif
 	if(StringMatch(ctrlName, "GetHelp"))
@@ -1797,6 +1798,7 @@ Function NI1A_ButtonProc(ctrlName) : ButtonControl
 	endif
 	if(StringMatch(ctrlName, "SelectMaskDarkPath"))
 		PathInfo/S Convert2Dto1DEmptyDarkPath
+		IN2G_AgentNoDialog("Select path to your Empty, Dark, and Mask data" + " (create symbolic path Convert2Dto1DEmptyDarkPath with NewPath/O Convert2Dto1DEmptyDarkPath, <folder> instead)")
 		NewPath/C/O/M="Select path to your Empty, Dark, and Mask data" Convert2Dto1DEmptyDarkPath
 		NI1A_UpdateEmptyDarkListBox()
 	endif
@@ -1924,6 +1926,7 @@ Function NI1A_ButtonProc(ctrlName) : ButtonControl
 			endif
 		endif
 		//PathInfo/S Convert2Dto1DDataPath
+		IN2G_AgentNoDialog("Select path to your data" + " (create symbolic path Convert2Dto1DDataPath with NewPath/O Convert2Dto1DDataPath, <folder> instead)")
 		NewPath/C/O/M="Select path to your data" Convert2Dto1DDataPath
 		PathInfo Convert2Dto1DDataPath
 		SVAR MainPathInfoStr = root:Packages:Convert2Dto1D:MainPathInfoStr
@@ -1943,6 +1946,7 @@ Function NI1A_ButtonProc(ctrlName) : ButtonControl
 			endif
 		endif
 		//PathInfo/S Convert2Dto1DMaskPath
+		IN2G_AgentNoDialog("Select path to your data" + " (create symbolic path Convert2Dto1DMaskPath with NewPath/O Convert2Dto1DMaskPath, <folder> instead)")
 		NewPath/C/O/M="Select path to your data" Convert2Dto1DMaskPath
 		NI1A_UpdateMainMaskListBox()
 		NI1M_UpdateMaskListBox()
@@ -2690,6 +2694,7 @@ Function NI1A_LoadManyDataSetsForConv()
 				newpanel/N=Entersequence_then_kill/K=1/W=(10, 10, 600, 600)
 				edit/K=1/HOST=Entersequence_then_kill/N=killme/W=(-11, 20, 599, 599) BSLframelistsequence.ld
 				//modifytable/w=Entersequence_then_kill#killme title(BSLframelistsequence)="Enter Frames to Sum",  title(Point)="Frame",autosize={0,0, -1,0,0}
+				IN2G_AgentNoDialog("PauseForUser Entersequence_then_kill")
 				pauseforuser Entersequence_then_kill, Entersequence_then_kill
 				for(u = currentframe; u < saxsframe + 1; u += sumsaxsframe)
 					currentframe       = u
@@ -3342,6 +3347,7 @@ Function NI1A_ExportDisplayedImage()
 	//string  SaveFileName=FileNameToLoad[0,25]+"_mod.tif"
 	string SaveFileName = FileNameToLoad + "_mod.tif"
 	Prompt SaveFileName, "Input file name for file to save"
+	IN2G_AgentNoDialog("Correct file name to use for saving this file")
 	DoPrompt "Correct file name to use for saving this file", SaveFileName
 	if(V_Flag)
 		abort
@@ -3397,6 +3403,7 @@ Function NI1A_SaveDisplayedImage()
 	string MakeImage = "no"
 	Prompt SaveFileName, "Input file name for file to save"
 	Prompt MakeImage, "Make Image?", popup, "no;yes;"
+	IN2G_AgentNoDialog("Saving this image")
 	DoPrompt "Saving this image", SaveFileName, precision, MakeImage
 	if(V_Flag)
 		abort
@@ -6050,6 +6057,7 @@ Function NI1A_SetupTransparentBeamstop()
 	//get redius in pixels from user through missing parameter dialog
 	variable BeamstopRadius = TranspBSRadius
 	Prompt BeamstopRadius, "Beamstop Radius [pixels] ?"
+	IN2G_AgentNoDialog("Semi transparent beamstop radius input dialog")
 	DoPrompt/HELP="Input semi transparent beamstop radius" "Semi transparent beamstop radius input dialog", BeamstopRadius
 	if(V_Flag)
 		abort
