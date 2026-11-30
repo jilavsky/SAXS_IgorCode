@@ -68,7 +68,7 @@ Function IRB1_ImpASCIIMainCheckVer()
 	DoWindow IRB1_ImportBioSAXSASCIIData
 	if(V_Flag)
 		if(!IR1_CheckPanelVersionNumber("IRB1_ImportBioSAXSASCIIData", IRB1_ImpBioSAXSASCIIVer))
-			V_flag = IN2G_Alert(1, "Import ASCII tool needa to be restarted to work properly. Restart now?", title="The Import ASCII panel was created by incorrect version of Irena ")
+			V_flag = IN2G_Alert(1, "Import ASCII tool needa to be restarted to work properly. Restart now?", title="The Import ASCII panel was created by incorrect version of Irena ", agentAnswer=1)
 			if(V_flag==1)
 				KillWIndow/Z IRB1_ImportBioSAXSASCIIData
 				IRB1_ImportASCII()
@@ -110,7 +110,7 @@ Function IRB1_DataManMainCheckVersion()
 	DoWindow IRB1_DataManipulationPanel
 	if(V_Flag)
 		if(!IR1_CheckPanelVersionNumber("IRB1_DataManipulationPanel", IRB1_DataManipulation))
-			V_flag = IN2G_Alert(1, "Data Manipulation tool needa to be restarted to work properly. Restart now?", title="The Data Manipulation panel was created by incorrect version of Irena ")
+			V_flag = IN2G_Alert(1, "Data Manipulation tool needa to be restarted to work properly. Restart now?", title="The Data Manipulation panel was created by incorrect version of Irena ", agentAnswer=1)
 			if(V_flag==1)
 				KillWIndow/Z IRB1_DataManipulationPanel
 				IRB1_DataManipulation()
@@ -150,7 +150,7 @@ Function IRB1_PDDFMainCheckVersion()
 	DoWindow IRB1_PDDFInterfacePanel
 	if(V_Flag)
 		if(!IR1_CheckPanelVersionNumber("IRB1_PDDFInterfacePanel", IRB1_PDDFInterfaceVersion))
-			V_flag = IN2G_Alert(1, "ATSAS tool needa to be restarted to work properly. Restart now?", title="The ATSAS panel was created by incorrect version of Irena ")
+			V_flag = IN2G_Alert(1, "ATSAS tool needa to be restarted to work properly. Restart now?", title="The ATSAS panel was created by incorrect version of Irena ", agentAnswer=1)
 			if(V_flag==1)
 				KillWIndow/Z IRB1_PDDFInterfacePanel
 				IRB1_PDDFInterfaceFunction()

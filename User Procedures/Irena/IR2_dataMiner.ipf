@@ -103,7 +103,7 @@ Function IR2M_MainCheckVersion()
 	DoWindow DataMiningTool
 	if(V_Flag)
 		if(!IR1_CheckPanelVersionNumber("DataMiningTool", IR2MversionNumber))
-			V_flag = IN2G_Alert(1, "Data mining needs to be restarted to work properly. Restart now?", title="The Data mining panel was created by incorrect version of Irena ")
+			V_flag = IN2G_Alert(1, "Data mining needs to be restarted to work properly. Restart now?", title="The Data mining panel was created by incorrect version of Irena ", agentAnswer=1)
 			if(V_flag == 1)
 				IR2M_GetDataMiner()
 			else //at least reinitialize the variables so we avoid major crashes...
@@ -151,7 +151,7 @@ Function IR3B_MainCheckVersion()
 	DoWindow IR3B_MetadataBrowserPanel
 	if(V_Flag)
 		if(!IR1_CheckPanelVersionNumber("IR3B_MetadataBrowserPanel", IR3BversionNumber))
-			V_flag = IN2G_Alert(1, "Metadata Browser may need to be restarted to work properly. Restart now?", title="The Metadata Browser panel was created by different version of Irena ")
+			V_flag = IN2G_Alert(1, "Metadata Browser may need to be restarted to work properly. Restart now?", title="The Metadata Browser panel was created by different version of Irena ", agentAnswer=1)
 			if(V_flag == 1)
 				KillWIndow/Z IR3B_MetadataBrowserPanel
 				IR3B_MetadataBrowser()

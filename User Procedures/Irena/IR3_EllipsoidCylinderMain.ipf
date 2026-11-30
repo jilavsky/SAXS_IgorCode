@@ -60,7 +60,7 @@ Function IR3F_MainCheckVersion()
 	DoWindow IR3F_CylinderModelsPanel
 	if(V_Flag)
 		if(!IR1_CheckPanelVersionNumber("IR3F_CylinderModelsPanel", IR3FversionNumber))
-			V_flag = IN2G_Alert(1, "CylinderModels needs to be restarted to work properly. Restart now?", title="The CylinderModels panel was created by incorrect version of Irena ")
+			V_flag = IN2G_Alert(1, "CylinderModels needs to be restarted to work properly. Restart now?", title="The CylinderModels panel was created by incorrect version of Irena ", agentAnswer=1)
 			if(V_flag==1)
 				KillWIndow/Z IR3F_CylinderModelsPanel
 				//KillWindow/Z IR3F_LogLogDataDisplay

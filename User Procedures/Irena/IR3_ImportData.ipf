@@ -81,7 +81,7 @@ Function IR3I_MainCheckVersion()
 	DoWindow IR3I_ImportData
 	if(V_Flag)
 		if(!IR1_CheckPanelVersionNumber("IR3I_ImportData", IR3IversionNumber))
-			V_flag = IN2G_Alert(1, "The combined import panel may need to be restarted. Restart now?", title="Panel version mismatch")
+			V_flag = IN2G_Alert(1, "The combined import panel may need to be restarted. Restart now?", title="Panel version mismatch", agentAnswer=1)
 			if(V_flag == 1)
 				IR3I_ImportDataMain()
 			else
@@ -945,6 +945,7 @@ Function IR3I_ProcessImpWaves(selectedFile)
 	variable GenError          = 0
 
 	if(!SkipLines) //lines automatically skipped, so the header may make sense, add to header...
+		IN2G_AgentRequireFile("ImportDataPath", selectedFile, what="data file to import")
 		Open/R/P=ImportDataPath refNum as selectedFile
 		HeaderFromData = ""
 		variable j
@@ -1103,6 +1104,9 @@ Function IR3I_ProcessImpWaves(selectedFile)
 	if(ImportSMRdata)
 		if(SlitLength < 0.0001)
 			//SLit length not set, we need tyo get that set by user...
+			if(IN2G_AgentMode())
+				IN2G_Abort("Slit smeared data need a slit length: set root:Packages:ImportData:SlitLength [1/A] and import again")
+			endif
 			variable SlitLengthLocal
 			Prompt SlitLengthLocal, "Bad slit length found, need correct value in [1/A]"
 			DoPrompt "Missing Slit length input needed", SlitLengthLocal
@@ -1399,7 +1403,7 @@ Function IR3I_SaveTempWaves(newQName, newIntName, newEName, newQEName)
 
 	if(WaveExists(testI) || WaveExists(testQ) || WaveExists(testE) || WaveExists(testQE))
 		if(!AutomaticallyOverwrite)
-			Variable V_flag = IN2G_Alert(1, "The data of this name : " + newIntName + " , " + newQName + " , " + newEName + " , or " + newQEName + "  exist. DO you want to overwrite them?")
+			Variable V_flag = IN2G_Alert(1, "The data of this name : " + newIntName + " , " + newQName + " , " + newEName + " , or " + newQEName + "  exist. DO you want to overwrite them?", agentAnswer=2)	//agent: keep old data; set AutomaticallyOverwrite=1 to replace
 			if(V_Flag == 2)
 				return 1
 			endif
@@ -1475,6 +1479,7 @@ Function IR3I_CountHeaderLines(pathName, fileName)
  
 	variable refNum = 0
 
+	IN2G_AgentRequireFile(pathName, fileName, what="data file to import")
 	Open/R/P=$pathName refNum as fileName
 	if(refNum == 0)
 		return -1 // File was not opened. Probably bad file name.
@@ -1783,9 +1788,13 @@ End
 // Prompt user to select the folder containing data files and update DataPathName.
 Function IR3I_SelectDataPath()
 
-	NewPath/M="Select path to data to be imported"/O ImportDataPath
-	if(V_Flag != 0)
-		abort
+	if(IN2G_AgentMode())		//agent mode: no folder dialog, use ImportDataPath created with NewPath
+		IN2G_AgentRequirePath("ImportDataPath", what="folder with files to import")
+	else
+		NewPath/M="Select path to data to be imported"/O ImportDataPath
+		if(V_Flag != 0)
+			abort
+		endif
 	endif
 	PathInfo ImportDataPath
 	SVAR DataPathName = root:Packages:ImportData:DataPathName
@@ -1948,7 +1957,7 @@ Function IR3I_CheckProc(ctrlName, checked) : CheckBoxControl
 			if(UseIndra2Names)
 				ImportSMRdata = 1
 			endif
-			Variable V_flag = IN2G_Alert(1, "Do you really want to slit smear imported data?", title="Just checking...")
+			Variable V_flag = IN2G_Alert(1, "Do you really want to slit smear imported data?", title="Just checking...", agentAnswer=1)
 			if(V_Flag > 1)
 				ImportSMRdata = 0
 				SetVariable SlitLength, disable=1
@@ -2447,6 +2456,7 @@ Function IR3I_ProcessImpWaves2(selectedFile)
 	variable GenError          = 0
 
 	if(!SkipLines) //lines automatically skipped, so the header may make sense, add to header...
+		IN2G_AgentRequireFile("ImportDataPath", selectedFile, what="data file to import")
 		Open/R/P=ImportDataPath refNum as selectedFile
 		HeaderFromData = ""
 		variable j
@@ -2649,7 +2659,7 @@ Function IR3I_NexusOpenHdf5File(PathName)
 		return 0
 	endif
 	if(NumSelFiles > 1)
-		Variable V_flag = IN2G_Alert(2, "You have selected multiple files, do you want to open the first one [Yes], all [No], or cancel?", title="Choose what to do:")
+		Variable V_flag = IN2G_Alert(2, "You have selected multiple files, do you want to open the first one [Yes], all [No], or cancel?", title="Choose what to do:", agentAnswer=1)
 		if(V_Flag == 0)
 			return 0
 		elseif(V_Flag == 2)

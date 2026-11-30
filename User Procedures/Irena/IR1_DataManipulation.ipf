@@ -113,7 +113,7 @@ Function IR1D_MainCheckVersion()
 	DoWindow IR1D_DataManipulationPanel
 	if(V_Flag)
 		if(!IR1_CheckPanelVersionNumber("IR1D_DataManipulationPanel", IR1DversionNumber))
-			V_flag = IN2G_Alert(1, "Data manipulation may need to be restarted to work properly. Restart now?", title="The Data manipulation panel was created by incorrect version of Irena ")
+			V_flag = IN2G_Alert(1, "Data manipulation may need to be restarted to work properly. Restart now?", title="The Data manipulation panel was created by incorrect version of Irena ", agentAnswer=1)
 			if(V_flag == 1)
 				IR1D_DataManipulation()
 			else //at least reinitialize the variables so we avoid major crashes...
@@ -2822,7 +2822,7 @@ Function IR3M_MainCheckVersion()
 	DoWindow DataManipulationII
 	if(V_Flag)
 		if(!IR1_CheckPanelVersionNumber("DataManipulationII", IR3MversionNumber))
-			V_flag = IN2G_Alert(1, "Data Manipulation II may need to be restarted to work properly. Restart now?", title="The Data Manipulation II panel was created by incorrect version of Irena ")
+			V_flag = IN2G_Alert(1, "Data Manipulation II may need to be restarted to work properly. Restart now?", title="The Data Manipulation II panel was created by incorrect version of Irena ", agentAnswer=1)
 			if(V_flag == 1)
 				IR3M_DataManipulationII()
 			else //at least reinitialize the variables so we avoid major crashes...

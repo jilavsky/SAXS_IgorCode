@@ -125,7 +125,7 @@ Function IR3T_MainCheckVersion()
 	DoWindow TwoPhaseSystems
 	if(V_Flag)
 		if(!IR1_CheckPanelVersionNumber("TwoPhaseSystems", IR3TTwoPhaseVersionNumber))
-			V_flag = IN2G_Alert(1, "Two Phase 3D modeling tool may need to be restarted to work properly. Restart now?", title="The Two Phase 3D modeling panel was created by incorrect version of Irena ")
+			V_flag = IN2G_Alert(1, "Two Phase 3D modeling tool may need to be restarted to work properly. Restart now?", title="The Two Phase 3D modeling panel was created by incorrect version of Irena ", agentAnswer=1)
 			if(V_flag==1)
 				DoWindow/K TwoPhaseSystems
  				IR3T_TwoPhaseSystem()
@@ -142,7 +142,7 @@ Function IR3P_MainCheckVersion()
 	DoWindow POVPDBPanel
 	if(V_Flag)
 		if(!IR1_CheckPanelVersionNumber("POVPDBPanel", IR3TPOVPDBVersionNumber))
-			V_flag = IN2G_Alert(1, "POV/PDB panel may need to be restarted to work properly. Restart now?", title="The POV/PDB panel was created by incorrect version of Irena ")
+			V_flag = IN2G_Alert(1, "POV/PDB panel may need to be restarted to work properly. Restart now?", title="The POV/PDB panel was created by incorrect version of Irena ", agentAnswer=1)
 			if(V_flag==1)
 				DoWindow/K POVPDBPanel
  				IR3P_ImportPOVPDB()
@@ -159,7 +159,7 @@ Function IR3A_MainCheckVersion()
 	DoWindow FractalAggregatePanel
 	if(V_Flag)
 		if(!IR1_CheckPanelVersionNumber("FractalAggregatePanel", IR3AMassFrAggVersionNumber))
-			V_flag = IN2G_Alert(1, "Mass Fractal Aggregate may need to be restarted to work properly. Restart now?", title="The Mass Fractal Aggregate panel was created by incorrect version of Irena ")
+			V_flag = IN2G_Alert(1, "Mass Fractal Aggregate may need to be restarted to work properly. Restart now?", title="The Mass Fractal Aggregate panel was created by incorrect version of Irena ", agentAnswer=1)
 			if(V_flag==1)
 				DoWindow/K FractalAggregatePanel
  				IR3A_MassFractalAggregate()

@@ -126,7 +126,7 @@ Function IN3S_SaPlateCheckVersion()
 	DoWindow SamplePlateSetup
 	if(V_Flag)
 		if(!IN3_CheckPanelVersionNumber("SamplePlateSetup", IN3_SamplePlateSetupVersion))
-			V_flag = IN2G_Alert(1, "Sample Plate setup needs to be restarted to work properly. Restart now?", title="The Sample Plate setup panel was created by incorrect version of Indra ")
+			V_flag = IN2G_Alert(1, "Sample Plate setup needs to be restarted to work properly. Restart now?", title="The Sample Plate setup panel was created by incorrect version of Indra ", agentAnswer=1)
 			if(V_flag==1)
  				KillWIndow/Z SamplePlateSetup
 				IN3S_SampleSetupMain()

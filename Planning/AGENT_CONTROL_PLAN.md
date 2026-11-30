@@ -182,9 +182,28 @@ Compilation Error" dialog, unlike `compile_procedures`.
       `AgentSupportTests.ipf`). 3 DoAlerts inside Macro/Proc left as is
       (`DWS_GeneralGraph.ipf:891`, `IR1_PlottingToolI.ipf:2820`, `IR2_PlotingToolII.ipf:1177`).
       Decision (Jan): keep `V_flag = IN2G_Alert(…)` so the existing `if(V_flag…)` logic is untouched.
-- [ ] **Phase C — priority paths, per site**: IN4 reduction (blank/sample file guards,
-      DoPrompts), IR3 import, Unified (PauseForUser `IR1A_CheckFittingParams`, GetRTStackInfo
-      check), Sizes. Choose `agentAnswer` for yes/no sites on these paths. Run T0–T6. ~2–3 days.
+- [x] **Phase C — priority paths, per site** (2026-11-30, `IN2_AgentSupport` 1.01 adds
+      `IN2G_AgentNote`):
+      - All 42 panel-version "Restart now?" questions: `agentAnswer=1` (rebuilds the panel).
+        Both "multiple files selected, open first?" questions: `agentAnswer=1`.
+      - IN4: `IN4_SetupPathAndGetListOfFiles` uses an existing `Indra4DataPath` (abort if
+        missing); missing USAXS/blank file in `IN4_ImportRawUSAXS` aborts instead of opening the
+        Open File dialog (the empty name from `IN4_FixDataFileName` was the cause); skipped
+        USAXS/SAXS/WAXS samples and unsupported raw files (FX4) are reported with AGENT_NOTE.
+      - IR3 import: slit-length DoPrompt aborts with "set SlitLength"; overwrite question
+        `agentAnswer=2`; `IR3I_SelectDataPath` uses an existing `ImportDataPath`; file guards
+        before `Open/R`; slit-smear confirmation `agentAnswer=1`.
+      - Unified: fit-control PauseForUser skipped; comment and model-folder prompts use the
+        defaults; "recover previous solution" starts fresh (log lists the solutions); text
+        export, XLS export and move/swap levels abort in agent mode.
+      - Sizes: comment prompt skipped; "recover previous solution" starts fresh.
+      - NXcanSAS export: `GetFileFolderInfo/Q/Z=1` on the export folder (no folder dialog).
+      - Tested in agent mode (no dialogs): T2 IN4 import mode + missing sample → AGENT_NOTE;
+        T3 missing blank (recalc mode) → AGENT_ABORT; `IN4_SetupPathAndGetListOfFiles` with and
+        without the path; T6 Sizes MaxEnt fit, save with comment prompt, reload with recover
+        prompt → both AGENT_SKIPPED_PROMPT, `SizesVolumeDistribution_0` saved.
+      - The confidence-evaluation overwrite question (`IR1_UnifiedFitFncts.ipf` ~5169) stays
+        unanswered: it aborts with instructions; set `ConfEvAutoOverwrite=1` or preset an answer.
 - [ ] **Phase D — remaining DoPrompts / PauseForUser / file guards**, by package
       (rest of Irena, then Nika). ~1 week, can be done as needed.
 - [ ] Update the L0 skill with the agent protocol (section 3) and the known blockers that are
@@ -214,6 +233,15 @@ small test experiment for the checklist above.
 - Cosmetic: IN4 `USAXS_DSM_data` legend colors do not match the traces.
 - Git tracks `Irena/IR2_dataMiner.ipf`, the file on disk is `IR2_DataMiner.ipf` (case only;
   invisible on macOS, would matter on a case-sensitive file system).
+- `IR1_UnifiedFitFncts.ipf` ~5169 (confidence evaluation): `if(!V_Flag) abort` after a Yes/No
+  question never aborts (No = 2), so "No" overwrites as well. Should be `if(V_Flag != 1)`.
+- `IR3_ImportData.ipf` ~2662 and `IRNI_NexusSupport.ipf` ~569: "open first / all / cancel"
+  tests `V_Flag == 0` for Cancel, but Cancel returns 3, so Cancel opens the first file.
+- IN4 import mode creates an empty `root:USAXS:<sample>` folder for a sample whose file is
+  missing.
+- Note for agents: a silent Abort comes back from `call_function` sometimes as `NaN` without
+  an error, sometimes with `isError=true` (seen for `IN4_ProcessSelectedData`). Always check the
+  history for `AGENT_ABORT`.
 - Dead files that no longer compile on their own: `IN2_SpecInput.ipf`, `IonChamber3.1.ipf`,
   `DWS_GeneralGraph*.ipf`, `mar345.ipf` (see section 5). Candidates for removal.
 

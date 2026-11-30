@@ -48,7 +48,7 @@ Function IN4_MainPanelCheckVersion()
 	DoWindow USAXSDataReduction
 	if(V_Flag)
 		if(!IN3_CheckPanelVersionNumber("IN4_DataReductionPanel", IN4_mainPanelVersion))
-			V_flag = IN2G_Alert(1, "Indra4 needs to be restarted to work properly. Restart now?", title="Indra4 main panel was created by incorrect version of Indra ")
+			V_flag = IN2G_Alert(1, "Indra4 needs to be restarted to work properly. Restart now?", title="Indra4 main panel was created by incorrect version of Indra ", agentAnswer=1)
 			if(V_flag == 1)
 				KillWIndow/Z IN4_DataReductionPanel
 				IN4_Main()

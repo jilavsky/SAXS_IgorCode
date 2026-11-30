@@ -45,7 +45,7 @@ Function IR2D_DWSMainCheckVersion()
 	DoWindow IR2D_DWSGraphPanel
 	if(V_Flag)
 		if(!IR1_CheckPanelVersionNumber("IR2D_DWSGraphPanel", IR1D_DWSversionNumber))
-			V_flag = IN2G_Alert(1, "Plotting tool II may need to be restarted to work properly. Restart now?", title="The Plotting tool II panel was created by incorrect version of Irena ")
+			V_flag = IN2G_Alert(1, "Plotting tool II may need to be restarted to work properly. Restart now?", title="The Plotting tool II panel was created by incorrect version of Irena ", agentAnswer=1)
 			if(V_flag==1)
 				IR2D_DWSPlotToolMain()
 			else		//at least reinitialize the variables so we avoid major crashes...

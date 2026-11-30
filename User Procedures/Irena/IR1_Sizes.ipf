@@ -183,7 +183,7 @@ Function IR1R_MainCheckVersion()
 	DoWindow IR1R_SizesInputPanel
 	if(V_Flag)
 		if(!IR1_CheckPanelVersionNumber("IR1R_SizesInputPanel", IR1RSversionNumber))
-			V_flag = IN2G_Alert(1, "Size distribution may need to be restarted to work properly. Restart now?", title="The Size distribution panel was created by incorrect version of Irena ")
+			V_flag = IN2G_Alert(1, "Size distribution may need to be restarted to work properly. Restart now?", title="The Size distribution panel was created by incorrect version of Irena ", agentAnswer=1)
 			if(V_flag==1)
 				IR1R_Sizes()
 			else		//at least reinitialize the variables so we avoid major crashes...
@@ -1195,9 +1195,13 @@ Function IR1R_RecoverOldParameters()
 		DataExists=1
 		string ReturnSolution=""
 		Prompt ReturnSolution, "Select solution to recover", popup,  ListOfSolutions
-		DoPrompt "Previous solutions found", ReturnSolution
-		if (V_Flag)
-			abort
+		if(IN2G_AgentSkipDialog("PROMPT", "Previous solutions found", "started fresh, nothing recovered; saved solutions: " + ListOfSolutions))
+			ReturnSolution = "start fresh"
+		else
+			DoPrompt "Previous solutions found", ReturnSolution
+			if (V_Flag)
+				abort
+			endif
 		endif
 	else
 		return 0
@@ -2425,7 +2429,7 @@ static  Function IR1R_ReturnFitBack(ctrlName)			//copies data back to folder wit
 	setDataFolder root:Packages:Sizes
 	string UsersComment
 	UsersComment="Result from Sizes method: "+MethodRun+"  "+date()+"  "+time()
-	if(cmpstr(ctrlName,"SaveDataNoQuestions")!=0)
+	if(cmpstr(ctrlName,"SaveDataNoQuestions")!=0 && !IN2G_AgentSkipDialog("PROMPT", "Sizes input for comment", "used default comment: " + UsersComment))
 		Prompt UsersComment, "Modify comment to be saved with these results"
 		DoPrompt "Sizes input for comment", UsersComment
 		if (V_Flag)

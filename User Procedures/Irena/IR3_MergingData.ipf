@@ -73,7 +73,7 @@ Function IR3D_MainCheckVersion()
 	DoWindow IR3D_DataMergePanel
 	if(V_Flag)
 		if(!IR1_CheckPanelVersionNumber("IR3D_DataMergePanel", IR3DversionNumber))
-			V_flag = IN2G_Alert(1, "Data Merging may need to be restarted to work properly. Restart now?", title="The Data Merging panel was created by incorrect version of Irena ")
+			V_flag = IN2G_Alert(1, "Data Merging may need to be restarted to work properly. Restart now?", title="The Data Merging panel was created by incorrect version of Irena ", agentAnswer=1)
 			if(V_flag == 1)
 				KillWIndow/Z IR3D_DataMergePanel
 				IR3D_DataMerging()

@@ -2,7 +2,7 @@
 #pragma rtGlobals=3
 #pragma DefaultTab={3,20,4}
 #pragma IgorVersion=9.04
-#pragma version=1.00
+#pragma version=1.01
 #pragma ModuleName=IN2AgentSupport
 
 //*************************************************************************\
@@ -14,6 +14,7 @@
 //version history
 //1.00 2026-11-30 first version. Agent mode for driving Irena / Nika / Indra from AI agents
 //     through the Igor Pro MCP server. See Planning/AGENT_CONTROL_PLAN.md.
+//1.01 2026-11-30 added IN2G_AgentNote.
 
 //=======================================================================================
 // Agent mode — what and why
@@ -35,6 +36,7 @@
 //   IN2G_Alert(type, msg [,title, agentAnswer])   replaces DoAlert, returns 1/2/3 like V_flag
 //   IN2G_Abort(msg)                    replaces Abort "msg"
 //   IN2G_AgentSkipDialog(kind, title, note)       guard for DoPrompt / PauseForUser sites
+//   IN2G_AgentNote(title, msg)         log something the code handles silently (agent mode only)
 //   IN2G_AgentRequireFile(pathName, fileName [,what])  guard before file opens
 //   IN2G_AgentRequirePath(pathName [,what])        guard before NewPath/folder pickers
 //   IN2G_AgentPresetAnswer(matchStr, answer)       pre-answer yes/no questions
@@ -171,6 +173,17 @@ Function IN2G_AgentSkipDialog(kind, title, note)
 	endif
 	IN2AgentSupport#AddMessage("SKIPPED_" + UpperStr(kind), IN2AgentSupport#CallerLocation(), title, note, "")
 	return 1
+End
+
+// Tells the agent about something the code handles silently (e.g. a sample skipped because
+// its file is missing). Agent mode: logs AGENT_NOTE. Normal mode: does nothing, so humans
+// see exactly what they saw before.
+Function IN2G_AgentNote(title, msg)
+	String title, msg
+
+	if(IN2G_AgentMode())
+		IN2AgentSupport#AddMessage("NOTE", IN2AgentSupport#CallerLocation(), title, msg, "")
+	endif
 End
 
 // Guard before HDF5OpenFile / LoadWave / ImageLoad / Open when the file name came from a
@@ -321,7 +334,8 @@ Function/S IN2G_AgentHelp()
 	s += "3. IN2G_AgentMessages(clear=1) returns and clears the log. IN2G_AgentStatus() gives counts.\n"
 	s += "4. Yes/No questions use a safe default chosen by the code, or abort when there is none. "
 	s += "To give a different answer, IN2G_AgentPresetAnswer(\"*words from question*\", 1=Yes/2=No/3=Cancel), then call again.\n"
-	s += "5. AGENT_SKIPPED_PROMPT means a DoPrompt was skipped and current values were used; set the package globals first.\n"
+	s += "5. AGENT_SKIPPED_PROMPT means a DoPrompt was skipped and current values were used; set the package globals first. "
+	s += "AGENT_NOTE reports something handled silently, e.g. a sample skipped because its file is missing.\n"
 	s += "6. IN2G_SetAgentMode(0) at the end restores dialogs and debugger settings. Agent mode is never saved in the experiment file.\n"
 	return s
 End

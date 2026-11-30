@@ -70,7 +70,7 @@ Function IR3HB_HDF5Browser()
 	DoWindow $IR3HB_PanelName
 	if (V_Flag)
 		if (!IR1_CheckPanelVersionNumber(IR3HB_PanelName, IR3HB_PanelVersion))
-			V_flag = IN2G_Alert(1, "Panel was created by a different version. Restart now?", title="HDF5 Browser version mismatch")
+			V_flag = IN2G_Alert(1, "Panel was created by a different version. Restart now?", title="HDF5 Browser version mismatch", agentAnswer=1)
 			if (V_Flag == 1)
 				KillWindow /Z $IR3HB_PanelName
 			else

@@ -69,7 +69,7 @@ Function IR2R_MainCheckVersion()
 	DoWindow IR2R_ReflSimpleToolMainPanel
 	if(V_Flag)
 		if(!IR1_CheckPanelVersionNumber("IR2R_ReflSimpleToolMainPanel", IR2RversionNumber))
-			V_flag = IN2G_Alert(1, "Reflectivity may need to be restarted to work properly. Restart now?", title="The Reflectivity panel was created by incorrect version of Irena ")
+			V_flag = IN2G_Alert(1, "Reflectivity may need to be restarted to work properly. Restart now?", title="The Reflectivity panel was created by incorrect version of Irena ", agentAnswer=1)
 			if(V_flag==1)
 				IR2R_ReflectivitySimpleToolMain()
 			else		//at least reinitialize the variables so we avoid major crashes...

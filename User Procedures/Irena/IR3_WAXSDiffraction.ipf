@@ -42,7 +42,7 @@ Function IR3W_MainCheckVersion()
 	DoWindow IR3W_WAXSPanel
 	if(V_Flag)
 		if(!IR1_CheckPanelVersionNumber("IR3W_WAXSPanel", IR3WversionNumber))
-			V_flag = IN2G_Alert(1, "WAXS tool may need to be restarted to work properly. Restart now?", title="The WAXS panel was created by incorrect version of Irena ")
+			V_flag = IN2G_Alert(1, "WAXS tool may need to be restarted to work properly. Restart now?", title="The WAXS panel was created by incorrect version of Irena ", agentAnswer=1)
 			if(V_flag==1)
 				KillWIndow/Z IR3W_WAXSPanel
 				IR3W_WAXS()

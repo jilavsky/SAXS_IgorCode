@@ -89,7 +89,7 @@ Function IR1P_MainCheckVersion()
 	DoWindow IR1P_ControlPanel
 	if(V_Flag)
 		if(!IR1_CheckPanelVersionNumber("IR1P_ControlPanel", IR1PversionNumber))
-			V_flag = IN2G_Alert(1, "Plotting tool may need to be restarted to work properly. Restart now?", title="The plotting tool I panel was created by incorrect version of Irena ")
+			V_flag = IN2G_Alert(1, "Plotting tool may need to be restarted to work properly. Restart now?", title="The plotting tool I panel was created by incorrect version of Irena ", agentAnswer=1)
 			if(V_flag==1)
 				//Execute/P("IR1P_GeneralPlotTool()")
 				IR1P_GeneralPlotTool()

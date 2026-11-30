@@ -83,7 +83,7 @@ Function IR2S_MainCheckVersion()
 	DoWindow IR2S_ScriptingToolPnl
 	if(V_Flag)
 		if(!IR1_CheckPanelVersionNumber("IR2S_ScriptingToolPnl", IR2SversionNumber))
-			V_flag = IN2G_Alert(1, "Scripting tool may need to be restarted to work properly. Restart now?", title="The Scripting tool panel was created by incorrect version of Irena ")
+			V_flag = IN2G_Alert(1, "Scripting tool may need to be restarted to work properly. Restart now?", title="The Scripting tool panel was created by incorrect version of Irena ", agentAnswer=1)
 			if(V_flag==1)
 				KillWIndow/Z IR2S_ScriptingToolPnl
 				IR2S_ScriptingTool()

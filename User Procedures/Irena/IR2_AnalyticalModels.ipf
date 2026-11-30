@@ -76,7 +76,7 @@ Function IR2H_MainCheckVersion()
 	DoWindow IR2H_ControlPanel
 	if(V_Flag)
 		if(!IR1_CheckPanelVersionNumber("IR2H_ControlPanel", IR2HversionNumber))
-			V_flag = IN2G_Alert(1, "Analytical models may need to be restarted to work properly. Restart now?", title="The Analytical models panel was created by incorrect version of Irena ")
+			V_flag = IN2G_Alert(1, "Analytical models may need to be restarted to work properly. Restart now?", title="The Analytical models panel was created by incorrect version of Irena ", agentAnswer=1)
 			if(V_flag==1)
  				IR2H_GelsMainFnct()
 			else		//at least reinitialize the variables so we avoid major crashes...

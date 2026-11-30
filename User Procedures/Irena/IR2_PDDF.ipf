@@ -78,7 +78,7 @@ Function IR2Pr_MainCheckVersion()
 	DoWindow IR2Pr_ControlPanel
 	if(V_Flag)
 		if(!IR1_CheckPanelVersionNumber("IR2Pr_ControlPanel", IR2PrversionNumber))
-			V_flag = IN2G_Alert(1, "Pair distance dist. may need to be restarted to work properly. Restart now?", title="The Pair distance dist. panel was created by incorrect version of Irena ")
+			V_flag = IN2G_Alert(1, "Pair distance dist. may need to be restarted to work properly. Restart now?", title="The Pair distance dist. panel was created by incorrect version of Irena ", agentAnswer=1)
 			if(V_flag==1)
 				IR2Pr_MainPDDF()
 			else		//at least reinitialize the variables so we avoid major crashes...

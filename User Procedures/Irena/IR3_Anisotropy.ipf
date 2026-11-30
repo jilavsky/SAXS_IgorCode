@@ -37,7 +37,7 @@ Function IR3N_MainCheckVersion()
 	DoWindow TwoPhaseSystems
 	if(V_Flag)
 		if(!IR1_CheckPanelVersionNumber("AnisotropicSystemsPanel", IR3NAnisSystemVersionNumber))
-			V_flag = IN2G_Alert(1, "Anisotropic Systems tool may need to be restarted to work properly. Restart now?", title="The Anisotropy analysis panel was created by incorrect version of Irena ")
+			V_flag = IN2G_Alert(1, "Anisotropic Systems tool may need to be restarted to work properly. Restart now?", title="The Anisotropy analysis panel was created by incorrect version of Irena ", agentAnswer=1)
 			if(V_flag == 1)
 				DoWindow/K AnisotropicSystemsPanel
 				IR3N_AnisotropicSystems()

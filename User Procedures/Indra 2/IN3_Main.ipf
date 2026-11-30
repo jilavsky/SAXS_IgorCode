@@ -654,7 +654,7 @@ Function IN3_USAXSDataRedCheckVersion()
 	DoWindow USAXSDataReduction
 	if(V_Flag)
 		if(!IN3_CheckPanelVersionNumber("USAXSDataReduction", IN3_NewReduceDataMainVersionNum))
-			V_flag = IN2G_Alert(1, "USAXS Data Reduction needs to be restarted to work properly. Restart now?", title="The USAXS Data Reduction  panel was created by incorrect version of Indra ")
+			V_flag = IN2G_Alert(1, "USAXS Data Reduction needs to be restarted to work properly. Restart now?", title="The USAXS Data Reduction  panel was created by incorrect version of Indra ", agentAnswer=1)
 			if(V_flag == 1)
 				DoWindow/K USAXSDataReduction
 				//IN3_Main()

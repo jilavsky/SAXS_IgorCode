@@ -67,7 +67,7 @@ Function NIBC_MainCheckVersion()
 	DoWindow NI1_CreateBmCntrFieldPanel
 	if(V_Flag)
 		if(!NI1_CheckPanelVersionNumber("NI1_CreateBmCntrFieldPanel", NI1BCversionNumber))
-			V_flag = IN2G_Alert(1, "Beamcenter tool may need to be restarted to work properly. Restart now?", title="The Beam center panel was created by incorrect version of Nika ")
+			V_flag = IN2G_Alert(1, "Beamcenter tool may need to be restarted to work properly. Restart now?", title="The Beam center panel was created by incorrect version of Nika ", agentAnswer=1)
 			if(V_flag == 1)
 				KillWIndow/Z NI1_CreateBmCntrFieldPanel
 				NI1_CreateBmCntrFile()

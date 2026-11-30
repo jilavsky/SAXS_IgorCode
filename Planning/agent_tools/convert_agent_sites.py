@@ -202,13 +202,49 @@ def fix_vflag(path: Path, write: bool, report: dict) -> None:
         path.write_bytes("".join(lines).encode("latin-1"))
 
 
+QUESTION_CALL = re.compile(r"^(?P<head>[ \t]*(?:Variable )?V_flag = IN2G_Alert\([12],.*)\)$")
+
+
+def set_agent_answer(path: Path, pattern: re.Pattern, answer: int, write: bool, report: dict) -> None:
+    """Append agentAnswer=<answer> to IN2G_Alert questions whose line matches pattern."""
+    lines = LINE_SPLIT.findall(path.read_bytes().decode("latin-1"))
+    changed = False
+    for idx, full in enumerate(lines):
+        body = full.rstrip("\r\n")
+        eol = full[len(body) :]
+        code, tail = split_comment(body)
+        m = QUESTION_CALL.match(code)
+        if not m or "agentAnswer=" in code or not pattern.search(code):
+            continue
+        lines[idx] = f"{m.group('head')}, agentAnswer={answer}){tail}{eol}"
+        report["answered"].append(f"{path.relative_to(path.parents[2])}:{idx + 1}")
+        changed = True
+    if changed and write:
+        path.write_bytes("".join(lines).encode("latin-1"))
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--write", action="store_true", help="rewrite files (default: dry run)")
     parser.add_argument("--root", default="User Procedures", help="User Procedures folder")
+    parser.add_argument(
+        "--answer", nargs=2, metavar=("REGEX", "N"),
+        help="only add agentAnswer=N to IN2G_Alert questions whose line matches REGEX",
+    )
     args = parser.parse_args()
-    root = Path(args.root)
-    report = {"abort": 0, "doalert": 0, "question": 0, "skipped": [], "files": [], "declared": []}
+    root = Path(args.root).resolve()
+    report = {"abort": 0, "doalert": 0, "question": 0, "skipped": [], "files": [], "declared": [],
+              "answered": []}
+    if args.answer:
+        pattern, answer = re.compile(args.answer[0]), int(args.answer[1])
+        for pkg in PACKAGES:
+            for path in sorted((root / pkg).rglob("*.ipf")):
+                if path.name not in SKIP_FILES:
+                    set_agent_answer(path, pattern, answer, args.write, report)
+        print(f"agentAnswer={answer} {'added' if args.write else 'to add'}: {len(report['answered'])}")
+        for s in report["answered"]:
+            print("  ", s)
+        return 0
     for pkg in PACKAGES:
         for path in sorted((root / pkg).rglob("*.ipf")):
             if path.name not in SKIP_FILES:

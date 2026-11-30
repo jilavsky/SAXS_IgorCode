@@ -61,7 +61,7 @@ Function IR3DM_MainCheckVersion()
 	DoWindow IR3DM_DataManIIIPanel
 	if(V_Flag)
 		if(!IR1_CheckPanelVersionNumber("IR3DM_DataManIIIPanel", IR3DMversionNumber))
-			V_flag = IN2G_Alert(1, "Data manipulation needs to be restarted to work properly. Restart now?", title="The Data manipulation 3 panel was created by incorrect version of Irena ")
+			V_flag = IN2G_Alert(1, "Data manipulation needs to be restarted to work properly. Restart now?", title="The Data manipulation 3 panel was created by incorrect version of Irena ", agentAnswer=1)
 			if(V_flag == 1)
 				KillWIndow/Z IR3DM_DataManIIIPanel
 				KillWindow/Z IR3DM_DataManIIIDataDisplay

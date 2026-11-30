@@ -88,7 +88,7 @@ Function IR2D_MainCheckVersion()
 	DoWindow IR2D_ControlPanel
 	if(V_Flag)
 		if(!IR1_CheckPanelVersionNumber("IR2D_ControlPanel", IR2DversionNumber))
-			V_flag = IN2G_Alert(1, "Diffraction tool may need to be restarted to work properly. Restart now?", title="The Diffraction tool panel was created by incorrect version of Irena ")
+			V_flag = IN2G_Alert(1, "Diffraction tool may need to be restarted to work properly. Restart now?", title="The Diffraction tool panel was created by incorrect version of Irena ", agentAnswer=1)
 			if(V_flag == 1)
 				IR2D_MainSmallAngleDiff()
 			else //at least reinitialize the variables so we avoid major crashes...

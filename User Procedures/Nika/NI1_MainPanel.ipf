@@ -150,7 +150,7 @@ Function NI1A_MainCheckVersion()
 			print tempStr
 		endif
 		if(!NI1_CheckPanelVersionNumber("NI1A_Convert2Dto1DPanel", NI1AversionNumber))
-			V_flag = IN2G_Alert(1, "Nika needs to be restarted to work properly. Restart now?", title="The Nika main panel was created by incorrect version of Nika ")
+			V_flag = IN2G_Alert(1, "Nika needs to be restarted to work properly. Restart now?", title="The Nika main panel was created by incorrect version of Nika ", agentAnswer=1)
 			if(V_flag == 1)
 				NI1A_Convert2Dto1DMainPanel()
 			else //at least reinitialize the variables so we avoid major crashes...

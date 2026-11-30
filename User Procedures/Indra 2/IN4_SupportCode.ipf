@@ -294,10 +294,14 @@ Function/S IN4_SetupPathAndGetListOfFiles()
 	//find path for segment (USAXS, SAXS, WAXS) has more files not to miss any
 	//call this Indra4DataPath and generate list of proper files (h5 or hdf)
 	string FilenameList = ""
-	
-	NewPath/M="Locate Sample folder"/O/Q/Z Indra4DataPath
-	if(V_Flag != 0)
-		return ""
+
+	if(IN2G_AgentMode())		//agent mode: no folder dialog, the agent creates Indra4DataPath with NewPath
+		IN2G_AgentRequirePath("Indra4DataPath", what="USAXS data folder (the _usaxs folder or the sample folder)")
+	else
+		NewPath/M="Locate Sample folder"/O/Q/Z Indra4DataPath
+		if(V_Flag != 0)
+			return ""
+		endif
 	endif
 	PathInfo Indra4DataPath	
 	string PathStr = S_Path
@@ -820,7 +824,10 @@ static FUnction/S IN4_FixDataFileName(fileNameIn, PathToDataStr, extension)
 	if(V_Flag!=0)
 		return ""
 	endif
-	
+	if(strlen(fileNameIn) == 0 && IN2G_AgentMode())	//Open with an empty name shows an Open File dialog
+		return ""
+	endif
+
 	variable tempfileID
 	string fileName
 	
@@ -952,9 +959,10 @@ Function/S ReadMyNXcanSASSWAXS(DataPathStr, SAXSorWAXS, filenameInput)
 	else
 		return ""
 	endif
-	fileNameLocal = IN4_FixDataFileName(filenameInput, tempPathStr,  ".hdf") //also sets tempPath... 
+	fileNameLocal = IN4_FixDataFileName(filenameInput, tempPathStr,  ".hdf") //also sets tempPath...
 	if(strlen(fileNameLocal)<4)
-		return ""		//no file found, get out. 
+		IN2G_AgentNote(SelectString(SAXSorWAXS==1, "WAXS", "SAXS"), "No matching file for " + filenameInput + " in " + tempPathStr + ", skipped")
+		return ""		//no file found, get out.
 	endif
 	
 
@@ -1153,8 +1161,12 @@ static Function IN4_ImportRawUSAXS(filenameInput)	//this reads RAW USAXS data,
 	//assumes we are in the correct folder, ths is so we can use same code to import Blank
 	string PathToFileWithData = IN4_FindPathStringToRealData("usaxs") 
 	filenameInput =  replaceString(".hdf",filenameInput,".h5")
-	filenameInput = IN4_FixDataFileName(filenameInput, PathToFileWithData, ".h5") //also sets tempPath... 
-	
+	string requestedFileName = filenameInput
+	filenameInput = IN4_FixDataFileName(filenameInput, PathToFileWithData, ".h5") //also sets tempPath...
+	if(strlen(filenameInput) == 0 && IN2G_AgentMode())	//empty name would open an Open File dialog
+		IN2G_Abort("USAXS file " + requestedFileName + " not found in " + PathToFileWithData + " (check BlankFileName and the sample names)")
+	endif
+
 	HDF5OpenFile /P=tempPath /R /Z fileID as filenameInput
 	if(V_Flag!=0)
 		IN2G_Abort("Import of data "+filenameInput +" failed in IN4_ImportRawUSAXS")
@@ -1202,6 +1214,7 @@ static Function IN4_ImportRawUSAXS(filenameInput)	//this reads RAW USAXS data,
 		string/g blankname = ""
 	else
 		print "Step scan not done yet. "
+		IN2G_AgentNote("USAXS raw data", "File " + filenameInput + " is not supported by the IN4 raw reader (scan_mode=" + scan_mode + ", instrument=" + instrumentName + "). Only 12-ID-E flyscans can be recalculated; use RecalcNexusData=0.")
 	endif
 
     HDF5CloseFile fileID
@@ -1223,12 +1236,14 @@ static Function ReadMyNXcanSASUSAXS(filenameInput)
 	string PathToFileWithData = IN4_FindPathStringToRealData("usaxs") 
 	fileNameLocal =  ReplaceString(".hdf",filenameInput,".h5")
 	fileNameLocal = IN4_FixDataFileName(fileNameLocal, PathToFileWithData, ".h5") //also sets tempPath... 
-	if(strlen(fileNameLocal)<4)//no matching file, bail out. 
+	if(strlen(fileNameLocal)<4)//no matching file, bail out.
+		IN2G_AgentNote("USAXS", "No matching file for " + filenameInput + " in " + PathToFileWithData + ", sample skipped")
 		return 0
-	endif	
-	//some file shoudl exist... 
+	endif
+	//some file shoudl exist...
 	HDF5OpenFile /P=tempPath /R /Z fileID as fileNameLocal
 	if(V_Flag!=0)	//failed to open, bail out.
+		IN2G_AgentNote("USAXS", "Could not open " + fileNameLocal + " as HDF5, sample skipped")
 		return 0
 	endif
 		

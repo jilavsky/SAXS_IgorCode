@@ -522,7 +522,7 @@ Function IR3GP_MainCheckVersion()
 	DoWindow IR3DP_MainPanel
 	if(V_Flag)
 		if(!IR1_CheckPanelVersionNumber("IR3DP_MainPanel", IR3GPversionNumber))
-			V_flag = IN2G_Alert(1, "Guinier Porod tool may need to be restarted to work properly. Restart now?", title="The Guinier-Porod panel was created by incorrect version of Irena ")
+			V_flag = IN2G_Alert(1, "Guinier Porod tool may need to be restarted to work properly. Restart now?", title="The Guinier-Porod panel was created by incorrect version of Irena ", agentAnswer=1)
 			if(V_flag == 1)
 				KillWIndow/Z IR3DP_MainPanel
 				IR3GP_Main()

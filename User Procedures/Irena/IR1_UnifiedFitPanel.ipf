@@ -133,7 +133,7 @@ Function IR1A_MainCheckVersion()
 	DoWindow IR1A_ControlPanel
 	if(V_Flag)
 		if(!IR1_CheckPanelVersionNumber("IR1A_ControlPanel", IR1AversionNumber))
-			V_flag = IN2G_Alert(1, "Unified fit may need to be restarted to work properly. Restart now?", title="The Unified fit panel was created by incorrect version of Irena ")
+			V_flag = IN2G_Alert(1, "Unified fit may need to be restarted to work properly. Restart now?", title="The Unified fit panel was created by incorrect version of Irena ", agentAnswer=1)
 			if(V_flag == 1)
 				IR1A_UnifiedModel()
 			else //at least reinitialize the variables so we avoid major crashes...
@@ -3205,6 +3205,9 @@ Function IR1A_CopySwapUnifiedLevel()
 	string YesNoList = "No;Yes"
 	Prompt MoveToLevel, "Target level", popup, ListOfLevels
 	Prompt SwapLevels, "Swap?", popup, YesNoList
+	if(IN2G_AgentMode())
+		IN2G_Abort("Moving or swapping Unified levels needs a dialog, not available in agent mode. Set the LevelN* globals directly instead.")
+	endif
 	DoPrompt "Select where to; move or swap", MoveToLevel, SwapLevels
 	if(V_Flag)
 		return 0 // user canceled

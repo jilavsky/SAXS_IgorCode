@@ -114,7 +114,7 @@ Function IN3_FlyScanCheckVersion()
 	DoWindow USAXSDataReduction
 	if(V_Flag)
 		if(!IN3_CheckPanelVersionNumber("IN3_FlyScanImportPanel", IN3_FlyImportVersionNumber))
-			V_flag = IN2G_Alert(1, "FlyScan Import needs to be restarted to work properly. Restart now?", title="The Fly Scan Import panel was created by incorrect version of Indra ")
+			V_flag = IN2G_Alert(1, "FlyScan Import needs to be restarted to work properly. Restart now?", title="The Fly Scan Import panel was created by incorrect version of Indra ", agentAnswer=1)
 			if(V_flag == 1)
 				KillWIndow/Z USAXSDataReduction
 				//IN3_NewMain()

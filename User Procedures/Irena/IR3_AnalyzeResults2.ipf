@@ -51,7 +51,7 @@ Function IR3E_MainCheckVersion()
 	DoWindow IR3E_AnalyzeResultsPanel
 	if(V_Flag)
 		if(!IR1_CheckPanelVersionNumber("IR3E_AnalyzeResultsPanel", IR3EversionNumber))
-			V_flag = IN2G_Alert(1, "AnalyzeResults needs to be restarted to work properly. Restart now?", title="The AnalyzeResults panel was created by incorrect version of Irena ")
+			V_flag = IN2G_Alert(1, "AnalyzeResults needs to be restarted to work properly. Restart now?", title="The AnalyzeResults panel was created by incorrect version of Irena ", agentAnswer=1)
 			if(V_flag == 1)
 				KillWIndow/Z IR3E_AnalyzeResultsPanel
 				KillWindow/Z IR3E_MainDataDisplay

@@ -1143,7 +1143,7 @@ Function IR2U_MainCheckVersion()
 	DoWindow UnifiedEvaluationPanel
 	if(V_Flag)
 		if(!IR1_CheckPanelVersionNumber("UnifiedEvaluationPanel", IR2UversionNumber))
-			V_flag = IN2G_Alert(1, "The code needs to be restarted to work properly. Restart now?", title="The Unified fit data evaluation panel was created by incorrect version of Irena ")
+			V_flag = IN2G_Alert(1, "The code needs to be restarted to work properly. Restart now?", title="The Unified fit data evaluation panel was created by incorrect version of Irena ", agentAnswer=1)
 			if(V_flag==1)
 				KillWIndow/Z UnifiedEvaluationPanel
 				IR2U_EvaluateUnifiedData()
@@ -3210,9 +3210,11 @@ Function  IR2U_SaveLogNormalDistData()
 	UsersComment="Result from Unified Size Distribution Eval. "+date()+"  "+time()
 
 	Prompt UsersComment, "Modify comment to be saved with these results"
-	DoPrompt "Need input for saving data", UsersComment
-	if (V_Flag)
-		abort
+	if(!IN2G_AgentSkipDialog("PROMPT", "Need input for saving data", "used default comment: " + UsersComment))
+		DoPrompt "Need input for saving data", UsersComment
+		if (V_Flag)
+			abort
+		endif
 	endif
 
 	setDataFolder $(DataFolderName)
@@ -6503,7 +6505,7 @@ Function IR1A_ConstructTheFittingCommand(skipreset)
 	Wave OriginalIntensity
 	Wave OriginalError	
 
-	if(!SkipFitControlDialog)
+	if(!SkipFitControlDialog && !IN2G_AgentSkipDialog("PAUSE", "Check fitting parameters", "fit control dialog skipped, fitting with current parameters (same as SkipFitControlDialog=1)"))
 		IR1A_CheckFittingParamsFnct()
 		PauseForUser IR1A_CheckFittingParams
 
@@ -7758,9 +7760,13 @@ Function IR1A_RecoverOldParameters()
 		DataExists=1
 		string ReturnSolution=""
 		Prompt ReturnSolution, "Select solution to recover", popup,  ListOfSolutions+";Start fresh"
-		DoPrompt "Previous solutions found, select one to recover", ReturnSolution
-		if (V_Flag)
-			abort
+		if(IN2G_AgentSkipDialog("PROMPT", "Previous solutions found, select one to recover", "started fresh, nothing recovered; saved solutions: " + ListOfSolutions))
+			ReturnSolution = "Start fresh"
+		else
+			DoPrompt "Previous solutions found, select one to recover", ReturnSolution
+			if (V_Flag)
+				abort
+			endif
 		endif
 	endif
 
@@ -8050,6 +8056,9 @@ Function IR1A_ExportASCIIResults()
 	filename1=StringFromList(ItemsInList(DataFolderName,":")-1, DataFolderName,":")+"_SAS_model.txt"
 	variable refnum
 
+	if(IN2G_AgentMode())
+		IN2G_Abort("Exporting the Unified model to a text file needs a Save File dialog, not available in agent mode. Results are in " + DataFolderName + " after CopyTFolderNoQuestions.")
+	endif
 	Open/D/T=".txt"/M="Select file to save data to" refnum as filename1
 	filename1=S_filename
 	if (strlen(filename1)==0)
@@ -8200,7 +8209,7 @@ Function IR1A_CopyDataBackToFolder(StandardOrUser, [Saveme])
 	string UsersComment="Unified Fit results from "+date()+"  "+time()
 	
 	Prompt UsersComment, "Modify comment to be included with these results"
-	if(!stringmatch(SaveMe,"Yes"))
+	if(!stringmatch(SaveMe,"Yes") && !IN2G_AgentSkipDialog("PROMPT", "Copy data back to folder comment", "used default comment: " + UsersComment))
 		DoPrompt "Copy data back to folder comment", UsersComment
 		if (V_Flag)
 			abort
@@ -8224,9 +8233,11 @@ Function IR1A_CopyDataBackToFolder(StandardOrUser, [Saveme])
 	if(UseModelData)
 		string NewFolderNameStr="UnifiedModelResults"
 		Prompt NewFolderNameStr, "Model data, need target folder"
-		DoPrompt "How should new fodler with model be named?", NewFolderNameStr
-		if (V_Flag)
-			abort
+		if(!IN2G_AgentSkipDialog("PROMPT", "How should new folder with model be named?", "used default folder name root:" + NewFolderNameStr + " (made unique if it exists)"))
+			DoPrompt "How should new fodler with model be named?", NewFolderNameStr
+			if (V_Flag)
+				abort
+			endif
 		endif
 		setDataFolder root:
 		if(DataFolderExists(NewFolderNameStr))
@@ -8484,6 +8495,9 @@ Function IR1A_RecoverOldParametersXLS()
 		DataExists=1
 		string ReturnSolution=""
 		Prompt ReturnSolution, "Select solution to Save in XLS", popup,  ListOfSolutions+";No Solutions Found"
+		if(IN2G_AgentMode())
+			IN2G_Abort("Saving a Unified solution to XLS needs a selection dialog, not available in agent mode. Saved solutions: " + ListOfSolutions)
+		endif
 		DoPrompt "Previous solutions found, select one to Save in XLS", ReturnSolution
 		if (V_Flag)
 			abort

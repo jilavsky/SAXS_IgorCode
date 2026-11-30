@@ -148,7 +148,7 @@ Function Nexus_MainCheckVersion()
 	DoWindow NEXUS_ConfigurationPanel
 	if(V_Flag)
 		if(!NI1_CheckPanelVersionNumber("NEXUS_ConfigurationPanel", NexusVersionNumber))
-			V_flag = IN2G_Alert(1, "Nexus Config needs to be reopened to work properly. Restart now?", title="The Nexus configuration panel was created by incorrect version of Nika ")
+			V_flag = IN2G_Alert(1, "Nexus Config needs to be reopened to work properly. Restart now?", title="The Nexus configuration panel was created by incorrect version of Nika ", agentAnswer=1)
 			if(V_flag==1)
 				NEXUS_NikaCall(2)
 			else		//at least reinitialize the variables so we avoid major crashes...
@@ -566,7 +566,7 @@ Function Nexus_NexusOpenHdf5File()
 		return 0
 	endif
 	if(NumSelFiles>1)
-		Variable V_flag = IN2G_Alert(2, "You have selected multiple files, do you want to open the first one [Yes], all [No], or cancel?", title="Choose what to do:") 
+		Variable V_flag = IN2G_Alert(2, "You have selected multiple files, do you want to open the first one [Yes], all [No], or cancel?", title="Choose what to do:", agentAnswer=1) 
 		if(V_Flag==0)
 			return 0
 		elseif(V_Flag==2)
@@ -2708,7 +2708,7 @@ static Function/T NEXUS_NikaCreateOrLocNexusFile(RawOrProcessedFile)
 		IN2G_Abort("Export Symbolic Path does not exist, please, set the Export path first")
 	endif
 	ExportDataFolderName = S_Path
-	GetFileFolderInfo/Q ExportDataFolderName	
+	GetFileFolderInfo/Q/Z=1 ExportDataFolderName		//Z=1: no Select Folder dialog when missing, abort below instead
 	if(V_Flag!=0)
 		IN2G_Abort("Export Path does not exist on the drive") 
 	endif
