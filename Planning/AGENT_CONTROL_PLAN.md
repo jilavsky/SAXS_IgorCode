@@ -144,7 +144,9 @@ Script rules:
 | T5b Unified, Rg high limit too tight | Fit runs, `AGENT_ALERT [Warning about possible fitting limits violation]…`, history lists `Level1Rg;Level1G;` |
 | Unified with wide limits | Fit converges, no messages |
 
-Notes for the skill: `root:Packages:Irena_UnifFit:FitFailed` does not exist (the recipe sets it).
+Notes for the skill: `FitFailed` is opt-in: Unified sets `root:Packages:Irena_UnifFit:FitFailed=1`
+on a failed fit only if the caller created it (`Variable/G`), as the recipe does. Sizes never
+sets it (only the Scripting tool reads it), so the Sizes recipe must not rely on it.
 `LoadUSAXS()` compiles through `Execute/P`; a compile error there shows a blocking "Function
 Compilation Error" dialog, unlike `compile_procedures`.
 
