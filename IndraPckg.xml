@@ -7,6 +7,7 @@
 		<File>Igor Procedures/Boot Indra2.ipf</File>
 		<File>User Procedures/CanSAS/IRNI_NexusSupport.ipf</File>
 		<File>User Procedures/CanSAS/HDF5gateway.ipf</File>
+		<File>User Procedures/Indra 2/IN2_AgentSupport.ipf</File>
 		<File>User Procedures/Indra 2/ANL copyright.txt</File>
 		<File>User Procedures/Indra 2/IN2_ConversionProcedure.ipf</File>
 		<File>User Procedures/Indra 2/IN2_DesktopUSAXS.ipf</File>

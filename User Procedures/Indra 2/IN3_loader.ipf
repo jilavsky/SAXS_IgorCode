@@ -19,4 +19,5 @@
 #include "IN3_Rwave", version>=1.17
 #include "IN2_GeneralProcedures", version>=2.33
 #include "IR2_PanelCntrlProcs", version>=1.68
+#include "IN2_AgentSupport", version >= 1.01
 

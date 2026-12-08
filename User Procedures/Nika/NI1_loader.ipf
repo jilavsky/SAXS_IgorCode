@@ -55,6 +55,8 @@
 #include "NI1_WinView", version >= 1.87
 
 #include "IN2_GeneralProcedures", version >= 2.36
+#include "IN2_AgentSupport", version >= 1.01
+
 
 #include "IRNI_NexusSupport", version >= 1.20
 
